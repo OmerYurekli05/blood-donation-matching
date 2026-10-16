@@ -39,7 +39,7 @@ Acil kan ihtiyacı olan hastalar ile uygun kan grubuna ve konuma sahip gönüll�
 | Backend | Node.js + Express, REST API, JSON |
 | Veritabanı | PostgreSQL + Prisma ORM |
 | Kimlik doğrulama | JWT + bcrypt |
-| Bildirim | E-posta: Nodemailer (Gmail SMTP) [P1] · Web push: Firebase Cloud Messaging [P2] |
+| Bildirim | E-posta: Nodemailer (Gmail SMTP) [P0] · Web push: Firebase Cloud Messaging [P2] |
 | Gerçek zamanlı | Socket.IO [P2] |
 | Test | Jest (özellikle eşleştirme algoritması) |
 | Dağıtım | Docker Compose (yerel), Render veya Railway (demo) [P1] |
@@ -93,9 +93,9 @@ Ana akış: Talep eden talep oluşturur → **Talep servisi** kaydeder ve **Eşl
 
 Kullanıcı rolleri: `donor` (bağışçı), `requester` (hastane veya hasta yakını), `admin`.
 
-Backend modülleri: Auth [P0] · Bağışçı servisi [P0] · Talep servisi [P0] · Eşleştirme motoru [P0] · Bildirim servisi [P1/P2] · Admin/istatistik [P2]
+Backend modülleri: Auth [P0] · Bağışçı servisi [P0] · Talep servisi [P0] · Eşleştirme motoru [P0] · Bildirim servisi [P0/P2] · Admin/istatistik [P2]
 
-Dış servisler: PostgreSQL [P0] · OSM + Nominatim [P0] · SMTP e-posta [P1] · Firebase FCM [P2]
+Dış servisler: PostgreSQL [P0] · OSM [P0] · Nominatim [P2] · SMTP e-posta [P0] · Firebase FCM [P2]
 
 ## Veritabanı şeması
 
@@ -150,7 +150,7 @@ R = 6371 km.
   - `yanit_orani` = bağışçının geçmişteki kabul oranı
 
 ### 6. Kademeli bildirim
-- [P1] Tek dalga: en iyi K bağışçıya e-posta, `matches.status = notified`.
+- [P0] Tek dalga: en iyi K bağışçıya e-posta, `matches.status = notified`.
 - [P2] Çok dalga: bekleme süresi critical 15 dk, high 30 dk, normal 60 dk; yeterli kabul yoksa sıradaki K kişi. Yeterli kabulde talep `fulfilled`, kalan eşleşmeler `expired`.
 
 ### Gizlilik kuralı [P1]
@@ -197,41 +197,19 @@ Mobil uyumlu (Tailwind kırılma noktaları).
 
 ## Ekip ve görev dağılımı
 
-> **Açık bilgi:** Kişilerin isimleri, GitHub kullanıcı adları ve branch adları henüz yazılmadı. Aşağıdaki tabloyu doldurun.
+Ayrıntılı görev listesi, saatler, bağımlılıklar ve finale kalanlar: **[docs/GOREV_DAGILIMI.md](docs/GOREV_DAGILIMI.md)**. Görev kodları (B1, F4, M3…) o dosyadakilerdir.
 
-| Kişi | Ad / GitHub | Branch | Alan |
+| Kişi | GitHub | Branch | Alan |
 | --- | --- | --- | --- |
-| 1. Kişi | ? | ? | Backend çekirdeği ve veritabanı |
-| 2. Kişi | ? | ? | Eşleştirme motoru (algoritmalar) |
-| 3. Kişi | ? | ? | Frontend ve harita |
-| 4. Kişi | ? | ? | Bildirim, entegrasyon, rapor koordinasyonu |
+| Ömer | OmerYurekli05 | `omer` | Backend ve veritabanı (Express, Prisma, auth, CRUD, eşleştirme entegrasyonu, seed) |
+| Deniz | denizsevdi | `deniz` | Frontend (iskelet, oturum, giriş/kayıt, talep detayı, sıralı liste) |
+| Eda | edabassbayan | `eda` | Eşleştirme motoru (matris, Haversine, yarıçap, testler) ve Leaflet harita bileşenleri |
+| Barış | barisay0 | `baris` | Bildirim (e-posta servisi ve şablonu), talep oluştur sayfası, bağışçı paneli, uçtan uca test; rapor birleştirme |
 
-**1. Kişi: Backend çekirdeği ve veritabanı**
-- [P0] Express iskeleti, `.env`, Prisma şeması (5 tablo), seed (Adana çevresinde ≥30 sahte bağışçı)
-- [P0] Auth (kayıt, giriş, JWT, rol kontrolü), bağışçı ve talep CRUD uçları
-- [P0] Talep oluşunca eşleştirme servisini çağırma
-- [P1] Docker Compose, Render/Railway'de demo
-- Rapor: 3. Materyaller (backend, DB), Ek: klasör yapısı
-
-**2. Kişi: Eşleştirme motoru**
-- [P0] Uyumluluk matrisi + `getCompatibleDonorTypes()`, Haversine, yarıçap genişletme, sıralama
-- [P0] Jest testleri: 8 kan grubu, mesafe doğruluğu
-- [P1] 90/120 gün + yaş süzgeci, ağırlıklı puanlama
-- [P2] Kademeli bildirim zamanlayıcısı
-- Rapor: 2. Literatür taraması, algoritma anlatımı ve formüller
-
-**3. Kişi: Frontend ve harita**
-- [P0] React + Vite + Tailwind, yönlendirme, Giriş/Kayıt, Bağışçı paneli, Talep oluştur
-- [P0] Leaflet harita: konum seçme, işaretler, yarıçap dairesi; talep detayında sıralı liste
-- [P1] Kabul/ret ekranı, ana sayfa · [P2] Admin paneli
-- Rapor: 4. Mevcut durum ekran görüntüleri (şekil olarak)
-
-**4. Kişi: Bildirim, entegrasyon, rapor**
-- [P1] Nodemailer e-posta + `notifications` kaydı, kabul/ret uçları, talep durum güncellemesi
-- [P0] Uçtan uca test: kayıt → talep → eşleşme → bildirim
-- [P2] Firebase push, Socket.IO canlı durum
-- [P0] Raporu birleştirme, özet, kaynakça (APA 7), içindekiler, format
-- Rapor: Özet, 1. Giriş, 5. Gelecek planı, Teşekkür, Yazar katkıları
+Vize kapsamı kararları (17 Ekim):
+- E-posta bildirimi vizeye alındı (zorunlu gereksinim). E-postadan kabul/ret, gelen talepler listesi ve mobil uyum finale kaldı.
+- Seed verisi 20 bağışçı.
+- Rapor yazımı iş yükü hesabına dahil değil; herkes kendi alanını yazar.
 
 ## Git çalışma düzeni
 

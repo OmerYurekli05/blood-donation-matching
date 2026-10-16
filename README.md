@@ -41,5 +41,6 @@ Backend ve frontend kurulum adımları iskelet hazırlandıkça eklenecek.
 
 ## Katkı
 
+- Kim ne yapıyor (vize ve final görevleri): [docs/GOREV_DAGILIMI.md](docs/GOREV_DAGILIMI.md)
 - İlk kurulum (Git, Antigravity, repoyu klonlama): [docs/KURULUM.md](docs/KURULUM.md)
 - Branch ve PR kuralları: [CONTRIBUTING.md](CONTRIBUTING.md)
