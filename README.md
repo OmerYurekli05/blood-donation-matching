@@ -41,4 +41,5 @@ Backend ve frontend kurulum adımları iskelet hazırlandıkça eklenecek.
 
 ## Katkı
 
-Branch ve PR kuralları için [CONTRIBUTING.md](CONTRIBUTING.md).
+- İlk kurulum (Git, Antigravity, repoyu klonlama): [docs/KURULUM.md](docs/KURULUM.md)
+- Branch ve PR kuralları: [CONTRIBUTING.md](CONTRIBUTING.md)
