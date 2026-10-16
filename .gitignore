@@ -1,0 +1,31 @@
+# Bağımlılıklar
+node_modules/
+
+# Ortam değişkenleri
+.env
+.env.*
+!.env.example
+
+# Derleme çıktıları
+dist/
+build/
+coverage/
+
+# Loglar
+*.log
+npm-debug.log*
+
+# Python (FastAPI seçilirse)
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editör / işletim sistemi
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Rapor geçici dosyaları
+~$*.docx
