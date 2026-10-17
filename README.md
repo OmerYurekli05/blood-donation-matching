@@ -26,7 +26,7 @@ Acil kan ihtiyacı olan hastaları, uygun kan grubuna ve konuma sahip gönüllü
 | Bildirim | Nodemailer (e-posta) |
 | Test | Vitest |
 
-Ayrıntılar ve gerekçeler: [CLAUDE.md](CLAUDE.md#teknoloji-yığını)
+Gerekçeler ve alternatifler: [docs/TEKNOLOJI.md](docs/TEKNOLOJI.md)
 
 ## Klasör yapısı
 
