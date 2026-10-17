@@ -231,11 +231,11 @@ Ayrıntılı görev listesi, saatler, bağımlılıklar ve finale kalanlar: **[d
 | --- | --- | --- | --- |
 | Ömer | OmerYurekli05 | `omer` | Backend ve veritabanı (Express, Prisma, auth, CRUD, eşleştirme entegrasyonu, seed) |
 | Deniz | denizsevdi | `deniz` | Frontend (iskelet, oturum, giriş/kayıt, talep detayı, sıralı liste) |
-| Eda | edabassbayan | `eda` | Eşleştirme motoru (matris, Haversine, OSRM, yarıçap, testler) ve Leaflet harita bileşenleri |
-| Barış | barisay0 | `baris` | Bildirim (e-posta servisi ve şablonu), talep oluştur sayfası, bağışçı paneli, uçtan uca test; rapor birleştirme |
+| Eda | edabassbayan | `eda` | Eşleştirme motoru (matris, Haversine, OSRM, yarıçap) ve Leaflet harita bileşenleri |
+| Barış | barisay0 | `baris` | Bildirim (e-posta servisi ve gönderimi), talep oluştur sayfası, eşleştirme testleri, uçtan uca test; rapor birleştirme |
 
 Vize kapsamı kararları (17 Ekim):
-- E-posta bildirimi vizeye alındı (zorunlu gereksinim). E-postadan kabul/ret, gelen talepler listesi ve mobil uyum finale kaldı.
+- E-posta bildirimi ve OSRM yol mesafesi vizeye alındı (zorunlu gereksinimler). Bağışçı paneli, profil düzenleme, taleplerimi listele, e-postadan kabul/ret (Barış'a yetişirse), gelen talepler ve mobil uyum finale kaldı.
 - Seed verisi 20 bağışçı.
 - Rapor yazımı iş yükü hesabına dahil değil; herkes kendi alanını yazar.
 
