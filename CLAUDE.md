@@ -30,19 +30,43 @@ Acil kan ihtiyacı olan hastalar ile uygun kan grubuna ve konuma sahip gönüll�
 
 ## Teknoloji yığını
 
-> **Açık karar:** Backend Node.js mi Python (FastAPI) mi? Varsayılan Node.js. Ekip Python seçerse aynı mimari FastAPI + SQLAlchemy ile kurulur.
+Ekipçe 18 Ekim 2026'da kararlaştırıldı. Seçenekler ve gerekçeler: https://claude.ai/artifact/4oS83UuXrEBbFjAX579s22
+
+Ölçütler: sektör standardı, yapay zekâ ile uyum, hataların erken yakalanması, Windows'ta sorunsuz kurulum. Kod yapay zekâ desteğiyle yazılır.
 
 | Katman | Seçim |
 | --- | --- |
-| Frontend | React + Vite, Tailwind CSS, React Router |
-| Harita | Leaflet + OpenStreetMap (API anahtarı gerekmez), Nominatim (adres → koordinat) |
-| Backend | Node.js + Express, REST API, JSON |
-| Veritabanı | PostgreSQL + Prisma ORM |
-| Kimlik doğrulama | JWT + bcrypt |
-| Bildirim | E-posta: Nodemailer (Gmail SMTP) [P0] · Web push: Firebase Cloud Messaging [P2] |
+| Dil | **TypeScript** (backend ve frontend) |
+| Çalışma ortamı | Node.js 24 LTS, npm |
+| Repo düzeni | npm workspaces: `backend/`, `frontend/`, `shared/` (ortak Zod şemaları ve sabitler) |
+| Backend | Express, REST API, JSON |
+| Frontend | React + Vite, React Router (**kütüphane modu**, framework modu değil) |
+| Görünüm | Tailwind CSS + shadcn/ui |
+| Form ve doğrulama | Zod (frontend ve backend ortak) + React Hook Form |
+| API istekleri | Axios + TanStack Query |
+| Harita | Leaflet + OpenStreetMap (react-leaflet), API anahtarı gerekmez |
+| Mesafe | Haversine süzgeci + en yakın 5 aday için OSRM yol mesafesi (Haversine yedekli) [P0]; Nominatim (adres → koordinat) [P2] |
+| Veritabanı | PostgreSQL (herkes kendi Docker'ında; Docker sorun çıkarırsa kişisel ücretsiz Neon). **Ortak tek veritabanı kullanılmaz.** |
+| ORM | Prisma |
+| Kimlik doğrulama | JWT + **bcryptjs** (native `bcrypt` değil, Windows'ta kurulum hatası verir) |
+| E-posta | Nodemailer + Gmail SMTP (uygulama şifresi); geliştirmede Ethereal [P0] |
+| Test | Vitest |
+| Kod düzeni | ESLint + Prettier |
+| Kod içi adlar | İngilizce (commit mesajları ve yorumlar Türkçe olabilir) |
+| Web push | Firebase Cloud Messaging [P2] |
 | Gerçek zamanlı | Socket.IO [P2] |
-| Test | Jest (özellikle eşleştirme algoritması) |
-| Dağıtım | Docker Compose (yerel), Render veya Railway (demo) [P1] |
+| Dağıtım | Docker Compose (yerel), Render veya Railway (demo) [P2] |
+
+### Sürüm kuralı
+
+Prisma, Tailwind, ESLint ve Zod'un son ana sürümlerinde ayar dosyaları ve kurulum değişti. Yapay zekâ eski sürüme göre kod yazabilir.
+- Sürümler `package.json` içinde tam sabitlenir; kökte `.npmrc` ile `save-exact=true`.
+- Kurulumdan sonra kullanılan ana sürümler aşağıdaki tabloya yazılır.
+- Kurulum ya da ayar hatasında, ilgili paketin **bu sürümünün** resmi dokümanına bakılır.
+
+| Paket | Sürüm |
+| --- | --- |
+| (kurulumda doldurulacak) | |
 
 ## Klasör yapısı (hedef)
 
@@ -58,30 +82,34 @@ blood-donation-matching/
 ├── docs/
 │   ├── mimari_diyagrami.webp
 │   └── report/                # vize raporu taslakları, ekran görüntüleri
+├── package.json               # npm workspaces kökü
+├── .npmrc                     # save-exact=true
+├── shared/                    # ortak Zod şemaları, kan grubu sabiti, tipler
+│   └── src/
 ├── backend/
 │   ├── package.json
 │   ├── .env.example
 │   ├── prisma/
 │   │   ├── schema.prisma
-│   │   └── seed.js            # Adana çevresinde ≥30 sahte bağışçı
+│   │   └── seed.ts            # Adana çevresinde 20 sahte bağışçı
 │   ├── src/
-│   │   ├── app.js / server.js
+│   │   ├── app.ts / server.ts
 │   │   ├── config/
 │   │   ├── middleware/        # auth (JWT), rol kontrolü, hata yakalama
 │   │   ├── routes/            # auth, donors, requests, matches, geo, admin
 │   │   ├── controllers/
 │   │   ├── services/
-│   │   │   ├── matching/      # compatibility.js, haversine.js, matcher.js, scoring.js
-│   │   │   └── notification/  # email.js, push.js
+│   │   │   ├── matching/      # compatibility.ts, haversine.ts, osrm.ts, matcher.ts, scoring.ts
+│   │   │   └── notification/  # email.ts, push.ts
 │   │   └── utils/
-│   └── tests/                 # matching.test.js vb.
+│   └── tests/                 # matching.test.ts vb.
 └── frontend/
     ├── package.json
     ├── .env.example
     └── src/
         ├── pages/             # Login, Register, DonorDashboard, CreateRequest, RequestDetail, Home, Admin
         ├── components/        # MapView, RequestForm, DonorList, AvailabilityToggle, ProtectedRoute
-        ├── api/               # axios istemcisi
+        ├── api/               # axios istemcisi, TanStack Query hook'ları
         └── context/           # AuthContext
 ```
 
@@ -95,7 +123,7 @@ Kullanıcı rolleri: `donor` (bağışçı), `requester` (hastane veya hasta yak
 
 Backend modülleri: Auth [P0] · Bağışçı servisi [P0] · Talep servisi [P0] · Eşleştirme motoru [P0] · Bildirim servisi [P0/P2] · Admin/istatistik [P2]
 
-Dış servisler: PostgreSQL [P0] · OSM [P0] · Nominatim [P2] · SMTP e-posta [P0] · Firebase FCM [P2]
+Dış servisler: PostgreSQL [P0] · OSM [P0] · OSRM [P0] · Nominatim [P2] · SMTP e-posta [P0] · Firebase FCM [P2]
 
 ## Veritabanı şeması
 
@@ -135,10 +163,10 @@ Alıcı (hasta) → verebilecek bağışçı grupları (eritrosit):
 - [P0] `is_available = true`
 - [P1] Son bağıştan beri erkekte ≥ 90 gün, kadında ≥ 120 gün; yaş 18–65.
 
-### 3. Mesafe: Haversine [P0]
+### 3. Mesafe: Haversine + OSRM [P0]
 R = 6371 km.
 `d = 2R · asin( sqrt( sin²(Δφ/2) + cos φ1 · cos φ2 · sin²(Δλ/2) ) )`
-[P2] İstenirse gerçek yol mesafesi için OSRM.
+[P0] Haversine ile süzülen adaylardan en yakın 5 kişi için OSRM'den gerçek yol mesafesi ve süresi alınır. OSRM 3 sn içinde cevap vermezse ya da hata verirse Haversine değeri kullanılır. Bu adım "harita API'si ile mesafe" zorunlu gereksinimini karşılar.
 
 ### 4. Yarıçap genişletme [P0]
 5 km ile başla. Bulunan bağışçı sayısı K = 3 × units_needed'dan azsa 10 → 25 → 50 km.
@@ -193,7 +221,7 @@ Bağışçının telefonu ve tam konumu, talebi kabul edene kadar talep edene g�
 | Ana sayfa | Tanıtım, "Bağışçı ol" / "Acil talep" butonları | P1 |
 | Admin paneli | Kullanıcı/talep tabloları, istatistik grafikleri | P2 |
 
-Mobil uyumlu (Tailwind kırılma noktaları).
+Mobil uyum (Tailwind kırılma noktaları) finale kaldı.
 
 ## Ekip ve görev dağılımı
 
@@ -203,7 +231,7 @@ Ayrıntılı görev listesi, saatler, bağımlılıklar ve finale kalanlar: **[d
 | --- | --- | --- | --- |
 | Ömer | OmerYurekli05 | `omer` | Backend ve veritabanı (Express, Prisma, auth, CRUD, eşleştirme entegrasyonu, seed) |
 | Deniz | denizsevdi | `deniz` | Frontend (iskelet, oturum, giriş/kayıt, talep detayı, sıralı liste) |
-| Eda | edabassbayan | `eda` | Eşleştirme motoru (matris, Haversine, yarıçap, testler) ve Leaflet harita bileşenleri |
+| Eda | edabassbayan | `eda` | Eşleştirme motoru (matris, Haversine, OSRM, yarıçap, testler) ve Leaflet harita bileşenleri |
 | Barış | barisay0 | `baris` | Bildirim (e-posta servisi ve şablonu), talep oluştur sayfası, bağışçı paneli, uçtan uca test; rapor birleştirme |
 
 Vize kapsamı kararları (17 Ekim):
