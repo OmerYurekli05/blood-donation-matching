@@ -30,7 +30,7 @@ Acil kan ihtiyacı olan hastalar ile uygun kan grubuna ve konuma sahip gönüll�
 
 ## Teknoloji yığını
 
-Ekipçe 18 Ekim 2026'da kararlaştırıldı. Seçenekler ve gerekçeler: https://claude.ai/artifact/4oS83UuXrEBbFjAX579s22
+Ekipçe 17 Ekim 2026'da kararlaştırıldı. Gerekçeler ve alternatifler: [docs/TEKNOLOJI.md](docs/TEKNOLOJI.md)
 
 Ölçütler: sektör standardı, yapay zekâ ile uyum, hataların erken yakalanması, Windows'ta sorunsuz kurulum. Kod yapay zekâ desteğiyle yazılır.
 
