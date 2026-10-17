@@ -5,27 +5,33 @@ Acil kan ihtiyacı olan hastaları, uygun kan grubuna ve konuma sahip gönüllü
 
 ![Sistem mimarisi](docs/mimari_diyagrami.webp)
 
-> Mimari ve teknoloji seçimleri henüz kesin değil. Güncel plan ve kararlar için [CLAUDE.md](CLAUDE.md) dosyasına bakın.
+> Güncel plan ve kararlar için [CLAUDE.md](CLAUDE.md), görev dağılımı için [docs/GOREV_DAGILIMI.md](docs/GOREV_DAGILIMI.md).
 
 ## Temel özellikler
 
 - Kan grubu uyumluluk matrisine göre otomatik eşleştirme
-- Haversine ile mesafe hesabı, kademeli yarıçap genişletme (5 → 10 → 25 → 50 km)
+- Haversine ile süzme, en yakın adaylar için OSRM ile gerçek yol mesafesi, kademeli yarıçap genişletme (5 → 10 → 25 → 50 km)
 - Leaflet + OpenStreetMap harita görünümü
 - E-posta (ve ileride push) bildirimleri
 
-## Teknoloji yığını (taslak)
+## Teknoloji yığını
 
 | Katman | Seçim |
 | --- | --- |
-| Frontend | React + Vite, Tailwind CSS, Leaflet |
-| Backend | Node.js + Express (alternatif: FastAPI) |
+| Dil | TypeScript (backend ve frontend) |
+| Frontend | React + Vite, React Router, Tailwind CSS + shadcn/ui, TanStack Query |
+| Harita ve mesafe | Leaflet + OpenStreetMap, Haversine + OSRM |
+| Backend | Node.js + Express, Zod |
 | Veritabanı | PostgreSQL + Prisma |
-| Bildirim | Nodemailer, Firebase FCM |
+| Bildirim | Nodemailer (e-posta) |
+| Test | Vitest |
+
+Ayrıntılar ve gerekçeler: [CLAUDE.md](CLAUDE.md#teknoloji-yığını)
 
 ## Klasör yapısı
 
 ```
+shared/     Ortak Zod şemaları ve sabitler
 backend/    Express REST API, Prisma şeması, eşleştirme motoru
 frontend/   React uygulaması
 docs/       Mimari diyagramı, rapor taslakları

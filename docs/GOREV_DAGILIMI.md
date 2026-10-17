@@ -1,15 +1,15 @@
 # Görev Dağılımı
 
-Ekipçe 17 Ekim 2026'da kararlaştırıldı. Saatler kaba tahmindir. Yüzde, görevin **vize toplamı (78,5 saat)** içindeki payıdır. Rapor yazımı bu hesaba dahil değildir (bkz. [Rapor](#rapor)).
+Ekipçe 17 Ekim 2026'da kararlaştırıldı. Saatler kaba tahmindir. Yüzde, görevin **vize toplamı (81 saat)** içindeki payıdır. Rapor yazımı bu hesaba dahil değildir (bkz. [Rapor](#rapor)).
 
 ## Ekip
 
 | Kişi | GitHub | Branch | Alan | Vize yükü |
 | --- | --- | --- | --- | --- |
-| Ömer | [OmerYurekli05](https://github.com/OmerYurekli05) | `omer` | Backend ve veritabanı | 26 sa · %33 |
-| Deniz | [denizsevdi](https://github.com/denizsevdi) | `deniz` | Frontend | 17 sa · %22 |
-| Eda | [edabassbayan](https://github.com/edabassbayan) | `eda` | Eşleştirme motoru ve harita | 18,5 sa · %24 |
-| Barış | [barisay0](https://github.com/barisay0) | `baris` | Bildirim ve talep akışı | 17 sa · %22 |
+| Ömer | [OmerYurekli05](https://github.com/OmerYurekli05) | `omer` | Backend ve veritabanı | 26 sa · %32 |
+| Deniz | [denizsevdi](https://github.com/denizsevdi) | `deniz` | Frontend | 17 sa · %21 |
+| Eda | [edabassbayan](https://github.com/edabassbayan) | `eda` | Eşleştirme motoru ve harita | 21 sa · %26 |
+| Barış | [barisay0](https://github.com/barisay0) | `baris` | Bildirim ve talep akışı | 17 sa · %21 |
 
 ## Vize hedefi (kod 1 Kasım akşamı dondurulur)
 
@@ -59,7 +59,8 @@ Bunlar "bu bitmeden şuna geçme" kurallarıdır. Ekipteki herkes uyar.
 7. **Harita bileşeni (H1) main'e girene kadar** kayıt (F4) ve talep oluştur (F6) sayfalarında konum için geçici olarak elle enlem/boylam kutusu kullanılır, sonra bileşenle değiştirilir.
 8. **E-posta önce sadece ekip üyelerinin kendi adreslerine** gönderilerek denenir. Gerçek eşleşme akışına (B7) bağlanmadan önce şablon (N2) onaylanmış olmalı.
 9. **Entegrasyon (aşama 3) başlamadan** herkes kendi aşama 0–2 işlerini PR ile main'e birleştirmiş olmalı.
-10. **26 Ekim kontrolü:** Aşama 2 bitmemişse puanı en düşük işlerden başlayarak kesilir (önce H3, sonra F5). Kesilen her şey raporun "5. Future Improvements" bölümüne yazılır.
+10. **OSRM her zaman yedekli çağrılır (M5):** zaman aşımı 3 sn, hata ya da zaman aşımında Haversine değeri gösterilir. OSRM'e sadece en yakın 5 aday için istek atılır, bütün bağışçılar için değil.
+11. **26 Ekim kontrolü:** Aşama 2 bitmemişse puanı en düşük işlerden başlayarak kesilir (önce H3, sonra F5). M5 yetişmezse vizede Haversine gösterilir ve OSRM planı raporda açıkça yazılır. Kesilen her şey raporun "5. Future Improvements" bölümüne yazılır.
 
 ---
 
@@ -98,6 +99,7 @@ flowchart LR
     F5[F5 Bağışçı paneli]
     F6[F6 Talep oluştur]
     H2[H2 Sonuç haritası]
+    M5[M5 OSRM yol mesafesi]
     N3[N3 Eşleşenlere e-posta]
   end
   subgraph A3["Aşama 3 · Entegrasyon"]
@@ -142,6 +144,8 @@ flowchart LR
   F4 --> T2
   F6 --> T2
   H3 --> T2
+  M4 --> M5
+  M5 --> T2
 ```
 
 ---
@@ -150,39 +154,40 @@ flowchart LR
 
 | Sıra | Kod | Görev | Ayrıntı | Alan | Aşama | Puan | Önce bitmeli | Saat | Pay |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | B8 | API sözleşmesi | Her uç nokta için istek/yanıt örnekleri. **19 Ekim'de dondurulur.** | Backend | 0 | **10** | – | 1 | %1,3 |
-| 2 | B2 | Prisma şeması ve migration | users, donors, blood_requests, matches, notifications tabloları ve enum'lar | Veritabanı | 0 | **10** | – | 3 | %3,8 |
-| 3 | B1 | Express iskeleti | Klasör yapısı, CORS, hata yakalama middleware'i, sağlık kontrolü ucu | Kurulum | 0 | **9** | – | 3 | %3,8 |
+| 1 | B8 | API sözleşmesi | Her uç nokta için istek/yanıt örnekleri. **19 Ekim'de dondurulur.** | Backend | 0 | **10** | – | 1 | %1,2 |
+| 2 | B2 | Prisma şeması ve migration | users, donors, blood_requests, matches, notifications tabloları ve enum'lar | Veritabanı | 0 | **10** | – | 3 | %3,7 |
+| 3 | B1 | Express iskeleti | Klasör yapısı, CORS, hata yakalama middleware'i, sağlık kontrolü ucu; npm workspaces ve `shared/` paketi (Zod şemaları, kan grubu sabiti) | Kurulum | 0 | **9** | – | 3 | %3,7 |
 | 4 | B9 | Docker Compose ve ortam dosyaları | `docker-compose.yml` ve `.env.example` hazır; README'ye çalıştırma adımları | Kurulum | 0 | 4 | – | 0,5 | %0,6 |
-| 5 | B3 | Kayıt, giriş, JWT | bcrypt ile şifre, token üretimi, `/auth/me` | Backend | 1 | 8 | B1, B2 | 5 | %6,4 |
+| 5 | B3 | Kayıt, giriş, JWT | bcryptjs ile şifre, token üretimi, `/auth/me` | Backend | 1 | 8 | B1, B2 | 5 | %6,2 |
 | 6 | B4 | Rol kontrolü | donor / requester middleware'i | Backend | 1 | 5 | B3 | 1,5 | %1,9 |
-| 7 | M6 | Seed verisi | Adana çevresinde 20 sahte bağışçı, birkaç talep eden hesap | Veritabanı | 1 | 6 | B2, M1 (kan grubu enum'ları) | 1 | %1,3 |
-| 8 | B6 | Talep uç noktaları | Talep oluştur, kendi taleplerini listele, detay | Backend | 2 | 8 | B4 | 4 | %5,1 |
-| 9 | B5 | Bağışçı uç noktaları | Profil okuma/güncelleme, konum, müsaitlik anahtarı | Backend | 2 | 6 | B4 | 3 | %3,8 |
-| 10 | B7 | Eşleştirmeyi talebe bağlama | Talep oluşunca `findMatches` çağrılır, sonuç `matches` tablosuna yazılır, bildirim tetiklenir; `/requests/:id/matches` | Backend | 3 | **9** | B6, M4 + T1, N3 | 4 | %5,1 |
+| 7 | M6 | Seed verisi | Adana çevresinde 20 sahte bağışçı, birkaç talep eden hesap | Veritabanı | 1 | 6 | B2, M1 (kan grubu enum'ları) | 1 | %1,2 |
+| 8 | B6 | Talep uç noktaları | Talep oluştur, kendi taleplerini listele, detay | Backend | 2 | 8 | B4 | 4 | %4,9 |
+| 9 | B5 | Bağışçı uç noktaları | Profil okuma/güncelleme, konum, müsaitlik anahtarı | Backend | 2 | 6 | B4 | 3 | %3,7 |
+| 10 | B7 | Eşleştirmeyi talebe bağlama | Talep oluşunca `findMatches` çağrılır, sonuç `matches` tablosuna yazılır, bildirim tetiklenir; `/requests/:id/matches` | Backend | 3 | **9** | B6, M4 + T1, N3 | 4 | %4,9 |
 
 ## Deniz: Frontend (17 sa)
 
 | Sıra | Kod | Görev | Ayrıntı | Alan | Aşama | Puan | Önce bitmeli | Saat | Pay |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | F1 | Frontend iskeleti | Vite + React + Tailwind + React Router, sayfa düzeni ve üst menü | Kurulum | 0 | **9** | – | 3 | %3,8 |
-| 2 | F2 | API istemcisi ve oturum | Axios istemcisi, AuthContext, korumalı sayfalar | Frontend | 1 | 8 | F1, B8 | 4 | %5,1 |
-| 3 | F4 | Kayıt sayfası | Rol seçimi; bağışçıysa kan grubu ve haritadan konum | Frontend | 2 | 7 | F2, H1 (yoksa geçici enlem/boylam kutusu) | 4 | %5,1 |
+| 1 | F1 | Frontend iskeleti | Vite + React + TypeScript + Tailwind + shadcn/ui + React Router (kütüphane modu), sayfa düzeni ve üst menü | Kurulum | 0 | **9** | – | 3 | %3,7 |
+| 2 | F2 | API istemcisi ve oturum | Axios + TanStack Query, AuthContext, korumalı sayfalar | Frontend | 1 | 8 | F1, B8 | 4 | %4,9 |
+| 3 | F4 | Kayıt sayfası | Rol seçimi; bağışçıysa kan grubu ve haritadan konum | Frontend | 2 | 7 | F2, H1 (yoksa geçici enlem/boylam kutusu) | 4 | %4,9 |
 | 4 | F3 | Giriş sayfası | Form, hata mesajları, role göre yönlendirme | Frontend | 2 | 6 | F2 | 2 | %2,5 |
 | 5 | F7 | Talep detayı sayfası | Harita ve liste yerleşimi, talep bilgileri | Frontend | 3 | 7 | F2, H2 | 2 | %2,5 |
 | 6 | H3 | Sıralı bağışçı listesi | Talep detayında mesafe ve durumla liste bileşeni | Frontend | 3 | 5 | F7 | 2 | %2,5 |
 
-## Eda: Eşleştirme motoru ve harita (18,5 sa)
+## Eda: Eşleştirme motoru ve harita (21 sa)
 
 | Sıra | Kod | Görev | Ayrıntı | Alan | Aşama | Puan | Önce bitmeli | Saat | Pay |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | M1 | Kan grubu uyumluluk matrisi | `COMPATIBILITY` sabiti ve `getCompatibleDonorTypes()`. **8 kan grubunun testiyle birlikte yazılır.** | Eşleştirme | 0 | **9** | – | 1,5 | %1,9 |
-| 2 | M2 | Haversine mesafe | İki koordinat arası km, bilinen bir mesafeyle doğrulanır | Eşleştirme | 0 | 8 | – | 1 | %1,3 |
+| 2 | M2 | Haversine mesafe | İki koordinat arası km, bilinen bir mesafeyle doğrulanır | Eşleştirme | 0 | 8 | – | 1 | %1,2 |
 | 3 | M3 | Yarıçap genişletme | 5 → 10 → 25 → 50 km, K = 3 × ünite | Eşleştirme | 1 | 7 | M2 | 2 | %2,5 |
 | 4 | M4 | `findMatches` ana fonksiyonu | Süzgeç + mesafe + yarıçap + mesafeye göre sıralama; veritabanından bağımsız saf fonksiyon | Eşleştirme | 1 | **9** | M1 (testleri geçmiş), M3 | 2 | %2,5 |
-| 5 | H1 | Haritadan konum seçme | Leaflet bileşeni: tıkla, işaret koy, koordinatı forma ver | Harita | 1 | 8 | F1 | 4 | %5,1 |
-| 6 | T1 | Eşleştirme birim testleri | Jest: 8 kan grubu, mesafe doğruluğu, yarıçap, sıralama | Test | 2 | 7 | M4 | 4 | %5,1 |
-| 7 | H2 | Sonuç haritası | Talep (kırmızı), bağışçılar (mavi), yarıçap dairesi | Harita | 2 | 8 | H1 | 4 | %5,1 |
+| 5 | H1 | Haritadan konum seçme | Leaflet bileşeni: tıkla, işaret koy, koordinatı forma ver | Harita | 1 | 8 | F1 | 4 | %4,9 |
+| 6 | T1 | Eşleştirme birim testleri | Vitest: 8 kan grubu, mesafe doğruluğu, yarıçap, sıralama, OSRM yedeği | Test | 2 | 7 | M4 | 4 | %4,9 |
+| 7 | H2 | Sonuç haritası | Talep (kırmızı), bağışçılar (mavi), yarıçap dairesi | Harita | 2 | 8 | H1 | 4 | %4,9 |
+| 8 | M5 | OSRM yol mesafesi | Haversine ile süzülen adaylardan en yakın 5 kişi için OSRM'den gerçek yol mesafesi ve süresi. OSRM 3 sn içinde cevap vermezse ya da hata verirse Haversine değeri kullanılır. **"Harita API'si ile mesafe" zorunlu gereksinimini karşılar.** | Eşleştirme | 2 | 7 | M4 | 2,5 | %3,1 |
 
 > M1–M4 backend projesinin içinde (`backend/src/services/matching/`) ama Express'e ve veritabanına bağlı değil. Eda, Ömer'in iskeletini beklemeden kendi branch'inde yazıp test edebilir.
 
@@ -190,11 +195,11 @@ flowchart LR
 
 | Sıra | Kod | Görev | Ayrıntı | Alan | Aşama | Puan | Önce bitmeli | Saat | Pay |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | N1 | E-posta servisi | Nodemailer, Gmail uygulama şifresi, gönderim fonksiyonu | Bildirim | 1 | 7 | B1 | 3 | %3,8 |
+| 1 | N1 | E-posta servisi | Nodemailer, Gmail uygulama şifresi, gönderim fonksiyonu | Bildirim | 1 | 7 | B1 | 3 | %3,7 |
 | 2 | N2 | E-posta şablonu | HTML şablon: kan grubu, hastane, mesafe, aciliyet | Bildirim | 1 | 5 | N1 | 2 | %2,5 |
-| 3 | F6 | Talep oluştur sayfası | Kan grubu, ünite, hastane, aciliyet, konum (Eda'nın harita bileşeniyle) | Frontend | 2 | 8 | F2, H1 (yoksa geçici enlem/boylam kutusu) | 4 | %5,1 |
-| 4 | N3 | Eşleşenlere bildirim gönderme | En iyi K bağışçıya e-posta, `notifications` kaydı | Bildirim | 2 | 7 | N2, B2 | 3 | %3,8 |
-| 5 | F5 | Bağışçı paneli | Profil, müsaitlik anahtarı, son bağış tarihi | Frontend | 2 | 5 | F2 | 3 | %3,8 |
+| 3 | F6 | Talep oluştur sayfası | Kan grubu, ünite, hastane, aciliyet, konum (Eda'nın harita bileşeniyle) | Frontend | 2 | 8 | F2, H1 (yoksa geçici enlem/boylam kutusu) | 4 | %4,9 |
+| 4 | N3 | Eşleşenlere bildirim gönderme | En iyi K bağışçıya e-posta, `notifications` kaydı | Bildirim | 2 | 7 | N2, B2 | 3 | %3,7 |
+| 5 | F5 | Bağışçı paneli | Profil, müsaitlik anahtarı, son bağış tarihi | Frontend | 2 | 5 | F2 | 3 | %3,7 |
 | 6 | T2 | Uçtan uca test ve demo provası | Kayıt → talep → eşleşme → e-posta akışı, rapor için ekran görüntüleri | Test | 3 | 6 | B7, F4, F6, F7, H3 | 2 | %2,5 |
 
 > Barış'ın ilk günleri (aşama 0) boş görünüyor. Bu sürede: Gmail uygulama şifresini alıp e-posta gönderimini küçük bir denemeyle doğrulamak ve rapor için 2–3 literatür kaynağı bulmak.
@@ -207,7 +212,7 @@ flowchart LR
 | --- | --- | --- | --- | --- |
 | **17–19 Ekim** | B8, B2, B1, B9 | F1 | M1, M2 | E-posta denemesi, kaynak taraması |
 | **20–23 Ekim** | B3, B4, M6 | F2 | M3, M4, H1 | N1, N2 |
-| **23–26 Ekim** | B6, B5 | F4, F3 | T1, H2 | F6, N3, F5 |
+| **23–26 Ekim** | B6, B5 | F4, F3 | T1, H2, M5 | F6, N3, F5 |
 | **26 Ekim** | **Kontrol:** aşama 2 bitti mi? Bitmediyse kural 10'a göre kesinti. | | | |
 | **27–30 Ekim** | B7, PR incelemeleri | F7, H3 | Entegrasyon desteği | T2, ekran görüntüleri |
 | **31 Ekim – 1 Kasım** | Tampon. **1 Kasım akşamı kod dondurulur.** | | | |
