@@ -39,7 +39,7 @@ docs/       Mimari diyagramı, rapor taslakları
 
 ## Yerel geliştirme
 
-Gerekenler: Node.js 24 LTS, Docker Desktop (ayrıntılar: [docs/KURULUM.md](docs/KURULUM.md)).
+Gerekenler: Node.js 24 LTS, Docker Desktop (ayrıntılar: [docs/KURULUM.md](docs/KURULUM.md)). Docker çalışmazsa ücretsiz bir [Neon](https://neon.tech) veritabanı açıp adresini `backend/.env` içindeki `DATABASE_URL`'e yazmak yeterli; Neon veritabanı kişiseldir, paylaşılmaz.
 
 İlk seferde, proje klasöründe:
 
@@ -51,7 +51,15 @@ npm install
 copy backend\.env.example backend\.env
 ```
 
-`backend/.env` içindeki `JWT_SECRET` değerini uzun, rastgele bir metinle değiştir.
+`backend/.env` içindeki `JWT_SECRET` değerini uzun, rastgele bir metinle değiştir. Sonra Docker açıkken veritabanı tablolarını kur:
+
+```bash
+docker compose up -d
+```
+
+```bash
+npm run db:setup
+```
 
 Her çalışmada:
 
@@ -72,6 +80,8 @@ API `http://localhost:4000/api/health` adresinde `{"status":"ok"}` döner. Front
 | `npm run typecheck` | TypeScript tip kontrolü |
 | `npm run lint` | ESLint |
 | `npm run format` | Prettier ile biçimlendirir |
+| `npm run db:setup` | Bekleyen veritabanı değişikliklerini (migration) uygular; `git pull` sonrası şema değiştiyse de çalıştırılır |
+| `npm run db:studio` | Tabloları tarayıcıda görüntüleme aracı (Prisma Studio) |
 
 PR açmadan önce `npm run typecheck`, `npm run lint` ve `npm test` hatasız geçmeli.
 

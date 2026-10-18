@@ -182,7 +182,13 @@ npm install
 copy backend\.env.example backend\.env
 ```
 
-`backend/.env` içindeki `JWT_SECRET` değerini uzun ve rastgele bir metinle değiştir.
+`backend/.env` içindeki `JWT_SECRET` değerini uzun ve rastgele bir metinle değiştir. Sonra veritabanı tablolarını kur (Docker açık olmalı):
+
+```powershell
+npm run db:setup
+```
+
+`git pull` sonrası biri veritabanı şemasını değiştirdiyse (`backend/prisma/migrations` içinde yeni klasör geldiyse) bu komutu tekrar çalıştır.
 
 Uygulamayı başlatmak için `npm run dev`. Tarayıcıda `http://localhost:4000/api/health` adresi `{"status":"ok", ...}` göstermeli. Durdurmak için terminalde `Ctrl+C`.
 
