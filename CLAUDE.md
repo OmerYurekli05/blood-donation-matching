@@ -66,7 +66,8 @@ Prisma, Tailwind, ESLint ve Zod'un son ana sürümlerinde ayar dosyaları ve kur
 
 | Paket | Sürüm |
 | --- | --- |
-| (kurulumda doldurulacak) | |
+| Prisma / @prisma/client | **7.10.1** — npm'in `latest` etiketi şu an 8.0 sürüm adayını (RC) gösteriyor, `npm install prisma` yazılırsa RC gelir. Mutlaka `prisma@7.10.1` ile kurulur. |
+| Diğerleri | (kurulumda doldurulacak) |
 
 ## Klasör yapısı (hedef)
 
