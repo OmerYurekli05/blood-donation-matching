@@ -22,7 +22,8 @@ __pycache__/
 venv/
 
 # Editör / işletim sistemi
-.vscode/
+.vscode/*
+!.vscode/extensions.json
 .idea/
 .DS_Store
 Thumbs.db
