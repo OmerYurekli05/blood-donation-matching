@@ -171,7 +171,7 @@ Docker Desktop açıkken, proje klasöründeki terminalde:
 docker compose up -d
 ```
 
-İlk seferde PostgreSQL indirilir (~150 MB). Kontrol için `docker ps` çalıştır, listede `blood-donation-db` görünmeli. Bilgisayarı her açtığında önce Docker Desktop'ı aç; veritabanı onunla birlikte kendiliğinden başlar.
+İlk seferde PostgreSQL indirilir (~150 MB). Kontrol için `docker ps` çalıştır, listede `blood-donation-db` görünmeli. Bilgisayarı her açtığında önce Docker Desktop'ı aç; veritabanı onunla birlikte kendiliğinden başlar (`restart: unless-stopped`). Başlamadıysa `docker compose up -d` komutunu tekrar çalıştır.
 
 ---
 
