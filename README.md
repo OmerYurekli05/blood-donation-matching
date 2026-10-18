@@ -47,6 +47,7 @@ Backend ve frontend kurulum adımları iskelet hazırlandıkça eklenecek.
 
 ## Katkı
 
+- API sözleşmesi (istek/yanıt örnekleri): [docs/API.md](docs/API.md)
 - Kim ne yapıyor (vize ve final görevleri): [docs/GOREV_DAGILIMI.md](docs/GOREV_DAGILIMI.md)
 - İlk kurulum (Git, Antigravity, repoyu klonlama): [docs/KURULUM.md](docs/KURULUM.md)
 - Branch ve PR kuralları: [CONTRIBUTING.md](CONTRIBUTING.md)
