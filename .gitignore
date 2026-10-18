@@ -30,3 +30,6 @@ Thumbs.db
 
 # Rapor geçici dosyaları
 ~$*.docx
+
+# Prisma tarafından üretilen istemci (npm install sonrası kendiliğinden oluşur)
+backend/src/generated/

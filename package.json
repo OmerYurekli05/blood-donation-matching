@@ -16,7 +16,10 @@
     "test": "npm run test --workspaces --if-present",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "postinstall": "npm run db:generate -w @bdm/backend",
+    "db:setup": "npm run db:setup -w @bdm/backend",
+    "db:studio": "npm run db:studio -w @bdm/backend"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
