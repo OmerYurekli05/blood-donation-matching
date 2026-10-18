@@ -1,0 +1,84 @@
+import { z } from "zod";
+import { bloodTypeSchema, genderSchema, urgencySchema } from "./enums.ts";
+
+// İstek gövdeleri. Frontend formları ve backend doğrulaması aynı şemayı kullanır.
+// Kaynak: docs/API.md.
+
+export const latitudeSchema = z
+  .number({ error: "Enlem bir sayı olmalı." })
+  .min(-90, { error: "Enlem -90 ile 90 arasında olmalı." })
+  .max(90, { error: "Enlem -90 ile 90 arasında olmalı." });
+
+export const longitudeSchema = z
+  .number({ error: "Boylam bir sayı olmalı." })
+  .min(-180, { error: "Boylam -180 ile 180 arasında olmalı." })
+  .max(180, { error: "Boylam -180 ile 180 arasında olmalı." });
+
+const dateSchema = z.iso.date({ error: "Tarih YYYY-AA-GG biçiminde olmalı." });
+
+const emailSchema = z
+  .string({ error: "E-posta gerekli." })
+  .trim()
+  .toLowerCase()
+  .pipe(z.email({ error: "Geçerli bir e-posta adresi girin." }));
+
+const passwordSchema = z
+  .string({ error: "Şifre gerekli." })
+  .min(8, { error: "Şifre en az 8 karakter olmalı." })
+  .max(72, { error: "Şifre en fazla 72 karakter olabilir." });
+
+const userFields = {
+  name: z
+    .string({ error: "Ad gerekli." })
+    .trim()
+    .min(2, { error: "Ad en az 2 karakter olmalı." })
+    .max(100, { error: "Ad en fazla 100 karakter olabilir." }),
+  email: emailSchema,
+  password: passwordSchema,
+  phone: z.string().trim().max(20, { error: "Telefon en fazla 20 karakter olabilir." }).optional(),
+};
+
+export const donorProfileSchema = z.strictObject({
+  bloodType: bloodTypeSchema,
+  latitude: latitudeSchema,
+  longitude: longitudeSchema,
+  gender: genderSchema.optional(),
+  birthDate: dateSchema.optional(),
+  lastDonationDate: dateSchema.optional(),
+});
+export type DonorProfileInput = z.infer<typeof donorProfileSchema>;
+
+// role = "donor" ise donor nesnesi zorunlu, "requester" ise gönderilmez.
+export const registerSchema = z.discriminatedUnion(
+  "role",
+  [
+    z.strictObject({ ...userFields, role: z.literal("donor"), donor: donorProfileSchema }),
+    z.strictObject({ ...userFields, role: z.literal("requester") }),
+  ],
+  { error: "Rol 'donor' ya da 'requester' olmalı." },
+);
+export type RegisterInput = z.infer<typeof registerSchema>;
+
+export const loginSchema = z.strictObject({
+  email: emailSchema,
+  password: z.string({ error: "Şifre gerekli." }).min(1, { error: "Şifre gerekli." }),
+});
+export type LoginInput = z.infer<typeof loginSchema>;
+
+export const createRequestSchema = z.strictObject({
+  patientBloodType: bloodTypeSchema,
+  unitsNeeded: z
+    .number({ error: "Ünite sayısı gerekli." })
+    .int({ error: "Ünite sayısı tam sayı olmalı." })
+    .min(1, { error: "En az 1 ünite olmalı." })
+    .max(10, { error: "En fazla 10 ünite olabilir." }),
+  hospitalName: z
+    .string({ error: "Hastane adı gerekli." })
+    .trim()
+    .min(2, { error: "Hastane adı en az 2 karakter olmalı." })
+    .max(150, { error: "Hastane adı en fazla 150 karakter olabilir." }),
+  latitude: latitudeSchema,
+  longitude: longitudeSchema,
+  urgency: urgencySchema,
+});
+export type CreateRequestInput = z.infer<typeof createRequestSchema>;
