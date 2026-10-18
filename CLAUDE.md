@@ -97,6 +97,7 @@ Aşağıdaki sürümler 18 Ekim 2026'da ana bilgisayarda (Windows 11, Node 24.20
 | | typescript-eslint | 8.71.2 |
 | | eslint-plugin-react-hooks / eslint-plugin-react-refresh | 7.1.1 / 0.5.7 |
 | | prettier | 3.9.10 |
+| Yardımcı | concurrently / globals / @types/pg | 10.0.6 / 17.13.0 / 8.20.0 |
 
 **Denemede çıkan ve uyulması gereken noktalar:**
 - **TypeScript 7 kullanılmaz.** npm'de `latest` artık 7.x, ama typescript-eslint yalnızca `<6.1` destekliyor. `typescript@6.0.3` sabit.
@@ -152,6 +153,15 @@ blood-donation-matching/
         ├── api/               # axios istemcisi, TanStack Query hook'ları
         └── context/           # AuthContext
 ```
+
+### Kod düzeni kuralları (B1 iskeleti)
+
+- **Paketler:** kök `package.json` npm workspaces; paket adları `@bdm/shared`, `@bdm/backend` (frontend gelince `@bdm/frontend`). Bağımlılık eklerken `npm i -w @bdm/backend <paket>@<sürüm>`; kök `.npmrc` sürümü tam sabitler.
+- **Frontend'i bağlamak (F1, Deniz):** kök `package.json` içinde `workspaces` listesine `"frontend"` ve `scripts` içine `"dev:web": "npm run dev -w @bdm/frontend"` eklenir. `npm run dev`, `dev:` ile başlayan bütün betikleri birlikte başlatır.
+- **`shared/` derlenmez:** TypeScript kaynağı doğrudan kullanılır (`exports: ./src/index.ts`). İçe aktarma: `import { createRequestSchema, type MatchDto } from "@bdm/shared"`. Paket içindeki göreli importlar `.ts` uzantılıdır (`./enums.ts`).
+- **Backend `tsx` ile çalışır**, derleme adımı yok. Giriş noktası `backend/src/server.ts`, uygulama `backend/src/app.ts` (`createApp`, testler de bunu kullanır). Ortam değişkenleri `backend/src/config/env.ts` içinde Zod ile doğrulanır.
+- **Yeni uç nokta eklemek:** `backend/src/routes/` altında bir `Router` yaz, `routes/index.ts` içinde `apiRouter.use(...)` ile bağla. Gövdeyi `validateBody(şema)` ile doğrula (hatalıysa otomatik 400). Beklenen hatalar için `throw new HttpError(404, "NOT_FOUND", "Türkçe mesaj")`; ortak hata biçimine `middleware/error-handler.ts` çevirir. Express 5, async handler'lardaki hataları kendisi yakalar.
+- **PR öncesi:** `npm run typecheck`, `npm run lint`, `npm test` hatasız; `npm run format` çalıştırılmış olmalı.
 
 ## Mimari
 

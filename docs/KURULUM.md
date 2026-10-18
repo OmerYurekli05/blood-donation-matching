@@ -173,6 +173,19 @@ docker compose up -d
 
 İlk seferde PostgreSQL indirilir (~150 MB). Kontrol için `docker ps` çalıştır, listede `blood-donation-db` görünmeli. Bilgisayarı her açtığında önce Docker Desktop'ı aç; veritabanı onunla birlikte kendiliğinden başlar (`restart: unless-stopped`). Başlamadıysa `docker compose up -d` komutunu tekrar çalıştır.
 
+### Paketleri kur ve uygulamayı başlat
+
+Bir kere yapılır:
+
+```powershell
+npm install
+copy backend\.env.example backend\.env
+```
+
+`backend/.env` içindeki `JWT_SECRET` değerini uzun ve rastgele bir metinle değiştir.
+
+Uygulamayı başlatmak için `npm run dev`. Tarayıcıda `http://localhost:4000/api/health` adresi `{"status":"ok", ...}` göstermeli. Durdurmak için terminalde `Ctrl+C`.
+
 ---
 
 ## 9. Kendi branch'ine geç
