@@ -61,6 +61,14 @@ winget install --id OpenJS.NodeJS.LTS -e
 
 `winget` çalışmazsa https://nodejs.org adresinden **LTS** sürümünün Windows Installer'ını (`.msi`) indirip varsayılan seçeneklerle kur. Kurulumdan sonra PowerShell'i kapatıp aç ve `node -v` ile kontrol et.
 
+**PowerShell betik iznini aç (bir kere yapılır).** Windows'ta PowerShell betikleri varsayılan olarak kapalıdır ve editör terminalinde `npm` yazınca *"running scripts is disabled on this system"* hatası verir. PowerShell'de (yönetici gerekmez):
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+Onay sorarsa `Y` yaz. Sonra yeni bir PowerShell açıp `npm -v` ile kontrol et, bir sürüm numarası görmelisin.
+
 ---
 
 ## 5. Docker Desktop'ı kur (veritabanı için)
@@ -234,6 +242,7 @@ Commit mesajları: `feat:` yeni özellik, `fix:` hata düzeltme, `docs:` doküma
 | `git pull origin main` sonrası "CONFLICT" yazıyor | Aynı dosyanın aynı yerini iki kişi değiştirmiş. Antigravity'de çakışan dosyayı aç, hangi satırların kalacağını seç, sonra `git add .` ve `git commit` yap. Emin değilsen ekibe yaz. |
 | Yanlışlıkla `main` üzerinde değişiklik yaptın (henüz commit etmedin) | `git checkout <branch-adın>` ile kendi branch'ine geç, değişiklikler seninle gelir. |
 | `.env` dosyası | Asla commit edilmez. `.env.example` dosyasını kopyalayıp adını `.env` yap ve kendi değerlerini yaz. |
+| `npm` "running scripts is disabled on this system" diyor | 4. adımdaki `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` komutunu çalıştır, terminali yeniden aç. |
 | `docker` ya da `node` komutu tanınmıyor | Kurulumdan önce açılmış terminaller yeni programları görmez. Terminali (gerekirse Antigravity'yi) kapatıp yeniden aç. |
 | Docker "Virtualization not enabled" / "WSL2 is unable to start" diyor | 5. adımdaki nottaki sırayı izle: yeniden başlat → `bcdedit` → BIOS. Olmazsa Neon'a geç. |
 | `docker compose up -d` "cannot connect to the Docker daemon" diyor | Docker Desktop açık değil. Aç ve "Engine running" yazısını bekle. |
