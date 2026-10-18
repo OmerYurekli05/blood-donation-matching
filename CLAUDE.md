@@ -279,8 +279,8 @@ Ayrıntılı görev listesi, saatler, bağımlılıklar ve finale kalanlar: **[d
 | --- | --- | --- | --- |
 | Ömer | OmerYurekli05 | `omer` | Backend ve veritabanı (Express, Prisma, auth, CRUD, eşleştirme entegrasyonu, seed) |
 | Deniz | denizsevdi | `deniz` | Frontend (iskelet, API istemcisi, bağışçı kayıt sayfası, talep detayı, sıralı liste) |
-| Eda | edabassbayan | `eda` | Eşleştirme motoru (matris, Haversine, OSRM, yarıçap) ve Leaflet harita bileşenleri |
-| Barış | barisay0 | `baris` | Bildirim (e-posta servisi), talep oluştur sayfası, eşleştirme testleri, uçtan uca demo; rapor birleştirme |
+| Eda | edabassbayan | `eda` | Eşleştirme motoru (matris, Haversine, findMatches; finalde OSRM) ve Leaflet harita bileşenleri |
+| Barış | barisay0 | `baris` | Eşleştirme testleri, yarıçap genişletme (M3), e-posta servisi, talep oluştur sayfası, uçtan uca demo; rapor birleştirme |
 
 Vize kapsamı kararları (19 Ekim, son hali): hoca vizede projenin tamamını değil, somut ve çalışan bir parça istiyor.
 - **Vize son tarihi 26 Ekim akşamı.** 27–31 Ekim tampon ve rapor, 1 Kasım kod dondurma.
