@@ -31,19 +31,49 @@ Gerekçeler ve alternatifler: [docs/TEKNOLOJI.md](docs/TEKNOLOJI.md)
 ## Klasör yapısı
 
 ```
-shared/     Ortak Zod şemaları ve sabitler
-backend/    Express REST API, Prisma şeması, eşleştirme motoru
+shared/     Ortak Zod şemaları, sabitler ve yanıt tipleri (@bdm/shared)
+backend/    Express REST API, Prisma şeması, eşleştirme motoru (@bdm/backend)
 frontend/   React uygulaması
 docs/       Mimari diyagramı, rapor taslakları
 ```
 
 ## Yerel geliştirme
 
+Gerekenler: Node.js 24 LTS, Docker Desktop (ayrıntılar: [docs/KURULUM.md](docs/KURULUM.md)).
+
+İlk seferde, proje klasöründe:
+
 ```bash
-docker compose up -d   # PostgreSQL
+npm install
 ```
 
-Backend ve frontend kurulum adımları iskelet hazırlandıkça eklenecek.
+```bash
+copy backend\.env.example backend\.env
+```
+
+`backend/.env` içindeki `JWT_SECRET` değerini uzun, rastgele bir metinle değiştir.
+
+Her çalışmada:
+
+```bash
+docker compose up -d
+```
+
+```bash
+npm run dev
+```
+
+API `http://localhost:4000/api/health` adresinde `{"status":"ok"}` döner. Frontend eklenince site `http://localhost:5173` adresinde açılacak.
+
+| Komut | Ne yapar |
+| --- | --- |
+| `npm run dev` | Geliştirme sunucularını başlatır (kod değişince kendiliğinden yeniden başlar) |
+| `npm test` | Bütün testleri çalıştırır |
+| `npm run typecheck` | TypeScript tip kontrolü |
+| `npm run lint` | ESLint |
+| `npm run format` | Prettier ile biçimlendirir |
+
+PR açmadan önce `npm run typecheck`, `npm run lint` ve `npm test` hatasız geçmeli.
 
 ## Katkı
 
