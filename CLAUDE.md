@@ -45,7 +45,7 @@ Ekipçe 17 Ekim 2026'da kararlaştırıldı. Gerekçeler ve alternatifler: [docs
 | Form ve doğrulama | Zod (frontend ve backend ortak) + React Hook Form |
 | API istekleri | Axios + TanStack Query |
 | Harita | Leaflet + OpenStreetMap (react-leaflet), API anahtarı gerekmez |
-| Mesafe | Haversine süzgeci + en yakın 5 aday için OSRM yol mesafesi (Haversine yedekli) [P0]; Nominatim (adres → koordinat) [P2] |
+| Mesafe | Haversine süzgeci [P0]; en yakın 5 aday için OSRM yol mesafesi, Haversine yedekli [P2, final]; Nominatim (adres → koordinat) [P2] |
 | Veritabanı | PostgreSQL (herkes kendi Docker'ında; Docker sorun çıkarırsa kişisel ücretsiz Neon). **Ortak tek veritabanı kullanılmaz.** |
 | ORM | Prisma |
 | Kimlik doğrulama | JWT + **bcryptjs** (native `bcrypt` değil, Windows'ta kurulum hatası verir) |
@@ -216,10 +216,10 @@ Alıcı (hasta) → verebilecek bağışçı grupları (eritrosit):
 - [P0] `is_available = true`
 - [P1] Son bağıştan beri erkekte ≥ 90 gün, kadında ≥ 120 gün; yaş 18–65.
 
-### 3. Mesafe: Haversine + OSRM [P0]
+### 3. Mesafe: Haversine [P0] + OSRM [P2]
 R = 6371 km.
 `d = 2R · asin( sqrt( sin²(Δφ/2) + cos φ1 · cos φ2 · sin²(Δλ/2) ) )`
-[P0] Haversine ile süzülen adaylardan en yakın 5 kişi için OSRM'den gerçek yol mesafesi ve süresi alınır. OSRM 3 sn içinde cevap vermezse ya da hata verirse Haversine değeri kullanılır. Bu adım "harita API'si ile mesafe" zorunlu gereksinimini karşılar.
+[P2, final] Haversine ile süzülen adaylardan en yakın 5 kişi için OSRM'den gerçek yol mesafesi ve süresi alınır. OSRM 3 sn içinde cevap vermezse ya da hata verirse Haversine değeri kullanılır. Bu adım "harita API'si ile mesafe" zorunlu gereksinimini karşılar.
 
 ### 4. Yarıçap genişletme [P0]
 5 km ile başla. Bulunan bağışçı sayısı K = 3 × units_needed'dan azsa 10 → 25 → 50 km.
@@ -231,7 +231,7 @@ R = 6371 km.
   - `yanit_orani` = bağışçının geçmişteki kabul oranı
 
 ### 6. Kademeli bildirim
-- [P0] Tek dalga: en iyi K bağışçıya e-posta, `matches.status = notified`.
+- [P2] Tek dalga: en iyi K bağışçıya e-posta, `matches.status = notified`. (Vizede yalnızca e-posta servisi ve örnek gönderim.)
 - [P2] Çok dalga: bekleme süresi critical 15 dk, high 30 dk, normal 60 dk; yeterli kabul yoksa sıradaki K kişi. Yeterli kabulde talep `fulfilled`, kalan eşleşmeler `expired`.
 
 ### Gizlilik kuralı [P1]
@@ -247,8 +247,8 @@ Temel kararlar: JSON alanları **camelCase**; kan grubu `A_POS … O_NEG` (ekran
 | --- | --- | --- | --- |
 | `GET /api/health` | Sunucu ayakta mı | herkes | P0 |
 | `POST /api/auth/register` | Kayıt, token döner | herkes | P0 |
-| `POST /api/auth/login` | Giriş, token döner | herkes | P0 |
-| `GET /api/auth/me` | Oturumdaki kullanıcı | giriş yapmış | P0 |
+| `POST /api/auth/login` | Giriş, token döner | herkes | P2 (vizede giriş yok) |
+| `GET /api/auth/me` | Oturumdaki kullanıcı | giriş yapmış | P2 |
 | `POST /api/requests` | Talep oluşturur, eşleştirir, e-posta gönderir | requester | P0 |
 | `GET /api/requests/:id` | Talep detayı | requester (sahibi) | P0 |
 | `GET /api/requests/:id/matches` | Eşleşen bağışçılar, sıralı | requester (sahibi) | P0 |
@@ -278,13 +278,15 @@ Ayrıntılı görev listesi, saatler, bağımlılıklar ve finale kalanlar: **[d
 | Kişi | GitHub | Branch | Alan |
 | --- | --- | --- | --- |
 | Ömer | OmerYurekli05 | `omer` | Backend ve veritabanı (Express, Prisma, auth, CRUD, eşleştirme entegrasyonu, seed) |
-| Deniz | denizsevdi | `deniz` | Frontend (iskelet, oturum, giriş/kayıt, talep detayı, sıralı liste) |
+| Deniz | denizsevdi | `deniz` | Frontend (iskelet, API istemcisi, bağışçı kayıt sayfası, talep detayı, sıralı liste) |
 | Eda | edabassbayan | `eda` | Eşleştirme motoru (matris, Haversine, OSRM, yarıçap) ve Leaflet harita bileşenleri |
-| Barış | barisay0 | `baris` | Bildirim (e-posta servisi ve gönderimi), talep oluştur sayfası, eşleştirme testleri, uçtan uca test; rapor birleştirme |
+| Barış | barisay0 | `baris` | Bildirim (e-posta servisi), talep oluştur sayfası, eşleştirme testleri, uçtan uca demo; rapor birleştirme |
 
-Vize kapsamı kararları (17 Ekim):
-- E-posta bildirimi ve OSRM yol mesafesi vizeye alındı (zorunlu gereksinimler). Bağışçı paneli, profil düzenleme, taleplerimi listele, e-postadan kabul/ret (Barış'a yetişirse), gelen talepler ve mobil uyum finale kaldı.
-- Seed verisi 20 bağışçı.
+Vize kapsamı kararları (19 Ekim, son hali): hoca vizede projenin tamamını değil, somut ve çalışan bir parça istiyor.
+- **Vize son tarihi 26 Ekim akşamı.** 27–31 Ekim tampon ve rapor, 1 Kasım kod dondurma.
+- Vizede: bağışçı kaydı (haritadan konum), talep oluşturma, uyumluluk matrisi + Haversine + yarıçap genişletme ile eşleştirme, talep sayfasında harita ve sıralı liste, eşleştirme testleri, e-posta servisinin örnek gönderimi.
+- **Vizede yok, finale kaldı:** giriş/JWT/rol kontrolü (talep uçları vizede girişsiz, talepler "demo talep eden" hesabına yazılır), OSRM yol mesafesi (M5), eşleşenlere otomatik e-posta (N3) ve kabul/ret, bağışçı paneli, taleplerim, mobil uyum.
+- Seed verisi 20 bağışçı + 1 demo talep eden hesabı.
 - Rapor yazımı iş yükü hesabına dahil değil; herkes kendi alanını yazar.
 
 ## Git çalışma düzeni
@@ -302,8 +304,8 @@ Vize kapsamı kararları (17 Ekim):
 | Tarih | Aşama | İçerik |
 | --- | --- | --- |
 | 16–19 Ekim | Kurulum | Teknoloji kararı, repo + branch'ler, DB şeması, literatür kaynakları (5–8) |
-| 20–26 Ekim | Çekirdek (P0) | Auth, CRUD, uyumluluk matrisi, Haversine, harita; rapor 1–3 taslağı |
-| 27 Ekim – 1 Kasım | Entegrasyon + rapor | Uçtan uca akış, e-posta bildirimi, ekran görüntüleri; rapor %95 |
+| 20–26 Ekim | Vize işleri | Bütün vize görevleri; **26 Ekim akşamı herkesin işi PR'da**; rapor 1–3 taslağı |
+| 27 Ekim – 1 Kasım | Tampon + rapor | Hata düzeltme, ekran görüntüleri; rapor %95; 1 Kasım akşamı kod dondurma |
 | 2–7 Kasım | Vize haftası | Dokunulmaz |
 | 8 Kasım | Son kontrol | Format, içindekiler, kaynakça, PDF; gerekiyorsa 5–6 slayt |
 | 9 Kasım | Teslim | Vize raporu |
