@@ -1,6 +1,6 @@
 # Kurulum Rehberi (Windows)
 
-Bu rehber projeye katılan ekip arkadaşları içindir. Adımları sırayla uygula, toplamda 15–20 dakika sürer.
+Bu rehber projeye katılan ekip arkadaşları içindir. Adımları sırayla uygula. Docker indirmesi ve bir yeniden başlatma dahil toplamda 45–60 dakika sürer, iyi bir internet bağlantısında yapman iyi olur.
 
 Editör olarak **Antigravity IDE** kullanıyoruz. VS Code kurmana gerek yok. Git işlemlerini editörden bağımsız olsun diye terminal komutlarıyla anlatıyoruz, böylece hangi editörü kullanırsan kullan aynı şekilde çalışır.
 
@@ -45,7 +45,59 @@ Bu bilgiler commit'lerinde görünür. E-posta, GitHub hesabındaki adresle ayn�
 
 ---
 
-## 4. Antigravity IDE'yi kur
+## 4. Node.js 24 LTS'i kur
+
+Projenin backend'i ve frontend'i Node.js ile çalışır. PowerShell'de önce kurulu mu bak:
+
+```powershell
+node -v
+```
+
+`v24.x.x` görüyorsan 5. adıma geç. Hata verdiyse ya da sürüm 24'ten küçükse:
+
+```powershell
+winget install --id OpenJS.NodeJS.LTS -e
+```
+
+`winget` çalışmazsa https://nodejs.org adresinden **LTS** sürümünün Windows Installer'ını (`.msi`) indirip varsayılan seçeneklerle kur. Kurulumdan sonra PowerShell'i kapatıp aç ve `node -v` ile kontrol et.
+
+---
+
+## 5. Docker Desktop'ı kur (veritabanı için)
+
+Herkes PostgreSQL veritabanını kendi bilgisayarında Docker ile çalıştırır. **Ortak tek bir veritabanı kullanmıyoruz**, çünkü herkesin tablo değişiklikleri birbirininkini bozar.
+
+1. **WSL2'yi kur.** **Başlat**'a `PowerShell` yaz, sağ tıkla, **Yönetici olarak çalıştır**'ı seç ve şunu yapıştır:
+
+   ```powershell
+   wsl --install --no-distribution
+   ```
+
+2. **Docker Desktop'ı kur.** Normal bir PowerShell'de:
+
+   ```powershell
+   winget install --id Docker.DockerDesktop -e --source winget
+   ```
+
+   İndirme yaklaşık 600 MB. Sonunda Windows yönetici onayı ister, **Evet** de. `winget` çalışmazsa https://www.docker.com/products/docker-desktop adresinden indir.
+
+3. **Bilgisayarı yeniden başlat.** **Başlat → Güç → Yeniden başlat** kullan. "Kapat → Aç" yetmeyebilir. Bu adımı atlarsan Docker çalışmaz.
+4. **Docker Desktop'ı aç.** Kullanım koşullarını kabul et. Hesap açman istenirse **Skip** ile geçebilirsin. Sol altta yeşil **Engine running** yazısını bekle.
+5. Kontrol et:
+
+   ```powershell
+   docker run --rm hello-world
+   ```
+
+   Çıktıda **Hello from Docker!** görüyorsan tamamdır.
+
+> **"Virtualization not enabled" ya da "WSL2 is unable to start" hatası alırsan:** Önce bilgisayarı gerçekten yeniden başlattığından emin ol. Hâlâ çıkıyorsa yönetici PowerShell'de `bcdedit /set hypervisorlaunchtype auto` çalıştırıp tekrar yeniden başlat. O da olmazsa BIOS'ta sanallaştırma (Intel VT-x / AMD SVM) kapalıdır, gruba yaz.
+>
+> **Docker hiç çalışmazsa yedek yol:** https://neon.tech adresinden ücretsiz hesap aç, bir proje oluştur ve verdiği bağlantı adresini `backend/.env` dosyasındaki `DATABASE_URL`'e yaz. Neon veritabanı sadece senin, başkasıyla paylaşma.
+
+---
+
+## 6. Antigravity IDE'yi kur
 
 1. https://antigravity.google/download adresine git.
 2. **Antigravity IDE** bölümünden Windows **x64** sürümünü indir. Bilgisayarın ARM işlemciliyse (ör. Snapdragon) ARM64 sürümünü seç.
@@ -56,7 +108,7 @@ Bu bilgiler commit'lerinde görünür. E-posta, GitHub hesabındaki adresle ayn�
 
 ---
 
-## 5. Repoyu bilgisayarına indir (klonla)
+## 7. Repoyu bilgisayarına indir (klonla)
 
 PowerShell'de:
 
@@ -71,7 +123,7 @@ Bitince repo `Belgeler\blood-donation-matching` klasöründe olur.
 
 ---
 
-## 6. Projeyi Antigravity'de aç
+## 8. Projeyi Antigravity'de aç
 
 1. Antigravity IDE'yi aç.
 2. Üst menüden **File → Open Folder** seç.
@@ -103,9 +155,19 @@ Repoda projenin ihtiyaç duyduğu eklentilerin listesi var (`.vscode/extensions.
 | GitHub Pull Requests | PR açma ve inceleme işlerini editörden yapmayı sağlar |
 | Markdown Mermaid | `docs/` içindeki diyagramları önizlemede gösterir |
 
+### Veritabanını başlat
+
+Docker Desktop açıkken, proje klasöründeki terminalde:
+
+```powershell
+docker compose up -d
+```
+
+İlk seferde PostgreSQL indirilir (~150 MB). Kontrol için `docker ps` çalıştır, listede `blood-donation-db` görünmeli. Bilgisayarı her açtığında önce Docker Desktop'ı aç; veritabanı onunla birlikte kendiliğinden başlar.
+
 ---
 
-## 7. Kendi branch'ine geç
+## 9. Kendi branch'ine geç
 
 Herkesin kendi branch'i var. Kendi branch adınla:
 
@@ -126,7 +188,7 @@ Başında `*` olan, şu anki branch'tir. **`main` üzerinde çalışma.** Branch
 
 ---
 
-## 8. Günlük çalışma akışı
+## 10. Günlük çalışma akışı
 
 ### Çalışmaya başlamadan önce
 
@@ -172,6 +234,10 @@ Commit mesajları: `feat:` yeni özellik, `fix:` hata düzeltme, `docs:` doküma
 | `git pull origin main` sonrası "CONFLICT" yazıyor | Aynı dosyanın aynı yerini iki kişi değiştirmiş. Antigravity'de çakışan dosyayı aç, hangi satırların kalacağını seç, sonra `git add .` ve `git commit` yap. Emin değilsen ekibe yaz. |
 | Yanlışlıkla `main` üzerinde değişiklik yaptın (henüz commit etmedin) | `git checkout <branch-adın>` ile kendi branch'ine geç, değişiklikler seninle gelir. |
 | `.env` dosyası | Asla commit edilmez. `.env.example` dosyasını kopyalayıp adını `.env` yap ve kendi değerlerini yaz. |
+| `docker` ya da `node` komutu tanınmıyor | Kurulumdan önce açılmış terminaller yeni programları görmez. Terminali (gerekirse Antigravity'yi) kapatıp yeniden aç. |
+| Docker "Virtualization not enabled" / "WSL2 is unable to start" diyor | 5. adımdaki nottaki sırayı izle: yeniden başlat → `bcdedit` → BIOS. Olmazsa Neon'a geç. |
+| `docker compose up -d` "cannot connect to the Docker daemon" diyor | Docker Desktop açık değil. Aç ve "Engine running" yazısını bekle. |
+| `docker compose up -d` "port 5432 is already allocated" diyor | Bilgisayarda başka bir PostgreSQL çalışıyor. Onu kapat ya da gruba yaz. |
 
 ---
 
