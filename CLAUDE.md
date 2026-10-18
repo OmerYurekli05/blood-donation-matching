@@ -170,12 +170,13 @@ Dış servisler: PostgreSQL [P0] · OSM [P0] · OSRM [P0] · Nominatim [P2] · S
 | Tablo | Alanlar | Öncelik |
 | --- | --- | --- |
 | `users` | id, name, email (unique), phone, password_hash, role (donor / requester / admin), created_at | P0 |
-| `donors` | user_id (FK, unique), blood_type, gender, birth_date, latitude, longitude, is_available, last_donation_date, fcm_token | P0 (fcm_token P2) |
-| `blood_requests` | id, requester_id (FK), patient_blood_type, units_needed, hospital_name, latitude, longitude, urgency (critical / high / normal), status (open / matching / fulfilled / cancelled / expired), created_at, expires_at | P0 |
-| `matches` | id, request_id (FK), donor_id (FK), distance_km, score, status (notified / accepted / declined / expired / donated), notified_at, responded_at | P0 (yanıt alanları P1) |
+| `donors` | user_id (FK, unique), blood_type, gender (male / female, isteğe bağlı), birth_date, latitude, longitude, is_available (varsayılan true), last_donation_date, fcm_token | P0 (fcm_token P2) |
+| `blood_requests` | id, requester_id (FK), patient_blood_type, units_needed, hospital_name, latitude, longitude, urgency (critical / high / normal), status (open / fulfilled / cancelled / expired), search_radius_km, created_at, expires_at (+48 sa) | P0 |
+| `matches` | id, request_id (FK), donor_id (FK), rank, distance_km, road_distance_km, road_duration_min, distance_source (osrm / haversine), score, status (notified / accepted / declined / expired / donated), notified_at, responded_at | P0 (yanıt alanları P2) |
 | `notifications` | id, user_id (FK), match_id (FK), channel (email / push), status (sent / failed), sent_at | P1 |
 
-- Kan grupları: `A+, A-, B+, B-, AB+, AB-, 0+, 0-` (kodda enum olarak; Prisma enum isimleri: `A_POS, A_NEG, ...`).
+- Kimlikler (id) **cuid** metinleridir (`@default(cuid())`).
+- Kan grupları kodda ve API'de `A_POS, A_NEG, B_POS, B_NEG, AB_POS, AB_NEG, O_POS, O_NEG` (uluslararası O harfi); ekranda `shared/` içindeki etiketle "A Rh+", "0 Rh−" gibi gösterilir.
 - İndeks: `donors(blood_type, is_available)`.
 - Uyumluluk matrisi tablo değil, kodda sabit.
 
@@ -224,38 +225,33 @@ R = 6371 km.
 ### Gizlilik kuralı [P1]
 Bağışçının telefonu ve tam konumu, talebi kabul edene kadar talep edene gösterilmez; haritada ~500 m'ye yuvarlanmış konum gösterilir.
 
-## API uç noktaları (`/api` altında; korumalı uçlar `Authorization: Bearer <JWT>`)
+## API uç noktaları
+
+**Sözleşme: [docs/API.md](docs/API.md)** (istek/yanıt örnekleri, hata biçimi, kurallar). 19 Ekim 2026'da donduruldu; kod bu belgeye uyar.
+
+Temel kararlar: JSON alanları **camelCase**; kan grubu `A_POS … O_NEG` (ekranda "0 Rh−" gibi Türkçe etiket); id'ler **cuid**; kayıt tek uçtan, rol seçimli (`role: "donor"` ise `donor` nesnesi zorunlu) ve kayıt sonrası token döner; JWT 7 gün, `Authorization: Bearer`; hata gövdesi `{ error: { code, message, details? } }`, mesajlar Türkçe; başkasının talebi `404` döner.
 
 | Metot ve yol | İşlev | Rol | Öncelik |
 | --- | --- | --- | --- |
-| `POST /auth/register` | Kayıt | herkes | P0 |
-| `POST /auth/login` | Giriş, JWT döner | herkes | P0 |
-| `GET /auth/me` | Oturumdaki kullanıcı | giriş yapmış | P0 |
-| `GET /donors/me`, `PUT /donors/me` | Bağışçı profili, kan grubu, konum | donor | P0 |
-| `PATCH /donors/me/availability` | Müsaitlik anahtarı | donor | P0 |
-| `POST /requests` | Talep oluşturur, eşleştirmeyi otomatik tetikler | requester | P0 |
-| `GET /requests`, `GET /requests/:id` | Kendi talepleri, detay | requester | P0 |
-| `GET /requests/:id/matches` | Eşleşen bağışçılar (mesafe, puan, durum) | requester | P0 |
-| `PATCH /requests/:id/status` | Talebi kapat / iptal et | requester | P1 |
-| `GET /donors/me/matches` | Bağışçıya gelen talepler | donor | P1 |
-| `POST /matches/:id/accept`, `POST /matches/:id/decline` | Kabul / ret | donor | P1 |
-| `GET /geo/geocode?q=` | Adres → koordinat (Nominatim vekili) | giriş yapmış | P1 |
-| `GET /admin/users`, `GET /admin/requests` | Listeleme | admin | P2 |
-| `DELETE /admin/requests/:id` | Sahte talebi kaldır | admin | P2 |
-| `GET /admin/stats` | Kan grubuna göre bağışçı, aktif talep sayısı | admin | P2 |
-
-Örnek `POST /requests` gövdesi:
-```json
-{ "patient_blood_type": "A+", "units_needed": 2, "hospital_name": "Balcalı Hastanesi",
-  "latitude": 37.06, "longitude": 35.36, "urgency": "critical" }
-```
+| `GET /api/health` | Sunucu ayakta mı | herkes | P0 |
+| `POST /api/auth/register` | Kayıt, token döner | herkes | P0 |
+| `POST /api/auth/login` | Giriş, token döner | herkes | P0 |
+| `GET /api/auth/me` | Oturumdaki kullanıcı | giriş yapmış | P0 |
+| `POST /api/requests` | Talep oluşturur, eşleştirir, e-posta gönderir | requester | P0 |
+| `GET /api/requests/:id` | Talep detayı | requester (sahibi) | P0 |
+| `GET /api/requests/:id/matches` | Eşleşen bağışçılar, sıralı | requester (sahibi) | P0 |
+| `GET /api/requests`, `PATCH /api/requests/:id/status` | Taleplerim, kapat/iptal | requester | P2 |
+| `GET`/`PUT /api/donors/me`, `PATCH /api/donors/me/availability`, `GET /api/donors/me/matches` | Bağışçı profili ve gelen talepler | donor | P2 |
+| `GET /api/matches/respond?token=&answer=` | E-postadan kabul / ret | token ile | P2 (yetişirse vize) |
+| `GET /api/geo/geocode?q=` | Adres → koordinat | giriş yapmış | P2 |
+| `/api/admin/*` | Yönetim | admin | P2 |
 
 ## Frontend sayfaları
 
 | Sayfa | İçerik | Öncelik |
 | --- | --- | --- |
-| Giriş / Kayıt | E-posta, şifre, rol; bağışçıysa kan grubu ve haritadan konum | P0 |
-| Bağışçı paneli | Profil, müsaitlik anahtarı, son bağış tarihi (gelen talepler + kabul/ret P1) | P0 |
+| Giriş / Kayıt | Ad, e-posta, şifre, rol; bağışçıysa kan grubu ve haritadan konum (tek istek: `POST /api/auth/register`) | P0 |
+| Bağışçı paneli | Profil, müsaitlik anahtarı, son bağış tarihi, gelen talepler, kabul/ret | P2 |
 | Talep oluştur | Kan grubu, ünite, hastane, aciliyet, haritadan konum | P0 |
 | Talep detayı | Harita: kırmızı işaret talep, mavi işaretler bağışçılar, yarıçap dairesi; altında mesafeye göre sıralı liste (canlı durum P2) | P0 |
 | Ana sayfa | Tanıtım, "Bağışçı ol" / "Acil talep" butonları | P1 |
