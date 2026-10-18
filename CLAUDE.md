@@ -282,8 +282,8 @@ Ayrıntılı görev listesi, saatler, bağımlılıklar ve finale kalanlar: **[d
 | Eda | edabassbayan | `eda` | Eşleştirme motoru (matris, Haversine, findMatches; finalde OSRM) ve Leaflet harita bileşenleri |
 | Barış | barisay0 | `baris` | Eşleştirme testleri, yarıçap genişletme (M3), e-posta servisi, talep oluştur sayfası, uçtan uca demo; rapor birleştirme |
 
-Vize kapsamı kararları (19 Ekim, son hali): hoca vizede projenin tamamını değil, somut ve çalışan bir parça istiyor.
-- **Vize son tarihi 26 Ekim akşamı.** 27–31 Ekim tampon ve rapor, 1 Kasım kod dondurma.
+Vize kapsamı kararları (19 Ekim, son hali): vizede projenin tamamı yerine somut ve çalışan bir parça gösterilecek.
+- **Vize son tarihi 25 Ekim akşamı.** 26–31 Ekim tampon ve rapor, 1 Kasım kod dondurma.
 - Vizede: bağışçı kaydı (haritadan konum), talep oluşturma, uyumluluk matrisi + Haversine + yarıçap genişletme ile eşleştirme, talep sayfasında harita ve sıralı liste, eşleştirme testleri, e-posta servisinin örnek gönderimi.
 - **Vizede yok, finale kaldı:** giriş/JWT/rol kontrolü (talep uçları vizede girişsiz, talepler "demo talep eden" hesabına yazılır), OSRM yol mesafesi (M5), eşleşenlere otomatik e-posta (N3) ve kabul/ret, bağışçı paneli, taleplerim, mobil uyum.
 - Seed verisi 20 bağışçı + 1 demo talep eden hesabı.
@@ -304,8 +304,8 @@ Vize kapsamı kararları (19 Ekim, son hali): hoca vizede projenin tamamını de
 | Tarih | Aşama | İçerik |
 | --- | --- | --- |
 | 16–19 Ekim | Kurulum | Teknoloji kararı, repo + branch'ler, DB şeması, literatür kaynakları (5–8) |
-| 20–26 Ekim | Vize işleri | Bütün vize görevleri; **26 Ekim akşamı herkesin işi PR'da**; rapor 1–3 taslağı |
-| 27 Ekim – 1 Kasım | Tampon + rapor | Hata düzeltme, ekran görüntüleri; rapor %95; 1 Kasım akşamı kod dondurma |
+| 20–25 Ekim | Vize işleri | Bütün vize görevleri; **25 Ekim akşamı herkesin işi PR'da**; rapor 1–3 taslağı |
+| 26 Ekim – 1 Kasım | Tampon + rapor | Hata düzeltme, ekran görüntüleri; rapor %95; 1 Kasım akşamı kod dondurma |
 | 2–7 Kasım | Vize haftası | Dokunulmaz |
 | 8 Kasım | Son kontrol | Format, içindekiler, kaynakça, PDF; gerekiyorsa 5–6 slayt |
 | 9 Kasım | Teslim | Vize raporu |
