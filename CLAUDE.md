@@ -77,6 +77,8 @@ blood-donation-matching/
 ├── CONTRIBUTING.md            # branch / PR kuralları
 ├── .gitignore
 ├── docker-compose.yml         # PostgreSQL (+ ileride backend/frontend)
+├── .vscode/
+│   └── extensions.json        # önerilen eklentiler (VS Code ve Antigravity)
 ├── .github/
 │   └── pull_request_template.md
 ├── docs/

@@ -81,6 +81,28 @@ Sol tarafta `README.md`, `CLAUDE.md`, `backend`, `frontend` gibi dosya ve klasö
 
 **Terminali açmak için:** üst menüden **Terminal → New Terminal** seç ya da `` Ctrl+` `` tuşlarına bas (`` ` `` tuşu, Esc'nin altındadır). Bu terminal doğrudan proje klasöründe açılır. Bundan sonraki bütün komutları bu terminalde çalıştır.
 
+### Önerilen eklentileri kur
+
+Repoda projenin ihtiyaç duyduğu eklentilerin listesi var (`.vscode/extensions.json`). Antigravity ve VS Code bu listeyi okur.
+
+1. Proje ilk açıldığında sağ altta **"Do you want to install the recommended extensions?"** diye bir bildirim çıkar. **Install** (ya da **Install All**) butonuna bas.
+2. Bildirim çıkmadıysa ya da kapattıysan: sol menüden **Extensions** ekranını aç (`Ctrl+Shift+X`), arama kutusuna `@recommended` yaz ve listedeki eklentilerin hepsini kur.
+
+| Eklenti | Ne işe yarar |
+| --- | --- |
+| ESLint | Şüpheli kodu işaretler (kullanılmayan değişken, unutulmuş `await`) |
+| Prettier | Kaydederken kodu otomatik biçimlendirir |
+| Tailwind CSS IntelliSense | Tailwind sınıflarını tamamlar ve önizler |
+| Prisma | `schema.prisma` dosyasında renklendirme, tamamlama, biçimlendirme |
+| Vitest | Testleri editörün kenarından tek tıkla çalıştırır |
+| Pretty TypeScript Errors | TypeScript hata mesajlarını okunur hale getirir |
+| Error Lens | Hataları satırın yanında gösterir |
+| DotENV | `.env` dosyalarını renklendirir |
+| REST Client | `.http` dosyasından API'ye istek atıp backend'i test etmeyi sağlar |
+| Docker / Container Tools | Veritabanı konteynerini editörden görmeyi sağlar |
+| GitHub Pull Requests | PR açma ve inceleme işlerini editörden yapmayı sağlar |
+| Markdown Mermaid | `docs/` içindeki diyagramları önizlemede gösterir |
+
 ---
 
 ## 7. Kendi branch'ine geç
