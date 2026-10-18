@@ -64,10 +64,47 @@ Prisma, Tailwind, ESLint ve Zod'un son ana sürümlerinde ayar dosyaları ve kur
 - Kurulumdan sonra kullanılan ana sürümler aşağıdaki tabloya yazılır.
 - Kurulum ya da ayar hatasında, ilgili paketin **bu sürümünün** resmi dokümanına bakılır.
 
-| Paket | Sürüm |
-| --- | --- |
-| Prisma / @prisma/client | **7.10.1** — npm'in `latest` etiketi şu an 8.0 sürüm adayını (RC) gösteriyor, `npm install prisma` yazılırsa RC gelir. Mutlaka `prisma@7.10.1` ile kurulur. |
-| Diğerleri | (kurulumda doldurulacak) |
+Aşağıdaki sürümler 18 Ekim 2026'da ana bilgisayarda (Windows 11, Node 24.20.0) **birlikte kurulup denendi**: bağımlılık çakışması yok; Express + Zod (shared) + bcryptjs + jsonwebtoken + Nodemailer + Prisma/PostgreSQL çalıştı, `tsc` hatasız, Vitest geçti, Vite build ve shadcn/ui bileşeni derlendi, ESLint temiz. Kurulumda **tam olarak bu sürümler** kullanılır.
+
+| Katman | Paket | Sürüm |
+| --- | --- | --- |
+| Çalışma ortamı | Node.js / npm | 24.20.0 (LTS) / 11.19.0 |
+| Dil | typescript | **6.0.3** (7.x değil, aşağıya bak) |
+| | @types/node | 24.19.2 (Node 24 ile eşleşir) |
+| | tsx | 4.23.15 |
+| Backend | express / @types/express | 5.3.0 / 5.0.6 |
+| | cors / @types/cors | 2.8.6 / 2.8.19 |
+| | zod | 4.6.7 |
+| | bcryptjs | 3.0.3 |
+| | jsonwebtoken / @types/jsonwebtoken | 9.0.3 / 9.0.10 |
+| | nodemailer / @types/nodemailer | 10.1.4 / 8.0.2 |
+| | dotenv | 18.0.8 |
+| Veritabanı | prisma / @prisma/client / @prisma/adapter-pg | **7.10.1** (8.0 RC değil) |
+| | pg | 8.23.1 |
+| | PostgreSQL (Docker imajı) | postgres:16 (16.15) |
+| Frontend | react / react-dom | 19.3.1 |
+| | @types/react / @types/react-dom | 19.3.0 |
+| | vite / @vitejs/plugin-react | 8.3.4 / 6.1.2 |
+| | react-router | 8.4.0 |
+| | @tanstack/react-query | 5.104.4 |
+| | axios | 1.20.0 |
+| | react-hook-form / @hookform/resolvers | 7.90.0 / 5.9.2 |
+| | leaflet / react-leaflet / @types/leaflet | 1.9.4 / 5.0.0 / 1.9.22 |
+| | tailwindcss / @tailwindcss/vite | 4.3.3 |
+| | shadcn (CLI) | 4.22.0 |
+| Test | vitest | 5.0.5 |
+| Kod düzeni | eslint / @eslint/js | 10.13.0 / 10.0.1 |
+| | typescript-eslint | 8.71.2 |
+| | eslint-plugin-react-hooks / eslint-plugin-react-refresh | 7.1.1 / 0.5.7 |
+| | prettier | 3.9.10 |
+
+**Denemede çıkan ve uyulması gereken noktalar:**
+- **TypeScript 7 kullanılmaz.** npm'de `latest` artık 7.x, ama typescript-eslint yalnızca `<6.1` destekliyor. `typescript@6.0.3` sabit.
+- **Prisma 8 RC kullanılmaz.** `latest` etiketi 8.0 sürüm adayını gösteriyor; `prisma@7.10.1` sabit.
+- **Prisma 7 kurulumu eskisinden farklı:** bağlantı adresi `schema.prisma` içinde değil `backend/prisma.config.ts` içinde (`defineConfig`, `env("DATABASE_URL")`); generator `provider = "prisma-client"` ve bir `output` klasörü ister; istemci `@prisma/adapter-pg` ile oluşturulur: `new PrismaClient({ adapter: new PrismaPg({ connectionString }) })`. `prisma db push` ve `prisma generate` ayrı çalıştırılır.
+- **tsconfig'de `baseUrl` kullanılmaz** (TypeScript 6'da kaldırıldı, hata verir). `@/*` takma adı için sadece `"paths": { "@/*": ["./src/*"] }` yazılır.
+- **shadcn/ui** varsayılan "base-nova" stilini kurar: bileşenler Radix yerine **Base UI** (`@base-ui/react`) kullanır ve `cn` yardımcı fonksiyonu shadcn'in kendi `cn` paketinden gelir. İkisi de beklenen durum.
+- `npm ls` çıktısında `ajv` için "invalid" uyarısı görünür: @hookform/resolvers'ın **isteğe bağlı** bir eşleşmesi, kullanmıyoruz, zararsız.
 
 ## Klasör yapısı (hedef)
 
