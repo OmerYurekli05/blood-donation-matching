@@ -4,7 +4,7 @@ Ekipçe 17 Ekim 2026'da kararlaştırıldı, **19 Ekim'de vize kapsamı daraltı
 
 **Vize görevlerinin son tarihi: 26 Ekim 2026 akşamı.** 27–31 Ekim tampon ve rapor, **1 Kasım akşamı kod dondurulur.**
 
-Saatler kaba tahmindir. Yüzde, görevin vize toplamı (57,5 saat, tamamlananlar dahil) içindeki payıdır. Rapor yazımı bu hesaba dahil değildir (bkz. [Rapor](#rapor)).
+Saatler kaba tahmindir. 19 Ekim'de iş yükü eşitlensin diye **M3 Eda'dan Barış'a geçti** (zorluk payları Deniz %35, Eda %34, Barış %31). Yüzde, görevin vize toplamı (57,5 saat, tamamlananlar dahil) içindeki payıdır. Rapor yazımı bu hesaba dahil değildir (bkz. [Rapor](#rapor)).
 
 ## Ekip
 
@@ -12,8 +12,8 @@ Saatler kaba tahmindir. Yüzde, görevin vize toplamı (57,5 saat, tamamlananlar
 | --- | --- | --- | --- | --- |
 | Ömer | [OmerYurekli05](https://github.com/OmerYurekli05) | `omer` | Backend ve veritabanı | 18 sa · %31 (7,5 sa tamamlandı) |
 | Deniz | [denizsevdi](https://github.com/denizsevdi) | `deniz` | Frontend | 13 sa · %23 |
-| Eda | [edabassbayan](https://github.com/edabassbayan) | `eda` | Eşleştirme motoru ve harita | 14,5 sa · %25 |
-| Barış | [barisay0](https://github.com/barisay0) | `baris` | Bildirim, talep oluşturma, testler | 11,5 sa · %20 |
+| Eda | [edabassbayan](https://github.com/edabassbayan) | `eda` | Eşleştirme motoru ve harita | 12,5 sa · %22 |
+| Barış | [barisay0](https://github.com/barisay0) | `baris` | Testler, yarıçap genişletme, e-posta, talep oluşturma | 13,5 sa · %23 |
 
 ## Vize hedefi
 
@@ -60,7 +60,7 @@ Ek olarak: eşleştirme algoritmasının **birim testleri geçiyor** ve **e-post
 5. **Harita bileşeni (H1) main'e girene kadar** kayıt (F4) ve talep oluştur (F6) sayfalarında konum için geçici olarak elle enlem/boylam kutusu kullanılır, sonra bileşenle değiştirilir.
 6. **Backend uçları hazır olana kadar** sayfalar `@bdm/shared` içindeki tiplerle sahte veriyle yazılır; uç hazır olunca gerçek isteğe geçilir.
 7. **Veritabanı şemasını sadece Ömer değiştirir.** Yeni alan ya da tablo lazımsa ona yazılır.
-8. **26 Ekim akşamı:** Herkes işini PR olarak açmış olur. Yetişmeyen iş puanı en düşükten başlayarak kesilir (önce H3 → liste yerine harita açılır pencereleri; sonra M3 → sabit 25 km yarıçap) ve raporda "gelecek plan"a yazılır.
+8. **26 Ekim akşamı:** Herkes işini PR olarak açmış olur. Yetişmeyen iş puanı en düşükten başlayarak kesilir (önce H3 → liste yerine harita açılır pencereleri; sonra M3 → sabit 50 km yarıçap) ve raporda "gelecek plan"a yazılır.
 
 ---
 
@@ -155,24 +155,24 @@ flowchart LR
 | F7 | Talep detayı sayfası | Talep bilgileri, harita (H2) ve liste (H3) yerleşimi | **9** | F2, H2, B7 | **26 Ekim** | 2 | %3,5 |
 | H3 | Sıralı bağışçı listesi | Talep detayında sıra, ad, kan grubu, mesafe | 6 | F7 | **26 Ekim** | 2 | %3,5 |
 
-## Eda: Eşleştirme motoru ve harita (14,5 sa)
+## Eda: Eşleştirme motoru ve harita (12,5 sa)
 
 | Kod | Görev | Ayrıntı | Puan | Önce bitmeli | Son tarih | Saat | Pay |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | M1 | Kan grubu uyumluluk matrisi | `COMPATIBILITY` ve `getCompatibleDonorTypes()` (`shared/` içinde) | **10** | – | **21 Ekim** | 1,5 | %2,6 |
 | M2 | Haversine mesafe | İki koordinat arası km | 8 | – | **21 Ekim** | 1 | %1,7 |
-| M3 | Yarıçap genişletme | 5 → 10 → 25 → 50 km, K = 3 × ünite | 6 | M2 | **22 Ekim** | 2 | %3,5 |
-| M4 | `findMatches` ana fonksiyonu | Uyumluluk + müsaitlik süzgeci, mesafe, yarıçap, sıralama; veritabanından bağımsız saf fonksiyon | **10** | M1, M3, T1 | **23 Ekim** | 2 | %3,5 |
+| M4 | `findMatches` ana fonksiyonu | Uyumluluk + müsaitlik süzgeci, mesafe, Barış'ın M3'üyle yarıçap, sıralama; veritabanından bağımsız saf fonksiyon. M3 gelmeden sabit 50 km ile başlanabilir. | **10** | M1, M3, T1 | **23 Ekim** | 2 | %3,5 |
 | H1 | Haritadan konum seçme | Leaflet bileşeni: tıkla, işaret koy, koordinatı forma ver | **9** | F1 | **23 Ekim** | 4 | %7,0 |
 | H2 | Sonuç haritası | Talep (kırmızı), bağışçılar (mavi), yarıçap dairesi | **9** | H1 | **25 Ekim** | 4 | %7,0 |
 
-> M1–M4 Express'e ve veritabanına bağlı değil; Eda kimseyi beklemeden başlayabilir.
+> M1, M2 ve M4 Express'e ve veritabanına bağlı değil; Eda kimseyi beklemeden başlayabilir.
 
-## Barış: Bildirim, talep oluşturma ve testler (11,5 sa)
+## Barış: Testler, yarıçap genişletme, e-posta ve talep oluşturma (13,5 sa)
 
 | Kod | Görev | Ayrıntı | Puan | Önce bitmeli | Son tarih | Saat | Pay |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | Eşleştirme birim testleri | Vitest: 8 kan grubu, Haversine doğruluğu, yarıçap. **Koddan önce**, `CLAUDE.md`'deki tablodan yazılır. | **9** | – | Matris **21 Ekim**, kalanı **22 Ekim** | 2,5 | %4,3 |
+| M3 | Yarıçap genişletme | 5 → 10 → 25 → 50 km, K = 3 × ünite. `backend/src/services/matching/` içinde saf fonksiyon; T1'deki yarıçap testlerini geçer. Eda'nın M4'ü bunu kullanır. | 6 | M2 (ya da Haversine'in imzası) | **22 Ekim** | 2 | %3,5 |
 | N1 | E-posta servisi | Nodemailer; Ethereal deneme kutusuna örnek "acil kan talebi" e-postası (kan grubu, hastane, aciliyet); rapor için ekran görüntüsü | 7 | B1 | **23 Ekim** | 3 | %5,2 |
 | F6 | Talep oluştur sayfası | Kan grubu, ünite, hastane, aciliyet, haritadan konum → `POST /api/requests` → talep detayına geçiş | **9** | F2, H1, B6 | **25 Ekim** | 4 | %7,0 |
 | T2 | Uçtan uca demo ve ekran görüntüleri | Kayıt → talep → harita ve liste akışını baştan sona deneme; rapor için numaralı ekran görüntüleri | 7 | F4, F6, F7 | **26 Ekim** | 2 | %3,5 |
@@ -186,7 +186,7 @@ flowchart LR
 | Tarih | Ömer | Deniz | Eda | Barış |
 | --- | --- | --- | --- | --- |
 | **20–21 Ekim** | B3, M6 | **F1** | **M1**, M2 | T1 (matris kısmı) |
-| **22 Ekim** | B3, M6 bitiş | F2 | M3 | T1 bitiş, N1 |
+| **22 Ekim** | B3, M6 bitiş | F2 | M4'e başla | T1 bitiş, **M3**, N1 |
 | **23–24 Ekim** | B6 | F4 | M4, H1 | N1 bitiş |
 | **25–26 Ekim** | **B7** | F7, H3 | H2 | F6, T2 |
 | **26 Ekim akşamı** | Herkesin vize işi PR'da 🎯 | | | |
