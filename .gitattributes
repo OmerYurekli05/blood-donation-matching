@@ -1,0 +1,5 @@
+# Bütün metin dosyaları LF satır sonuyla saklanır ve çıkarılır (Prettier ile uyumlu)
+* text=auto eol=lf
+*.webp binary
+*.png binary
+*.jpg binary
