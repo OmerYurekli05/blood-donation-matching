@@ -19,6 +19,7 @@
     "format:check": "prettier --check .",
     "postinstall": "npm run db:generate -w @bdm/backend",
     "db:setup": "npm run db:setup -w @bdm/backend",
+    "db:seed": "npm run db:seed -w @bdm/backend",
     "db:studio": "npm run db:studio -w @bdm/backend"
   },
   "devDependencies": {
