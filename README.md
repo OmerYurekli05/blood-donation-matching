@@ -61,6 +61,12 @@ docker compose up -d
 npm run db:setup
 ```
 
+Ardından örnek verileri (Adana çevresinde 20 bağışçı + 1 demo talep eden hesabı) yükle:
+
+```bash
+npm run db:seed
+```
+
 Her çalışmada:
 
 ```bash
@@ -81,6 +87,7 @@ API `http://localhost:4000/api/health` adresinde `{"status":"ok"}` döner. Front
 | `npm run lint` | ESLint |
 | `npm run format` | Prettier ile biçimlendirir |
 | `npm run db:setup` | Bekleyen veritabanı değişikliklerini (migration) uygular; `git pull` sonrası şema değiştiyse de çalıştırılır |
+| `npm run db:seed` | Örnek verileri yükler. Tekrar çalıştırılabilir: `@seed.test` hesaplarını (ve demo taleplerini) silip baştan yazar, kendi eklediklerine dokunmaz |
 | `npm run db:studio` | Tabloları tarayıcıda görüntüleme aracı (Prisma Studio) |
 
 PR açmadan önce `npm run typecheck`, `npm run lint` ve `npm test` hatasız geçmeli.
