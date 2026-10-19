@@ -8,6 +8,8 @@ import { signToken } from "../utils/jwt.ts";
 
 const BCRYPT_ROUNDS = 10;
 
+export const hashPassword = (password: string) => bcrypt.hash(password, BCRYPT_ROUNDS);
+
 // "YYYY-MM-DD" ⇄ Date. @db.Date sütunları UTC gece yarısı olarak okunur.
 const toDate = (value: string | undefined) => (value ? new Date(value) : null);
 const toDateString = (value: Date | null) => (value ? value.toISOString().slice(0, 10) : null);
@@ -36,7 +38,7 @@ export function toUserDto(user: User & { donor: Donor | null }): UserDto {
 }
 
 export async function register(input: RegisterInput): Promise<AuthResponse> {
-  const passwordHash = await bcrypt.hash(input.password, BCRYPT_ROUNDS);
+  const passwordHash = await hashPassword(input.password);
 
   try {
     const user = await prisma.user.create({
