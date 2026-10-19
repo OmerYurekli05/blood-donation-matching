@@ -6,6 +6,6 @@ import { defineConfig } from "prisma/config";
 // migrate gibi veritabanına bağlanan komutlar o durumda açık bir hata verir.
 export default defineConfig({
   schema: "prisma/schema.prisma",
-  migrations: { path: "prisma/migrations" },
+  migrations: { path: "prisma/migrations", seed: "tsx prisma/seed.ts" },
   datasource: { url: process.env.DATABASE_URL ?? "" },
 });
