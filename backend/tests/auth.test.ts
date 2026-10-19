@@ -1,0 +1,143 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import bcrypt from "bcryptjs";
+import type { ApiError, AuthResponse } from "@bdm/shared";
+import { createApp } from "../src/app.ts";
+import { prisma } from "../src/lib/prisma.ts";
+import { verifyToken } from "../src/utils/jwt.ts";
+
+// Bu testler yerel veritabanını kullanır (npm run db:setup). Oluşturulan kullanıcılar
+// bu son eke göre ayırt edilir ve testlerin sonunda silinir.
+const EMAIL_SUFFIX = `-${Date.now()}@register.test`;
+const email = (name: string) => `${name}${EMAIL_SUFFIX}`;
+
+let server: Server;
+let baseUrl: string;
+
+beforeAll(async () => {
+  server = createApp({ corsOrigin: "http://localhost:5173" }).listen(0);
+  await new Promise((resolve) => server.once("listening", resolve));
+  baseUrl = `http://localhost:${(server.address() as AddressInfo).port}/api`;
+});
+
+afterAll(async () => {
+  await prisma.user.deleteMany({ where: { email: { endsWith: EMAIL_SUFFIX } } });
+  await prisma.$disconnect();
+  server.close();
+});
+
+function postRegister(body: unknown) {
+  return fetch(`${baseUrl}/auth/register`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+const donorBody = (emailAddress: string) => ({
+  name: "Ayşe Yılmaz",
+  email: emailAddress,
+  password: "Guclu.Sifre1",
+  phone: "+905551112233",
+  role: "donor",
+  donor: {
+    bloodType: "O_NEG",
+    latitude: 37.0017,
+    longitude: 35.3289,
+    gender: "female",
+    birthDate: "1999-04-12",
+    lastDonationDate: "2026-05-20",
+  },
+});
+
+describe("POST /api/auth/register", () => {
+  it("bağışçıyı kaydeder, 201 ile token ve sözleşmedeki kullanıcıyı döner", async () => {
+    const res = await postRegister(donorBody(email("ayse")));
+    expect(res.status).toBe(201);
+    const body = (await res.json()) as AuthResponse;
+
+    expect(body.user).toEqual({
+      id: expect.any(String),
+      name: "Ayşe Yılmaz",
+      email: email("ayse"),
+      phone: "+905551112233",
+      role: "donor",
+      createdAt: expect.any(String),
+      donor: {
+        bloodType: "O_NEG",
+        latitude: 37.0017,
+        longitude: 35.3289,
+        isAvailable: true,
+        gender: "female",
+        birthDate: "1999-04-12",
+        lastDonationDate: "2026-05-20",
+      },
+    });
+    expect(new Date(body.user.createdAt).toISOString()).toBe(body.user.createdAt);
+    expect(verifyToken(body.token)).toEqual({ sub: body.user.id, role: "donor" });
+    expect(JSON.stringify(body)).not.toMatch(/password/i);
+  });
+
+  it("şifreyi bcrypt özeti olarak saklar, düz metin saklamaz", async () => {
+    const res = await postRegister(donorBody(email("hash")));
+    const { user } = (await res.json()) as AuthResponse;
+
+    const saved = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+    expect(saved.passwordHash).not.toBe("Guclu.Sifre1");
+    expect(saved.passwordHash).toMatch(/^\$2[aby]\$10\$/);
+    expect(await bcrypt.compare("Guclu.Sifre1", saved.passwordHash)).toBe(true);
+  });
+
+  it("isteğe bağlı alanlar olmadan bağışçıyı kaydeder, eksikler null döner", async () => {
+    const res = await postRegister({
+      name: "Ali Demir",
+      email: email("ali"),
+      password: "Guclu.Sifre1",
+      role: "donor",
+      donor: { bloodType: "A_POS", latitude: 37, longitude: 35.3 },
+    });
+    expect(res.status).toBe(201);
+    const { user } = (await res.json()) as AuthResponse;
+    expect(user.phone).toBeNull();
+    expect(user.donor).toMatchObject({ gender: null, birthDate: null, lastDonationDate: null });
+  });
+
+  it("e-postayı küçük harfe çevirip saklar", async () => {
+    const res = await postRegister(donorBody(email("BUYUK").toUpperCase()));
+    const { user } = (await res.json()) as AuthResponse;
+    expect(user.email).toBe(email("buyuk"));
+  });
+
+  it("aynı e-posta ikinci kez kaydedilirse 409 EMAIL_TAKEN döner", async () => {
+    expect((await postRegister(donorBody(email("tekrar")))).status).toBe(201);
+
+    // Büyük/küçük harf farkı da aynı e-posta sayılır.
+    const res = await postRegister(donorBody(email("TEKRAR").toUpperCase()));
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({
+      error: { code: "EMAIL_TAKEN", message: "Bu e-posta adresiyle kayıtlı bir kullanıcı var." },
+    });
+    expect(await prisma.user.count({ where: { email: email("tekrar") } })).toBe(1);
+  });
+
+  it("bağışçı donor nesnesi olmadan 400 VALIDATION_ERROR döner ve kayıt oluşmaz", async () => {
+    const { donor: _donor, ...body } = donorBody(email("eksik"));
+    const res = await postRegister(body);
+    expect(res.status).toBe(400);
+    expect(((await res.json()) as ApiError).error.code).toBe("VALIDATION_ERROR");
+    expect(await prisma.user.count({ where: { email: email("eksik") } })).toBe(0);
+  });
+
+  it("hatalı alanları details içinde yoluyla bildirir", async () => {
+    const body = donorBody(email("hatali"));
+    const res = await postRegister({
+      ...body,
+      password: "kisa",
+      donor: { ...body.donor, latitude: 120 },
+    });
+    expect(res.status).toBe(400);
+    const { error } = (await res.json()) as ApiError;
+    expect(error.details?.map((d) => d.path).sort()).toEqual(["donor.latitude", "password"]);
+  });
+});
