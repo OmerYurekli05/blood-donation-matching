@@ -2,49 +2,16 @@
  * Eşleştirme Motoru Tipleri ve Arayüzleri (Matching Service Types)
  *
  * M1 (Uyumluluk Matrisi) ve M2 (Haversine Mesafe) modülleri için
- * tip tanımları, kanonik kan grupları ve koordinat arayüzleri.
+ * tip tanımları ve koordinat arayüzleri.
+ *
+ * Kan grupları (@bdm/shared):
+ * 'A_POS' | 'A_NEG' | 'B_POS' | 'B_NEG' | 'AB_POS' | 'AB_NEG' | 'O_POS' | 'O_NEG'
  */
 
-/**
- * Kanonik 8 temel eritrosit kan grubu
- */
-export const BLOOD_TYPES = [
-  '0-',
-  '0+',
-  'A-',
-  'A+',
-  'B-',
-  'B+',
-  'AB-',
-  'AB+'
-] as const;
+import { BLOOD_TYPES, BLOOD_TYPE_LABELS, type BloodType } from "@bdm/shared";
 
-/**
- * Kanonik kan grubu tipi
- */
-export type BloodType = (typeof BLOOD_TYPES)[number];
-
-/**
- * Prisma ORM şemasında ve dış servislerde kullanılan enum değerleri
- */
-export type PrismaBloodType =
-  | 'A_POS'
-  | 'A_NEG'
-  | 'B_POS'
-  | 'B_NEG'
-  | 'AB_POS'
-  | 'AB_NEG'
-  | '0_POS'
-  | '0_NEG'
-  | 'O_POS'
-  | 'O_NEG'
-  | 'ZERO_POS'
-  | 'ZERO_NEG';
-
-/**
- * normalizeBloodType ve diğer fonksiyonların kabul ettiği esnek kan grubu girdisi
- */
-export type BloodTypeInput = BloodType | PrismaBloodType | string;
+export { BLOOD_TYPES, BLOOD_TYPE_LABELS };
+export type { BloodType };
 
 /**
  * Kan grubu uyumluluk matrisi tipi (Alıcı -> Uyumlu Bağışçılar)
@@ -52,27 +19,18 @@ export type BloodTypeInput = BloodType | PrismaBloodType | string;
 export type CompatibilityMatrix = Readonly<Record<BloodType, readonly BloodType[]>>;
 
 /**
- * Coğrafi koordinat formatları
+ * Coğrafi koordinat formatı (Enlem ve Boylam)
+ * Prisma Donor ve BloodRequest modellerindeki latitude / longitude alanlarıyla tam uyumludur.
  */
-export interface CoordinatesLatLon {
-  lat: number;
-  lon: number;
-}
-
-export interface CoordinatesLatLng {
-  lat: number;
-  lng: number;
-}
-
-export interface CoordinatesFull {
+export interface Coordinates {
   latitude: number;
   longitude: number;
 }
 
 /**
- * calculateDistance fonksiyonunun kabul ettiği koordinat nesnesi
+ * Geriye dönük uyumluluk ve takma ad
  */
-export type CoordinatePoint = CoordinatesLatLon | CoordinatesLatLng | CoordinatesFull;
+export type CoordinatePoint = Coordinates;
 
 /**
  * Mesafe hesaplama seçenekleri

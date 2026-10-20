@@ -1,8 +1,11 @@
 /**
  * Haversine Mesafe Hesaplama Modülü (M2 Görevi)
  *
- * İki coğrafi koordinat (enlem ve boylam) arasındaki büyük daire mesafesini (kuş uçuşu)
+ * İki coğrafi koordinat ({ latitude, longitude }) arasındaki büyük daire mesafesini (kuş uçuşu)
  * Haversine formülü kullanarak kilometre (km) cinsinden hesaplar.
+ *
+ * M4 (findMatches) gereksinimi için doğrudan { latitude, longitude } nesneleri
+ * ile çalışan sadeleştirilmiş arayüze sahiptir.
  *
  * Formül:
  * R = 6371 km (Dünya'nın ortalama yarıçapı)
@@ -17,21 +20,9 @@
  * kuş uçuşu ~64,5 km çıkmalıdır.
  */
 
-import type {
-  CoordinatePoint,
-  CoordinatesFull,
-  CoordinatesLatLng,
-  CoordinatesLatLon,
-  DistanceOptions
-} from './types';
+import type { CoordinatePoint, Coordinates, DistanceOptions } from "./types.ts";
 
-export type {
-  CoordinatePoint,
-  CoordinatesFull,
-  CoordinatesLatLng,
-  CoordinatesLatLon,
-  DistanceOptions
-};
+export type { Coordinates, CoordinatePoint, DistanceOptions };
 
 /**
  * Dünya'nın ortalama yarıçapı (kilometre)
@@ -60,95 +51,58 @@ export function toRadians(degrees: number): number {
 export function validateCoordinates(
   lat: unknown,
   lon: unknown,
-  pointName: string = 'Koordinat'
+  pointName: string = "Koordinat",
 ): asserts lat is number {
-  if (typeof lat !== 'number' || !Number.isFinite(lat)) {
-    throw new TypeError(
-      `${pointName} enlem (latitude) geçerli bir sayı olmalıdır. Alınan: ${lat}`
-    );
+  if (typeof lat !== "number" || !Number.isFinite(lat)) {
+    throw new TypeError(`${pointName} enlem (latitude) geçerli bir sayı olmalıdır. Alınan: ${lat}`);
   }
-  if (typeof lon !== 'number' || !Number.isFinite(lon)) {
+  if (typeof lon !== "number" || !Number.isFinite(lon)) {
     throw new TypeError(
-      `${pointName} boylam (longitude) geçerli bir sayı olmalıdır. Alınan: ${lon}`
+      `${pointName} boylam (longitude) geçerli bir sayı olmalıdır. Alınan: ${lon}`,
     );
   }
 
   if (lat < -90 || lat > 90) {
-    throw new RangeError(
-      `${pointName} enlem -90 ile 90 arasında olmalıdır. Alınan: ${lat}`
-    );
+    throw new RangeError(`${pointName} enlem -90 ile 90 arasında olmalıdır. Alınan: ${lat}`);
   }
   if (lon < -180 || lon > 180) {
-    throw new RangeError(
-      `${pointName} boylam -180 ile 180 arasında olmalıdır. Alınan: ${lon}`
-    );
+    throw new RangeError(`${pointName} boylam -180 ile 180 arasında olmalıdır. Alınan: ${lon}`);
   }
 }
 
 /**
- * Gelen argümanları ayrıştırarak standart [lat, lon] ikilisine dönüştürür.
- * Nesne formatlarını ({lat, lon}, {lat, lng}, {latitude, longitude}) da kabul eder.
- */
-function extractCoordinate(
-  first: unknown,
-  second: unknown,
-  pointName: string
-): [number, number] {
-  if (first && typeof first === 'object') {
-    const obj = first as Record<string, unknown>;
-    const lat = obj.latitude ?? obj.lat;
-    const lon = obj.longitude ?? obj.lng ?? obj.lon;
-    validateCoordinates(lat, lon, pointName);
-    return [lat as number, lon as number];
-  }
-
-  validateCoordinates(first, second, pointName);
-  return [first as number, second as number];
-}
-
-/**
- * İki nokta arasındaki mesafeyi kilometre (km) cinsinden hesaplar.
+ * İki coğrafi nokta arasındaki mesafeyi kilometre (km) cinsinden hesaplar.
  *
- * Çağrı yöntemleri (Overloads):
- * 1) calculateDistance(point1, point2, options?)
- * 2) calculateDistance(lat1, lon1, lat2, lon2, options?)
+ * M4 (findMatches) için başlangıç ve hedef noktalarını doğrudan
+ * `{ latitude, longitude }` koordinat nesneleri olarak kabul eder.
+ *
+ * @param point1 - Başlangıç noktası ({ latitude, longitude })
+ * @param point2 - Hedef noktası ({ latitude, longitude })
+ * @param options - İsteğe bağlı seçenekler ({ decimals: 1 } gibi)
+ * @returns Kilometre (km) cinsinden mesafe
+ *
+ * @example
+ * const adana = { latitude: 36.9914, longitude: 35.3308 };
+ * const mersin = { latitude: 36.8121, longitude: 34.6415 };
+ * calculateDistance(adana, mersin, { decimals: 1 }); // 64.5
  */
 export function calculateDistance(
-  point1: CoordinatePoint,
-  point2: CoordinatePoint,
-  options?: DistanceOptions
-): number;
-export function calculateDistance(
-  lat1: number,
-  lon1: number,
-  lat2: number,
-  lon2: number,
-  options?: DistanceOptions
-): number;
-export function calculateDistance(
-  arg1: number | CoordinatePoint,
-  arg2?: number | CoordinatePoint,
-  arg3?: number | DistanceOptions,
-  arg4?: number,
-  arg5?: DistanceOptions
+  point1: Coordinates,
+  point2: Coordinates,
+  options?: DistanceOptions,
 ): number {
-  let lat1: number;
-  let lon1: number;
-  let lat2: number;
-  let lon2: number;
-  let options: DistanceOptions | undefined;
-
-  if (arg1 && typeof arg1 === 'object') {
-    // Nesne formatı: calculateDistance(point1, point2, options?)
-    [lat1, lon1] = extractCoordinate(arg1, undefined, 'Nokta 1');
-    [lat2, lon2] = extractCoordinate(arg2, undefined, 'Nokta 2');
-    options = arg3 && typeof arg3 === 'object' ? (arg3 as DistanceOptions) : undefined;
-  } else {
-    // Sayısal format: calculateDistance(lat1, lon1, lat2, lon2, options?)
-    [lat1, lon1] = extractCoordinate(arg1, arg2, 'Nokta 1');
-    [lat2, lon2] = extractCoordinate(arg3, arg4, 'Nokta 2');
-    options = arg5 && typeof arg5 === 'object' ? arg5 : undefined;
+  if (!point1 || typeof point1 !== "object") {
+    throw new TypeError("Nokta 1 bir koordinat nesnesi ({ latitude, longitude }) olmalıdır.");
   }
+  if (!point2 || typeof point2 !== "object") {
+    throw new TypeError("Nokta 2 bir koordinat nesnesi ({ latitude, longitude }) olmalıdır.");
+  }
+
+  validateCoordinates(point1.latitude, point1.longitude, "Nokta 1");
+  validateCoordinates(point2.latitude, point2.longitude, "Nokta 2");
+
+  const { latitude: lat1, longitude: lon1 } = point1;
+  const { latitude: lat2, longitude: lon2 } = point2;
 
   // Aynı nokta ise mesafe 0
   if (lat1 === lat2 && lon1 === lon2) {
@@ -174,7 +128,7 @@ export function calculateDistance(
 
   const distance = EARTH_RADIUS_KM * c;
 
-  if (typeof options?.decimals === 'number' && options.decimals >= 0) {
+  if (typeof options?.decimals === "number" && options.decimals >= 0) {
     const factor = 10 ** options.decimals;
     return Math.round(distance * factor) / factor;
   }
