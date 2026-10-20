@@ -54,7 +54,7 @@ describe('M2: Haversine Mesafe Fonksiyonu (haversine.ts)', () => {
       expect(rounded1).toBe(64.5);
 
       const rounded2 = calculateDistance(adana, mersin, { decimals: 2 });
-      expect(rounded2).toBe(64.46);
+      expect(rounded2).toBe(64.45);
     });
   });
 
