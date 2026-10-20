@@ -8,6 +8,7 @@
     "start": "tsx src/server.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:verify": "tsx tests/verify-m1-m2.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:setup": "prisma migrate deploy && prisma generate",
