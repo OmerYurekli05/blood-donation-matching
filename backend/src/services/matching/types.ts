@@ -1,0 +1,43 @@
+/**
+ * Eşleştirme Motoru Tipleri ve Arayüzleri (Matching Service Types)
+ *
+ * M1 (Uyumluluk Matrisi) ve M2 (Haversine Mesafe) modülleri için
+ * tip tanımları ve koordinat arayüzleri.
+ *
+ * Kan grupları (@bdm/shared):
+ * 'A_POS' | 'A_NEG' | 'B_POS' | 'B_NEG' | 'AB_POS' | 'AB_NEG' | 'O_POS' | 'O_NEG'
+ */
+
+import { BLOOD_TYPES, BLOOD_TYPE_LABELS, type BloodType } from "@bdm/shared";
+
+export { BLOOD_TYPES, BLOOD_TYPE_LABELS };
+export type { BloodType };
+
+/**
+ * Kan grubu uyumluluk matrisi tipi (Alıcı -> Uyumlu Bağışçılar)
+ */
+export type CompatibilityMatrix = Readonly<Record<BloodType, readonly BloodType[]>>;
+
+/**
+ * Coğrafi koordinat formatı (Enlem ve Boylam)
+ * Prisma Donor ve BloodRequest modellerindeki latitude / longitude alanlarıyla tam uyumludur.
+ */
+export interface Coordinates {
+  latitude: number;
+  longitude: number;
+}
+
+/**
+ * Geriye dönük uyumluluk ve takma ad
+ */
+export type CoordinatePoint = Coordinates;
+
+/**
+ * Mesafe hesaplama seçenekleri
+ */
+export interface DistanceOptions {
+  /**
+   * Sonucun yuvarlanacağı ondalık basamak sayısı (örn: 1 -> 64.5)
+   */
+  decimals?: number;
+}
