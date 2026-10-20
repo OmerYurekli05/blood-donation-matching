@@ -38,7 +38,6 @@ describe("M2: Haversine Mesafe Fonksiyonu (haversine.ts)", () => {
     test("Adana ile Mersin arası kuş uçuşu ~64.5 km çıkmalıdır", () => {
       const distance = calculateDistance(adana, mersin);
 
-      // 64.458 km civarı çıkar, 64.5'e çok yakındır
       expect(distance).toBeGreaterThan(64.0);
       expect(distance).toBeLessThan(65.0);
       expect(Math.round(distance * 10) / 10).toBe(64.5);

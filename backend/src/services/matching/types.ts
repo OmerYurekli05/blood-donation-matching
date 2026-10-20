@@ -41,3 +41,19 @@ export interface DistanceOptions {
    */
   decimals?: number;
 }
+
+/**
+ * Kademeli arama yarıçapı değerleri (kilometre)
+ * 5 -> 10 -> 25 -> 50 km
+ */
+export type RadiusStep = 5 | 10 | 25 | 50;
+
+/**
+ * Yarıçap genişletme sonucu arayüzü
+ */
+export interface RadiusExpansionResult<T> {
+  searchRadiusKm: RadiusStep;
+  targetCount: number;
+  matchedCandidates: T[];
+  totalAvailableWithinMaxRadius: number;
+}
