@@ -1,19 +1,22 @@
-import { Button } from "@/components/ui/button";
+import { createBrowserRouter, RouterProvider } from "react-router";
+import Layout from "@/components/Layout";
+import Home from "@/pages/Home";
+import Register from "@/pages/Register";
+import CreateRequest from "@/pages/CreateRequest";
+import RequestDetail from "@/pages/RequestDetail";
 
-function App() {
-  return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-red-50 p-6">
-      <h1 className="text-4xl font-bold text-red-600">
-        Blood Donation Matching
-      </h1>
+const router = createBrowserRouter([
+  {
+    element: <Layout />, // Layout includes NavBar
+    children: [
+      { path: "/", element: <Home /> },
+      { path: "/register", element: <Register /> },
+      { path: "/requests/new", element: <CreateRequest /> },
+      { path: "/requests/:id", element: <RequestDetail /> },
+    ],
+  },
+]);
 
-      <p className="mt-4 text-center text-lg text-gray-700">
-        Kan bağışçıları ile ihtiyaç sahiplerini buluşturuyoruz.
-      </p>
-
-      <Button className="mt-6">Kan Bağışına Katıl</Button>
-    </main>
-  );
-}
-
-export default App;
+export default function App() {
+  return <RouterProvider router={router} />;
+}

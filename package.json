@@ -12,6 +12,7 @@
   },
   "scripts": {
     "dev": "concurrently --prefix-colors auto \"npm:dev:*\"",
+    "dev:web": "npm run dev -w @bdm/frontend",
     "dev:api": "npm run dev -w @bdm/backend",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
