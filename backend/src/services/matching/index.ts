@@ -5,6 +5,6 @@
  * İlerleyen aşamalarda M3 (yarıçap genişletme) ve M4 (findMatches) bu modüle eklenecektir.
  */
 
-export * from './types';
-export * from './compatibility';
-export * from './haversine';
+export * from "./types.ts";
+export * from "./compatibility.ts";
+export * from "./haversine.ts";
