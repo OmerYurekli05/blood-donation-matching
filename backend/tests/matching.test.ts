@@ -305,7 +305,7 @@ describe("T1: Eşleştirme Birim Testleri (matching.test.ts)", () => {
   });
 
   // 3. YARIÇAP GENİŞLETME ALGORİTMASI (M3)
-  
+
   describe("3. Kademeli Yarıçap Genişletme Algoritması (5 -> 10 -> 25 -> 50 km)", () => {
     it("yarıçap adımları RADIUS_STEPS = [5, 10, 25, 50] olarak tanımlıdır", () => {
       expect(RADIUS_STEPS).toEqual([5, 10, 25, 50]);
