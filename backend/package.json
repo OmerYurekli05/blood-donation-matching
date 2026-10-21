@@ -8,6 +8,7 @@
     "start": "tsx src/server.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "email:demo": "tsx src/scripts/send-sample-email.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:setup": "prisma migrate deploy && prisma generate",
