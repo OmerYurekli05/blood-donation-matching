@@ -1,14 +1,27 @@
+import { env } from "../config/env.ts";
 import type { EmergencyEmailPayload } from "../services/email.ts";
 import { sendEmergencyRequestEmail } from "../services/email.ts";
 
 async function main() {
+  const isRealSmtp = Boolean(env.SMTP_USER && env.SMTP_PASS);
+
   console.log("==================================================");
   console.log("   KAN BAĞIŞI EŞLEŞTİRME SİSTEMİ - N1 DEMO");
-  console.log("   Ethereal Acil Kan Talebi E-posta Gönderimi");
+  console.log(`   ${isRealSmtp ? "SMTP" : "Ethereal"} Acil Kan Talebi E-posta Gönderimi`);
   console.log("==================================================\n");
 
+  if (isRealSmtp) {
+    console.log(
+      `[Bilgi] .env içindeki SMTP sunucusu kullanılıyor (${env.SMTP_HOST || "smtp.gmail.com"}:${env.SMTP_PORT || 587}, Gönderen: ${env.SMTP_FROM || "varsayılan"}).\n`,
+    );
+  } else {
+    console.log(
+      "[Bilgi] SMTP_USER ve SMTP_PASS tanımlı değil; test için Ethereal sanal posta kutusu kullanılıyor.\n",
+    );
+  }
+
   const samplePayload: EmergencyEmailPayload = {
-    to: "gonullu.bagisci@ethereal.email",
+    to: isRealSmtp && env.SMTP_USER ? env.SMTP_USER : "gonullu.bagisci@ethereal.email",
     donorName: "Mehmet Demir",
     patientBloodType: "B_POS",
     unitsNeeded: 3,
@@ -26,7 +39,11 @@ async function main() {
   console.log(`- Aciliyet: ${samplePayload.urgency.toUpperCase()}`);
   console.log(`- Mesafe: ~${samplePayload.distanceKm} km\n`);
 
-  console.log("E-posta gönderiliyor (Ethereal test hesabı oluşturuluyor)...");
+  console.log(
+    isRealSmtp
+      ? "E-posta gönderiliyor (SMTP sunucusuna bağlanılıyor)..."
+      : "E-posta gönderiliyor (Ethereal test hesabı oluşturuluyor)...",
+  );
 
   try {
     const result = await sendEmergencyRequestEmail(samplePayload);
