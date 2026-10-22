@@ -12,6 +12,7 @@ import {
   determineSearchRadius,
   expandRadius,
   filterByRadius,
+  findMatches,
   getCompatibleDonorTypes,
   haversineDistance,
   isBloodTypeCompatible,
@@ -19,6 +20,8 @@ import {
   toRadians,
   type BloodType,
   type Coordinates,
+  type DonorCandidate,
+  type MatchRequestInput,
 } from "../src/services/matching/index.ts";
 
 /**
@@ -439,6 +442,60 @@ describe("T1: Eşleştirme Birim Testleri (matching.test.ts)", () => {
           TypeError,
         );
       });
+    });
+  });
+
+  // =========================================================================
+  // 4. FINDMATCHES ANA FONKSİYONU (M4)
+  // =========================================================================
+  describe("4. findMatches Ana Eşleştirme Fonksiyonu (M4)", () => {
+    const adanaRequest: MatchRequestInput = {
+      patientBloodType: "A_POS",
+      unitsNeeded: 2, // K = 6 hedef bağışçı
+      latitude: 36.9914,
+      longitude: 35.3308,
+    };
+
+    const mockDonors: DonorCandidate[] = [
+      { id: "1", bloodType: "A_POS", latitude: 36.998, longitude: 35.328, isAvailable: true }, // ~0.8 km
+      { id: "2", bloodType: "O_NEG", latitude: 37.01, longitude: 35.32, isAvailable: true }, // ~2.3 km
+      { id: "3", bloodType: "B_POS", latitude: 36.995, longitude: 35.33, isAvailable: true }, // Uyumsuz
+      { id: "4", bloodType: "A_POS", latitude: 37.005, longitude: 35.335, isAvailable: false }, // Müsait değil
+      { id: "5", bloodType: "A_NEG", latitude: 37.05, longitude: 35.35, isAvailable: true }, // ~6.7 km
+      { id: "6", bloodType: "O_POS", latitude: 37.06, longitude: 35.36, isAvailable: true }, // ~8.1 km
+      { id: "7", bloodType: "A_POS", latitude: 37.04, longitude: 35.28, isAvailable: true }, // ~7.1 km
+      { id: "8", bloodType: "A_POS", latitude: 37.065, longitude: 35.34, isAvailable: true }, // ~8.3 km
+    ];
+
+    it("uyumsuz veya müsait olmayan bağışçıları eler", () => {
+      const res = findMatches(adanaRequest, mockDonors);
+      const ids = res.matches.map((m) => m.donor.id);
+      expect(ids).not.toContain("3"); // B_POS uyumsuz
+      expect(ids).not.toContain("4"); // isAvailable=false
+    });
+
+    it("yeterli bağışçı bulunca uygun yarıçapta durur (K=6 -> 10 km)", () => {
+      const res = findMatches(adanaRequest, mockDonors);
+      expect(res.searchRadiusKm).toBe(10);
+      expect(res.matches.length).toBe(6);
+    });
+
+    it("mesafeye göre artan sırada sıralar ve 1'den başlayan rank atar", () => {
+      const res = findMatches(adanaRequest, mockDonors);
+      for (let i = 0; i < res.matches.length - 1; i++) {
+        expect(res.matches[i].distanceKm).toBeLessThanOrEqual(res.matches[i + 1].distanceKm);
+        expect(res.matches[i].rank).toBe(i + 1);
+        expect(res.matches[i].distanceSource).toBe("haversine");
+      }
+    });
+
+    it("0- alıcı için yalnızca 0- bağışçıları döndürür", () => {
+      const res = findMatches(
+        { ...adanaRequest, patientBloodType: "O_NEG", unitsNeeded: 1 },
+        mockDonors,
+      );
+      expect(res.matches).toHaveLength(1);
+      expect(res.matches[0].donor.id).toBe("2");
     });
   });
 });

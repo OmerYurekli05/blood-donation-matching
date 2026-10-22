@@ -57,3 +57,57 @@ export interface RadiusExpansionResult<T> {
   matchedCandidates: T[];
   totalAvailableWithinMaxRadius: number;
 }
+
+/**
+ * Talep girdisi arayüzü (findMatches fonksiyonu için)
+ */
+export interface MatchRequestInput {
+  patientBloodType: BloodType;
+  unitsNeeded: number;
+  latitude: number;
+  longitude: number;
+}
+
+/**
+ * Bağışçı adayı arayüzü (findMatches fonksiyonu için)
+ * En az kan grubu, enlem/boylam ve müsaitlik durumu alanlarını içerir.
+ * Generic kullanım için ek alanlar (id, name vb.) korunur.
+ */
+export interface DonorCandidate {
+  bloodType: BloodType;
+  latitude: number;
+  longitude: number;
+  isAvailable: boolean;
+  id?: string;
+  userId?: string;
+  [key: string]: unknown;
+}
+
+/**
+ * Eşleşen tek bir bağışçı ve mesafe/sıralama sonucu
+ */
+export interface MatchItem<T = DonorCandidate> {
+  rank: number;
+  distanceKm: number;
+  distanceSource: "haversine";
+  donor: T;
+}
+
+/**
+ * findMatches ana fonksiyonunun sonuç arayüzü
+ */
+export interface FindMatchesResult<T = DonorCandidate> {
+  searchRadiusKm: RadiusStep;
+  targetCount: number;
+  matches: MatchItem<T>[];
+  totalAvailableWithinMaxRadius: number;
+  totalCompatible: number;
+  totalExamined: number;
+}
+
+/**
+ * Eşleştirme seçenekleri
+ */
+export interface MatchOptions {
+  decimals?: number;
+}
