@@ -17,6 +17,23 @@ Saatler kaba tahmindir. 19 Ekim'de iş yükü eşitlensin diye **M3 Eda'dan Bar�
 | Eda | [edabassbayan](https://github.com/edabassbayan) | `eda` | Eşleştirme motoru ve harita | 12,5 sa · %22 (8,5 sa tamamlandı) |
 | Barış | [barisay0](https://github.com/barisay0) | `baris` | Testler, yarıçap genişletme, e-posta, talep oluşturma | 13,5 sa · %23 (7,5 sa tamamlandı) |
 
+## Kalan vize görevleri (22 Ekim)
+
+Son tarih, PR'ın açılmış olması gereken gündür. **F2'nin son tarihi 21 Ekim'den 23 Ekim'e kaydırıldı**; dağılım değişmedi.
+
+| Kişi | Kod | Görev | Son tarih | Önce bitmeli | Saat |
+| --- | --- | --- | --- | --- | --- |
+| Deniz | F2 | API istemcisi (Axios + TanStack Query, `/api` proxy'si) | **23 Ekim** | – | 2 |
+| Deniz | F4 | Bağışçı kayıt sayfası | **23 Ekim** | F2 | 4 |
+| Deniz | F7 | Talep detayı sayfası | **25 Ekim** | F2, H2 | 2 |
+| Deniz | H3 | Sıralı bağışçı listesi | **25 Ekim** | F7 | 2 |
+| Eda | H2 | Sonuç haritası | **24 Ekim** | – | 4 |
+| Barış | F6 | Talep oluştur sayfası | **24 Ekim** | F2 | 4 |
+| Barış | T2 | Uçtan uca demo ve ekran görüntüleri | **25 Ekim** | F4, F6, F7 | 2 |
+| Ömer | – | Vize görevleri bitti; PR incelemesi ve entegrasyon desteği | – | – | – |
+
+Kalan yük: Deniz 10 sa · Eda 4 sa · Barış 6 sa. Backend uçlarının hepsi (`POST /api/auth/register`, `POST /api/requests`, `GET /api/requests/:id`, `GET /api/requests/:id/matches`) hazır; sayfalar sahte veri yerine doğrudan gerçek isteğe bağlanabilir.
+
 ## Vize hedefi
 
 Raporun "Mevcut durum" bölümüne ekran görüntüsü alınacak **tek bir akış**:
@@ -152,7 +169,7 @@ flowchart LR
 | Kod | Görev | Ayrıntı | Puan | Önce bitmeli | Son tarih | Saat | Pay |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | F1 | Frontend iskeleti | Vite + React + TypeScript + Tailwind + shadcn/ui + React Router (kütüphane modu), sayfa düzeni, üst menü; workspace'e ekleme | **10** | – | ✅ | 3 | %5,2 |
-| F2 | API istemcisi | Axios + TanStack Query, `/api` proxy'si, hata mesajını gösterme. Oturum (AuthContext) finalde. | 8 | F1 | **21 Ekim** | 2 | %3,5 |
+| F2 | API istemcisi | Axios + TanStack Query, `/api` proxy'si, hata mesajını gösterme. Oturum (AuthContext) finalde. | 8 | F1 | **23 Ekim** (21 Ekim'den kaydı) | 2 | %3,5 |
 | F4 | Bağışçı kayıt sayfası | Ad, e-posta, şifre, kan grubu, haritadan konum → `POST /api/auth/register` | **9** | F2, H1, B3 | **23 Ekim** | 4 | %7,0 |
 | F7 | Talep detayı sayfası | Talep bilgileri, harita (H2) ve liste (H3) yerleşimi | **9** | F2, H2, B7 | **25 Ekim** | 2 | %3,5 |
 | H3 | Sıralı bağışçı listesi | Talep detayında sıra, ad, kan grubu, mesafe | 6 | F7 | **25 Ekim** | 2 | %3,5 |
@@ -188,11 +205,11 @@ flowchart LR
 | Tarih | Ömer | Deniz | Eda | Barış |
 | --- | --- | --- | --- | --- |
 | **20 Ekim (Sal)** | B3 ✅, M6 ✅ | **F1** ✅ | M1 ✅, M2 ✅ | T1 ✅ |
-| **21 Ekim (Çar)** | B6 ✅ | **F2** | H1, M4 | M3 ✅, N1 |
-| **22 Ekim (Per)** | B7 ✅ | F4 | **H1** ✅, M4 ✅ | **N1** ✅ |
-| **23 Ekim (Cum)** | **B6**, B7 | **F4** | **M4**, H2 | F6 |
-| **24 Ekim (Cmt)** | B7 | F7, H3 | **H2** | **F6**, T2 |
-| **25 Ekim (Paz) akşamı** | **B7** | **F7, H3** | Entegrasyon desteği | **T2** |
+| **21 Ekim (Çar)** | B6 ✅ | F2 | H1, M4 | M3 ✅, N1 |
+| **22 Ekim (Per)** | B7 ✅ | F2, F4 | **H1** ✅, M4 ✅ | **N1** ✅ |
+| **23 Ekim (Cum)** | PR incelemesi | **F2, F4** | H2 | F6 |
+| **24 Ekim (Cmt)** | PR incelemesi | F7, H3 | **H2** | **F6**, T2 |
+| **25 Ekim (Paz) akşamı** | Entegrasyon desteği | **F7, H3** | Entegrasyon desteği | **T2** |
 | **25 Ekim akşamı** | Herkesin vize işi PR'da | | | |
 | **26–31 Ekim** | Hata düzeltme, rapor, ekran görüntüleri | | | |
 | **1 Kasım akşamı** | Kod dondurulur | | | |
