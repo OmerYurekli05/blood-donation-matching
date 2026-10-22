@@ -1,5 +1,6 @@
-import type { BloodRequestDto, CreateRequestInput } from "@bdm/shared";
+import type { BloodRequestDto, CreateRequestInput, MatchesResponse } from "@bdm/shared";
 import { prisma } from "../lib/prisma.ts";
+import { findMatches, getCompatibleDonorTypes } from "./matching/index.ts";
 import type { BloodRequest } from "../generated/prisma/client.ts";
 import { DEMO_REQUESTER_EMAIL } from "../config/demo.ts";
 import { HttpError } from "../utils/http-error.ts";
@@ -43,22 +44,93 @@ async function getDemoRequesterId(): Promise<string> {
   return user.id;
 }
 
-// Eşleştirme (findMatches) B7'de bu fonksiyondan sonra çağrılacak; o zamana kadar
-// searchRadiusKm başlangıç değeri (5) ve matchCount 0 döner.
+// Talep kaydedilir, eşleştirme (findMatches) çalıştırılır ve bulunan bağışçılar matches'e
+// yazılır (docs/API.md, POST /api/requests adım 1–3). Hepsi tek işlemde: eşleştirme
+// hata verirse talep de kaydedilmez. E-posta (adım 4) finalde (N3).
 export async function createRequest(input: CreateRequestInput): Promise<BloodRequestDto> {
   const requesterId = await getDemoRequesterId();
   const createdAt = new Date();
 
-  const request = await prisma.bloodRequest.create({
-    data: {
-      ...input,
-      requesterId,
-      createdAt,
-      expiresAt: new Date(createdAt.getTime() + REQUEST_TTL_MS),
-    },
-    include: withMatchCount,
+  const request = await prisma.$transaction(async (tx) => {
+    const created = await tx.bloodRequest.create({
+      data: {
+        ...input,
+        requesterId,
+        createdAt,
+        expiresAt: new Date(createdAt.getTime() + REQUEST_TTL_MS),
+      },
+    });
+
+    // Veritabanında müsait ve uyumlu gruplar süzülür; mesafe ve yarıçap findMatches'te.
+    const donors = await tx.donor.findMany({
+      where: {
+        isAvailable: true,
+        bloodType: { in: getCompatibleDonorTypes(input.patientBloodType) },
+      },
+      select: { userId: true, bloodType: true, latitude: true, longitude: true, isAvailable: true },
+    });
+    const result = findMatches(input, donors);
+
+    // Vizede e-posta gönderilmez; notifiedAt boş kalır.
+    await tx.match.createMany({
+      data: result.matches.map((m) => ({
+        requestId: created.id,
+        donorId: m.donor.userId,
+        rank: m.rank,
+        distanceKm: m.distanceKm,
+        distanceSource: m.distanceSource,
+      })),
+    });
+
+    return tx.bloodRequest.update({
+      where: { id: created.id },
+      data: { searchRadiusKm: result.searchRadiusKm },
+      include: withMatchCount,
+    });
   });
+
   return toBloodRequestDto(request);
+}
+
+// Talep detayındaki harita ve sıralı liste bu yanıttan çizilir. Bağışçının telefonu ve
+// e-postası dönmez (docs/API.md).
+export async function getRequestMatches(id: string): Promise<MatchesResponse> {
+  const request = await prisma.bloodRequest.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      searchRadiusKm: true,
+      matches: {
+        orderBy: { rank: "asc" },
+        include: { donor: { include: { user: { select: { name: true } } } } },
+      },
+    },
+  });
+  if (!request) {
+    throw new HttpError(404, "NOT_FOUND", "Talep bulunamadı.");
+  }
+
+  return {
+    requestId: request.id,
+    searchRadiusKm: request.searchRadiusKm,
+    matches: request.matches.map((m) => ({
+      id: m.id,
+      rank: m.rank,
+      status: m.status,
+      notifiedAt: m.notifiedAt?.toISOString() ?? null,
+      distanceKm: m.distanceKm,
+      roadDistanceKm: m.roadDistanceKm,
+      roadDurationMin: m.roadDurationMin,
+      distanceSource: m.distanceSource,
+      donor: {
+        id: m.donor.userId,
+        name: m.donor.user.name,
+        bloodType: m.donor.bloodType,
+        latitude: m.donor.latitude,
+        longitude: m.donor.longitude,
+      },
+    })),
+  };
 }
 
 export async function getRequest(id: string): Promise<BloodRequestDto> {
