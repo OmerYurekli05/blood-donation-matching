@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { EmergencyEmailPayload } from "../src/services/email.ts";
 import {
+  escapeHtml,
   renderEmergencyEmailHtml,
   renderEmergencyEmailText,
   sendEmergencyRequestEmail,
@@ -17,6 +18,17 @@ describe("E-posta Servisi (N1)", () => {
     urgency: "critical",
     distanceKm: 4.8,
   };
+
+  describe("escapeHtml", () => {
+    it("HTML özel karakterlerini (& < > \" ') güvenli HTML varlıklarına dönüştürmeli", () => {
+      const raw = `<script>alert("XSS & 'saldiri'");</script>`;
+      const escaped = escapeHtml(raw);
+
+      expect(escaped).toBe(
+        "&lt;script&gt;alert(&quot;XSS &amp; &#39;saldiri&#39;&quot;);&lt;/script&gt;",
+      );
+    });
+  });
 
   describe("renderEmergencyEmailText", () => {
     it("düz metin e-posta içeriğini doğru alanlarla üretmeli", () => {
@@ -62,6 +74,28 @@ describe("E-posta Servisi (N1)", () => {
       expect(html).toContain("YÜKSEK");
       expect(html).toContain("#ea580c");
     });
+
+    it("hastane ve bağışçı adındaki özel karakterleri kaçırmalı (HTML enjeksiyonu koruması)", () => {
+      const maliciousPayload: EmergencyEmailPayload = {
+        to: "bagisci@example.com",
+        donorName: '<img src=x onerror=alert("donor")>',
+        patientBloodType: "O_NEG",
+        unitsNeeded: 1,
+        hospitalName: 'Adana & "Özel" <Sağlık> Hastanesi',
+        urgency: "critical",
+      };
+
+      const html = renderEmergencyEmailHtml(maliciousPayload);
+
+      // Ham HTML etiketleri bulunmamalı
+      expect(html).not.toContain('<img src=x onerror=alert("donor")>');
+      expect(html).not.toContain("<Sağlık>");
+      expect(html).not.toContain('Adana & "Özel"');
+
+      // Kaçırılmış güvenli varlıklar bulunmalı
+      expect(html).toContain("&lt;img src=x onerror=alert(&quot;donor&quot;)&gt;");
+      expect(html).toContain("Adana &amp; &quot;Özel&quot; &lt;Sağlık&gt; Hastanesi");
+    });
   });
 
   describe("sendEmergencyRequestEmail", () => {
@@ -82,6 +116,7 @@ describe("E-posta Servisi (N1)", () => {
       const callArgs = mockSendMail.mock.calls[0][0];
 
       expect(callArgs.to).toBe("bagisci@example.com");
+      expect(callArgs.from).toBeDefined();
       expect(callArgs.subject).toContain(
         "[ACİL - KRİTİK] A Rh+ Kan İhtiyacı - Adana Şehir Hastanesi",
       );
