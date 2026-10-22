@@ -9,3 +9,4 @@ export * from "./types.ts";
 export * from "./compatibility.ts";
 export * from "./haversine.ts";
 export * from "./radius.ts";
+export * from "./matcher.ts";
