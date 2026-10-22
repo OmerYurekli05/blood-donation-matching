@@ -1,5 +1,20 @@
-import "dotenv/config";
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+import dotenv from "dotenv";
 import { z } from "zod";
+
+// backend/.env veya çalışma dizinindeki .env'i yükle
+const envCandidates = [
+  resolve(process.cwd(), ".env"),
+  resolve(process.cwd(), "backend/.env"),
+  resolve(import.meta.dirname, "../../.env"),
+];
+const envFile = envCandidates.find((p) => existsSync(p));
+if (envFile) {
+  dotenv.config({ path: envFile });
+} else {
+  dotenv.config();
+}
 
 // Ortam değişkenleri başlangıçta bir kez doğrulanır; eksik ya da hatalıysa sunucu açılmaz.
 const envSchema = z.object({
@@ -12,6 +27,7 @@ const envSchema = z.object({
   SMTP_PORT: z.coerce.number().int().positive().optional(),
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
+  SMTP_FROM: z.string().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);

@@ -1,6 +1,7 @@
 import nodemailer, { type Transporter } from "nodemailer";
 import type { BloodType, Urgency } from "@bdm/shared";
 import { BLOOD_TYPE_LABELS, URGENCY_LABELS } from "@bdm/shared";
+import { env } from "../config/env.ts";
 
 export interface EmergencyEmailPayload {
   to: string;
@@ -24,8 +25,20 @@ export interface SendEmailResult {
 let cachedTransporter: Transporter | null = null;
 
 /**
+ * HTML enjeksiyonunu önlemek için özel HTML karakterlerini kaçırır (& < > " ').
+ */
+export function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/**
  * Nodemailer taşıyıcısını (transporter) oluşturur veya önbellekten döner.
- * Ortam değişkenlerinde SMTP_USER ve SMTP_PASS tanımlıysa o sunucuyu kullanır;
+ * Ortam değişkenlerinde (env.ts) SMTP_USER ve SMTP_PASS tanımlıysa o sunucuyu kullanır;
  * tanımlı değilse geliştirme için otomatik olarak Ethereal test hesabı oluşturur.
  */
 export async function getTransporter(forceNew = false): Promise<Transporter> {
@@ -33,17 +46,15 @@ export async function getTransporter(forceNew = false): Promise<Transporter> {
     return cachedTransporter;
   }
 
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
-
-  if (SMTP_USER && SMTP_PASS) {
-    const port = Number(SMTP_PORT) || 587;
+  if (env.SMTP_USER && env.SMTP_PASS) {
+    const port = env.SMTP_PORT || 587;
     cachedTransporter = nodemailer.createTransport({
-      host: SMTP_HOST || "smtp.gmail.com",
+      host: env.SMTP_HOST || "smtp.gmail.com",
       port,
       secure: port === 465,
       auth: {
-        user: SMTP_USER,
-        pass: SMTP_PASS,
+        user: env.SMTP_USER,
+        pass: env.SMTP_PASS,
       },
     });
   } else {
@@ -99,12 +110,16 @@ Kan Bağışı Eşleştirme Sistemi
 
 /**
  * Acil kan talebi e-postası için HTML içeriği üretir.
+ * XSS ve HTML injection riskini önlemek için kullanıcı girdileri kaçırılır.
  */
 export function renderEmergencyEmailHtml(payload: EmergencyEmailPayload): string {
   const bloodTypeLabel = BLOOD_TYPE_LABELS[payload.patientBloodType] || payload.patientBloodType;
   const urgencyLabel = URGENCY_LABELS[payload.urgency] || payload.urgency;
-  const greeting = payload.donorName
-    ? `Sayın <strong>${payload.donorName}</strong>,`
+  const safeHospitalName = escapeHtml(payload.hospitalName);
+  const safeDonorName = payload.donorName ? escapeHtml(payload.donorName) : undefined;
+
+  const greeting = safeDonorName
+    ? `Sayın <strong>${safeDonorName}</strong>,`
     : "Sayın Gönüllü Bağışçımız,";
 
   const urgencyBgColor =
@@ -149,7 +164,7 @@ export function renderEmergencyEmailHtml(payload: EmergencyEmailPayload): string
           🩸 <strong>Gereken Kan:</strong> <span style="color: #dc2626; font-weight: 800;">${bloodTypeLabel}</span> (${payload.unitsNeeded} Ünite)
         </p>
         <p style="margin: 6px 0; color: #334155;">
-          🏥 <strong>Hastane:</strong> ${payload.hospitalName}
+          🏥 <strong>Hastane:</strong> ${safeHospitalName}
         </p>
         ${distanceHtml}
       </div>
@@ -184,7 +199,7 @@ export async function sendEmergencyRequestEmail(
   const urgencyLabel = URGENCY_LABELS[payload.urgency] || payload.urgency;
 
   const transporter = customTransporter || (await getTransporter());
-  const from = process.env.SMTP_FROM || '"Kan Bağışı Sistemi" <noreply@kanbagisi.local>';
+  const from = env.SMTP_FROM || '"Kan Bağışı Sistemi" <noreply@kanbagisi.local>';
   const subject = `[ACİL - ${urgencyLabel.toLocaleUpperCase("tr-TR")}] ${bloodTypeLabel} Kan İhtiyacı - ${payload.hospitalName}`;
 
   const text = renderEmergencyEmailText(payload);
