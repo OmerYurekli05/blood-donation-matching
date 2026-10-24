@@ -4,8 +4,6 @@ import {
   BLOOD_TYPE_LABELS,
   URGENCY_LABELS,
   REQUEST_STATUS_LABELS,
-  MATCH_STATUS_LABELS,
-  DISTANCE_SOURCE_LABELS,
   type BloodRequestResponse,
   type MatchesResponse,
 } from "@bdm/shared";
@@ -144,7 +142,8 @@ export default function RequestDetail() {
 
       {/* Eşleşen Bağışçılar */}
       <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-        <h2 className="mb-4 text-xl font-semibold">Eşleşen Bağışçılar</h2>
+        <h2 className="mb-1 text-xl font-semibold">Eşleşen Bağışçılar</h2>
+        <p className="mb-4 text-sm text-muted-foreground">Mesafeler kuş uçuşudur.</p>
 
         {isMatchesPending && (
           <p role="status" className="text-sm text-muted-foreground">
@@ -184,9 +183,6 @@ export default function RequestDetail() {
                     </span>
                     <span className="font-semibold">{match.donor.name}</span>
                   </div>
-                  <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium">
-                    {MATCH_STATUS_LABELS[match.status]}
-                  </span>
                 </div>
 
                 <div className="grid gap-2 sm:grid-cols-2 text-sm text-muted-foreground">
@@ -196,19 +192,17 @@ export default function RequestDetail() {
                   </div>
 
                   <div>
-                    <span className="font-medium text-foreground">Mesafe Kaynağı: </span>
-                    {DISTANCE_SOURCE_LABELS[match.distanceSource]}
-                  </div>
-
-                  <div>
                     <span className="font-medium text-foreground">Kuş Uçuşu Mesafe: </span>
-                    {match.distanceKm.toFixed(1)} km
+                    {match.distanceKm.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} km
                   </div>
 
                   {match.roadDistanceKm !== null && (
                     <div>
                       <span className="font-medium text-foreground">Yol Mesafesi: </span>
-                      {match.roadDistanceKm.toFixed(1)} km
+                      {match.roadDistanceKm.toLocaleString("tr-TR", {
+                        maximumFractionDigits: 1,
+                      })}{" "}
+                      km
                     </div>
                   )}
 
