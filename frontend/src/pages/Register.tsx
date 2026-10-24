@@ -1,4 +1,3 @@
-
 import { useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import {
@@ -8,9 +7,7 @@ import {
   type BloodType,
   type RegisterInput,
 } from "@bdm/shared";
-import LocationPicker, {
-  type Coordinates,
-} from "@/components/LocationPicker";
+import LocationPicker, { type Coordinates } from "@/components/LocationPicker";
 import { apiClient } from "@/api/client";
 import { getApiErrorMessage } from "@/api/errors";
 
@@ -20,8 +17,7 @@ export default function Register() {
   const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
   const [bloodType, setBloodType] = useState<BloodType>("A_POS");
-  const [selectedLocation, setSelectedLocation] =
-    useState<Coordinates | null>(null);
+  const [selectedLocation, setSelectedLocation] = useState<Coordinates | null>(null);
   const [validationError, setValidationError] = useState("");
 
   const registerMutation = useMutation({
@@ -64,12 +60,9 @@ export default function Register() {
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">
-          Gönüllü Bağışçı Kaydı
-        </h1>
+        <h1 className="text-3xl font-bold tracking-tight">Gönüllü Bağışçı Kaydı</h1>
         <p className="mt-1 text-muted-foreground">
-          Kan bağışçısı olmak için bilgilerinizi doldurun ve
-          haritadan konumunuzu seçin.
+          Kan bağışçısı olmak için bilgilerinizi doldurun ve haritadan konumunuzu seçin.
         </p>
       </div>
 
@@ -153,9 +146,7 @@ export default function Register() {
             <select
               id="bloodType"
               value={bloodType}
-              onChange={(event) =>
-                setBloodType(event.target.value as BloodType)
-              }
+              onChange={(event) => setBloodType(event.target.value as BloodType)}
               className="w-full rounded-lg border border-input bg-background p-3"
             >
               {BLOOD_TYPES.map((type) => (
@@ -177,8 +168,7 @@ export default function Register() {
 
         {selectedLocation && (
           <p className="rounded-lg bg-muted/50 p-3 text-sm">
-            Seçilen koordinatlar:{" "}
-            {selectedLocation.latitude.toFixed(6)},{" "}
+            Seçilen koordinatlar: {selectedLocation.latitude.toFixed(6)},{" "}
             {selectedLocation.longitude.toFixed(6)}
           </p>
         )}
