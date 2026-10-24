@@ -5,7 +5,10 @@ import {
   BLOOD_TYPE_LABELS,
   URGENCY_LABELS,
   REQUEST_STATUS_LABELS,
+  MATCH_STATUS_LABELS,
+  DISTANCE_SOURCE_LABELS,
   type BloodRequestResponse,
+  type MatchesResponse,
 } from "@bdm/shared";
 import { apiClient } from "@/api/client";
 import { getApiErrorMessage } from "@/api/errors";
@@ -20,6 +23,23 @@ export default function RequestDetail() {
         `/requests/${encodeURIComponent(id!)}`
       );
       return response.data.request;
+    },
+    enabled: Boolean(id),
+  });
+
+  const {
+    data: matchesData,
+    isPending: isMatchesPending,
+    isError: isMatchesError,
+    error: matchesError,
+    refetch: refetchMatches,
+  } = useQuery({
+    queryKey: ["request-matches", id],
+    queryFn: async () => {
+      const response = await apiClient.get<MatchesResponse>(
+        `/requests/${encodeURIComponent(id!)}/matches`
+      );
+      return response.data;
     },
     enabled: Boolean(id),
   });
@@ -61,6 +81,9 @@ export default function RequestDetail() {
   }
 
   const request = data;
+  const sortedMatches = matchesData
+    ? [...matchesData.matches].sort((a, b) => a.rank - b.rank)
+    : [];
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-6">
@@ -156,6 +179,92 @@ export default function RequestDetail() {
         >
           Konumu Haritada Aç
         </a>
+      </div>
+
+      {/* Eşleşen Bağışçılar */}
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+        <h2 className="mb-4 text-xl font-semibold">Eşleşen Bağışçılar</h2>
+
+        {isMatchesPending && (
+          <p role="status" className="text-sm text-muted-foreground">
+            Bağışçılar yükleniyor...
+          </p>
+        )}
+
+        {isMatchesError && (
+          <div className="space-y-3">
+            <p role="alert" className="text-sm text-red-600">
+              {getApiErrorMessage(matchesError)}
+            </p>
+            <button
+              type="button"
+              onClick={() => void refetchMatches()}
+              className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700"
+            >
+              Tekrar Dene
+            </button>
+          </div>
+        )}
+
+        {!isMatchesPending && !isMatchesError && sortedMatches.length === 0 && (
+          <p className="text-sm text-muted-foreground">
+            Bu talep için henüz eşleşen bağışçı bulunamadı.
+          </p>
+        )}
+
+        {!isMatchesPending && !isMatchesError && sortedMatches.length > 0 && (
+          <div className="space-y-4">
+            {sortedMatches.map((match) => (
+              <div
+                key={match.id}
+                className="rounded-xl border border-border bg-muted/30 p-4"
+              >
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
+                      {match.rank}
+                    </span>
+                    <span className="font-semibold">{match.donor.name}</span>
+                  </div>
+                  <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium">
+                    {MATCH_STATUS_LABELS[match.status]}
+                  </span>
+                </div>
+
+                <div className="grid gap-2 sm:grid-cols-2 text-sm text-muted-foreground">
+                  <div>
+                    <span className="font-medium text-foreground">Kan Grubu: </span>
+                    {BLOOD_TYPE_LABELS[match.donor.bloodType]}
+                  </div>
+
+                  <div>
+                    <span className="font-medium text-foreground">Mesafe Kaynağı: </span>
+                    {DISTANCE_SOURCE_LABELS[match.distanceSource]}
+                  </div>
+
+                  <div>
+                    <span className="font-medium text-foreground">Kuş Uçuşu Mesafe: </span>
+                    {match.distanceKm.toFixed(1)} km
+                  </div>
+
+                  {match.roadDistanceKm !== null && (
+                    <div>
+                      <span className="font-medium text-foreground">Yol Mesafesi: </span>
+                      {match.roadDistanceKm.toFixed(1)} km
+                    </div>
+                  )}
+
+                  {match.roadDurationMin !== null && (
+                    <div>
+                      <span className="font-medium text-foreground">Tahmini Süre: </span>
+                      {match.roadDurationMin} dakika
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
