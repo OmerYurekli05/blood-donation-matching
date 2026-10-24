@@ -1,36 +1,214 @@
-import { useState } from "react";
-import LocationPicker, { type Coordinates } from "@/components/LocationPicker";
+
+import { useState, type FormEvent } from "react";
+import { useMutation } from "@tanstack/react-query";
+import {
+  BLOOD_TYPES,
+  BLOOD_TYPE_LABELS,
+  registerSchema,
+  type BloodType,
+  type RegisterInput,
+} from "@bdm/shared";
+import LocationPicker, {
+  type Coordinates,
+} from "@/components/LocationPicker";
+import { apiClient } from "@/api/client";
+import { getApiErrorMessage } from "@/api/errors";
 
 export default function Register() {
-  const [selectedLocation, setSelectedLocation] = useState<Coordinates | null>(null);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [phone, setPhone] = useState("");
+  const [bloodType, setBloodType] = useState<BloodType>("A_POS");
+  const [selectedLocation, setSelectedLocation] =
+    useState<Coordinates | null>(null);
+  const [validationError, setValidationError] = useState("");
+
+  const registerMutation = useMutation({
+    mutationFn: async (data: RegisterInput) => {
+      const response = await apiClient.post("/auth/register", data);
+      return response.data;
+    },
+  });
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setValidationError("");
+
+    if (!selectedLocation) {
+      setValidationError("Lütfen haritadan konumunuzu seçin.");
+      return;
+    }
+
+    const result = registerSchema.safeParse({
+      name,
+      email,
+      password,
+      ...(phone.trim() ? { phone } : {}),
+      role: "donor",
+      donor: {
+        bloodType,
+        latitude: selectedLocation.latitude,
+        longitude: selectedLocation.longitude,
+      },
+    });
+
+    if (!result.success) {
+      setValidationError(result.error.issues[0]?.message ?? "Bilgileri kontrol edin.");
+      return;
+    }
+
+    registerMutation.mutate(result.data);
+  }
 
   return (
-    <div className="max-w-4xl mx-auto p-6 space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6 p-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">Gönüllü Bağışçı Kaydı</h1>
-        <p className="text-muted-foreground mt-1">
-          Acil kan ihtiyaçlarında size en hızlı şekilde ulaşabilmemiz için konumunuzu belirleyin.
+        <h1 className="text-3xl font-bold tracking-tight">
+          Gönüllü Bağışçı Kaydı
+        </h1>
+        <p className="mt-1 text-muted-foreground">
+          Kan bağışçısı olmak için bilgilerinizi doldurun ve
+          haritadan konumunuzu seçin.
         </p>
       </div>
 
-      <div className="bg-card border border-border rounded-2xl p-6 shadow-sm">
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-6 rounded-2xl border border-border bg-card p-6 shadow-sm"
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <label htmlFor="name" className="block text-sm font-medium">
+              Ad Soyad *
+            </label>
+            <input
+              id="name"
+              type="text"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              required
+              minLength={2}
+              maxLength={100}
+              autoComplete="name"
+              className="w-full rounded-lg border border-input bg-background p-3"
+              placeholder="Adınız ve soyadınız"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label htmlFor="email" className="block text-sm font-medium">
+              E-posta *
+            </label>
+            <input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+              autoComplete="email"
+              className="w-full rounded-lg border border-input bg-background p-3"
+              placeholder="ornek@email.com"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label htmlFor="password" className="block text-sm font-medium">
+              Şifre *
+            </label>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+              minLength={8}
+              maxLength={72}
+              autoComplete="new-password"
+              className="w-full rounded-lg border border-input bg-background p-3"
+              placeholder="En az 8 karakter"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label htmlFor="phone" className="block text-sm font-medium">
+              Telefon (isteğe bağlı)
+            </label>
+            <input
+              id="phone"
+              type="tel"
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
+              maxLength={20}
+              autoComplete="tel"
+              className="w-full rounded-lg border border-input bg-background p-3"
+              placeholder="05XXXXXXXXX"
+            />
+          </div>
+
+          <div className="space-y-2 sm:col-span-2">
+            <label htmlFor="bloodType" className="block text-sm font-medium">
+              Kan Grubu *
+            </label>
+            <select
+              id="bloodType"
+              value={bloodType}
+              onChange={(event) =>
+                setBloodType(event.target.value as BloodType)
+              }
+              className="w-full rounded-lg border border-input bg-background p-3"
+            >
+              {BLOOD_TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {BLOOD_TYPE_LABELS[type]}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
         <LocationPicker
           value={selectedLocation}
           onChange={setSelectedLocation}
-          label="Bağışçı Konumu"
-          helperText="İkamet ettiğiniz veya düzenli bulunduğunuz konumu haritadan seçin."
+          label="Bağışçı Konumu *"
+          helperText="Bulunduğunuz konumu haritadan seçin."
           pinColor="#2563eb"
         />
 
         {selectedLocation && (
-          <div className="mt-4 p-3 bg-muted/50 rounded-lg text-sm flex items-center justify-between">
-            <span className="text-muted-foreground">Seçilen Koordinatlar:</span>
-            <span className="font-mono font-medium text-foreground">
-              {selectedLocation.latitude.toFixed(6)}, {selectedLocation.longitude.toFixed(6)}
-            </span>
-          </div>
+          <p className="rounded-lg bg-muted/50 p-3 text-sm">
+            Seçilen koordinatlar:{" "}
+            {selectedLocation.latitude.toFixed(6)},{" "}
+            {selectedLocation.longitude.toFixed(6)}
+          </p>
         )}
-      </div>
+
+        {validationError && (
+          <p role="alert" className="text-sm text-red-600">
+            {validationError}
+          </p>
+        )}
+
+        {registerMutation.isError && (
+          <p role="alert" className="text-sm text-red-600">
+            {getApiErrorMessage(registerMutation.error)}
+          </p>
+        )}
+
+        {registerMutation.isSuccess && (
+          <p role="status" className="text-sm text-green-700">
+            Kaydınız başarıyla oluşturuldu!
+          </p>
+        )}
+
+        <button
+          type="submit"
+          disabled={registerMutation.isPending}
+          className="w-full rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+        >
+          {registerMutation.isPending ? "Kaydediliyor..." : "Bağışçı Olarak Kaydol"}
+        </button>
+      </form>
     </div>
   );
 }
