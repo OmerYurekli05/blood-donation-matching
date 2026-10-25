@@ -4,7 +4,7 @@ Ekipçe 17 Ekim 2026'da kararlaştırıldı, **19 Ekim'de vize kapsamı daraltı
 
 **25 Ekim kararı: kod bugün (25 Ekim akşamı) dondurulur**, 1 Kasım yerine. Vize yalnızca rapor olduğu için 26 Ekim – 8 Kasım rapora ayrıldı. Son gün, hocanın üç zorunlu gereksinimini ("harita API'si ile mesafe", "uyumluluk matrisine göre otomatik eşleştirme", "bildirim mekanizması") raporda tam gösterebilmek için herkese birer görev verildi (bkz. [Son görevler](#son-görevler-25-ekim)). Sonuç haritası (H2) finale kaldı.
 
-**Durum (25 Ekim):** ✅ işaretli görevler `main`'e birleşti. Tamamlanan: B8, B2, B1, B9, B3, M6, B6, B7 (Ömer) · F1, F2, F4, F7, H3 (Deniz) · M1, M2, M4, H1 (Eda) · T1, M3, N1, N3 (Barış). Bugün yapılacaklar: M5 (Eda), F6 (Deniz), T2 (Ömer).
+**Durum (25 Ekim):** ✅ işaretli görevler `main`'e birleşti. Tamamlanan: B8, B2, B1, B9, B3, M6, B6, B7 (Ömer) · F1, F2, F4, F7, H3 (Deniz) · M1, M2, M4, H1, H2, M5 (Eda) · T1, M3, N1, N3 (Barış). Bugün yapılacaklar: F6 (Deniz), T2 (Ömer).
 
 Saatler kaba tahmindir. 19 Ekim'de iş yükü eşitlensin diye **M3 Eda'dan Barış'a geçti** (zorluk payları Deniz %35, Eda %34, Barış %31). Yüzde, görevin vize toplamı (57,5 saat, tamamlananlar dahil) içindeki payıdır. Rapor yazımı bu hesaba dahil değildir (bkz. [Rapor](#rapor)).
 
@@ -14,7 +14,7 @@ Saatler kaba tahmindir. 19 Ekim'de iş yükü eşitlensin diye **M3 Eda'dan Bar�
 | --- | --- | --- | --- | --- |
 | Ömer | [OmerYurekli05](https://github.com/OmerYurekli05) | `omer` | Backend ve veritabanı | 18 sa · %31 (tamamlandı) |
 | Deniz | [denizsevdi](https://github.com/denizsevdi) | `deniz` | Frontend | 13 sa · %23 (11 sa tamamlandı) |
-| Eda | [edabassbayan](https://github.com/edabassbayan) | `eda` | Eşleştirme motoru ve harita | 12,5 sa · %22 (8,5 sa tamamlandı) |
+| Eda | [edabassbayan](https://github.com/edabassbayan) | `eda` | Eşleştirme motoru ve harita | 12,5 sa · %22 (tamamlandı) |
 | Barış | [barisay0](https://github.com/barisay0) | `baris` | Testler, yarıçap genişletme, e-posta, talep oluşturma | 13,5 sa · %23 (7,5 sa tamamlandı) |
 
 ## Son görevler (25 Ekim)
@@ -23,7 +23,7 @@ Kod dondurmadan önceki son iş. Herkese bir görev; her biri bir zorunlu gereks
 
 | Kişi | Kod | Görev | Raporda karşıladığı | Son tarih | Saat |
 | --- | --- | --- | --- | --- | --- |
-| Eda | M5 | OSRM yol mesafesi: en yakın 5 aday için tek "table" isteği, 3 sn zaman aşımı, olmazsa Haversine; 5 aday yol mesafesine göre yeniden sıralanır | "Harita API'si ile mesafe" | **25 Ekim akşamı** | 2 |
+| Eda | M5 | OSRM yol mesafesi: en yakın 5 aday için tek "table" isteği, 3 sn zaman aşımı, olmazsa Haversine; 5 aday yol mesafesine göre yeniden sıralanır | "Harita API'si ile mesafe" | ✅ | 2 |
 | Barış | N3 | Eşleşen bağışçılara otomatik e-posta (sade hali): en iyi K = 3 × ünite bağışçıya Ethereal üzerinden, `notifications` kaydı, `notifiedAt` | "Bildirim mekanizması" | **25 Ekim akşamı** | 2 |
 | Deniz | F6 | Talep oluştur formu → `POST /api/requests` → talep detayına geçiş (F4 ile aynı yapı) | Akışın "talep oluşturulur" adımı | **25 Ekim akşamı** | 2 |
 | Ömer | T2 | PR incelemeleri, çakışmaların çözülmesi, uçtan uca deneme ve rapor için numaralı ekran görüntüleri | Bölüm 4'ün şekilleri | **25 Ekim akşamı** | 2 |
@@ -50,7 +50,7 @@ Ek olarak: eşleştirme algoritmasının **birim testleri geçiyor**.
 | Giriş / oturum | **Yok.** Bağışçı kaydı var; talep oluşturma ve talep sayfası giriş istemeden çalışır. Talepler seed'deki "demo talep eden" hesabına yazılır. | Giriş, JWT, rol kontrolü, "talebimi sadece ben görürüm" kuralı |
 | E-posta | Eşleşen en iyi K bağışçıya otomatik gönderim (Ethereal deneme kutusu), `notifications` kaydı | Gerçek SMTP, e-postadan kabul/ret, çok dalgalı bildirim |
 | Mesafe | Haversine ile süzme + en yakın 5 aday için OSRM yol mesafesi | – |
-| Sonuç haritası | **Yok.** Talep detayında sıralı liste var. | Talep (kırmızı), bağışçılar (mavi), yarıçap dairesi (H2) |
+| Sonuç haritası | Talep (kırmızı), bağışçılar (mavi), yarıçap dairesi (H2, vizede uygulandı) | – |
 
 [docs/API.md](API.md) değişmedi; vizede yalnızca bir kısmı ve giriş kontrolü olmadan uygulanır.
 
@@ -190,8 +190,8 @@ flowchart LR
 | M2 | Haversine mesafe | İki koordinat arası km (`calculateDistance`) | 8 | – | ✅ | 1 | %1,7 |
 | M4 | `findMatches` ana fonksiyonu | Uyumluluk + müsaitlik süzgeci, mesafe, Barış'ın M3'üyle yarıçap, sıralama; veritabanından bağımsız saf fonksiyon. M3 gelmeden sabit 50 km ile başlanabilir. | **10** | M1, M3, T1 | ✅ | 2 | %3,5 |
 | H1 | Haritadan konum seçme | Leaflet bileşeni: tıkla, işaret koy, koordinatı forma ver | **9** | F1 | ✅ | 4 | %7,0 |
-| H2 | Sonuç haritası | Talep (kırmızı), bağışçılar (mavi), yarıçap dairesi | **9** | H1 | **Finalde** (25 Ekim kararı) | 4 | %7,0 |
-| M5 | OSRM yol mesafesi (finalden vizeye alındı) | En yakın 5 aday için OSRM "table" servisinden yol mesafesi ve süresi, 3 sn zaman aşımı, olmazsa Haversine; 5 aday yol mesafesine göre yeniden sıralanır. **"Harita API'si ile mesafe" gereksinimi** | **10** | B7 | **25 Ekim akşamı** | 2 | – |
+| H2 | Sonuç haritası | Talep (kırmızı), bağışçılar (mavi), yarıçap dairesi; F7'ye yerleşim | **9** | H1 | ✅ | 4 | %7,0 |
+| M5 | OSRM yol mesafesi (finalden vizeye alındı) | En yakın 5 aday için OSRM "table" servisinden yol mesafesi ve süresi, 3 sn zaman aşımı, olmazsa Haversine; 5 aday yol mesafesine göre yeniden sıralanır. **"Harita API'si ile mesafe" gereksinimi** | **10** | B7 | ✅ | 2 | – |
 
 > M1, M2 ve M4 Express'e ve veritabanına bağlı değil; Eda kimseyi beklemeden başlayabilir.
 
