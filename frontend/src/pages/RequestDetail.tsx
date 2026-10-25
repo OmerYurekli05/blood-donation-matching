@@ -9,6 +9,7 @@ import {
 } from "@bdm/shared";
 import { apiClient } from "@/api/client";
 import { getApiErrorMessage } from "@/api/errors";
+import { ResultMap } from "@/components";
 
 export default function RequestDetail() {
   const { id } = useParams<{ id: string }>();
@@ -140,10 +141,16 @@ export default function RequestDetail() {
         </a>
       </div>
 
+      {/* H2: Sonuç Haritası (Talep, Bağışçılar ve Arama Yarıçapı) */}
+      <ResultMap request={request} matches={sortedMatches} />
+
       {/* Eşleşen Bağışçılar */}
       <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
         <h2 className="mb-1 text-xl font-semibold">Eşleşen Bağışçılar</h2>
-        <p className="mb-4 text-sm text-muted-foreground">Mesafeler kuş uçuşudur.</p>
+        <p className="mb-4 text-sm text-muted-foreground">
+          En yakın adaylar için OSRM ile yol mesafesi ve tahmini süre hesaplanır; diğerleri kuş
+          uçuşudur.
+        </p>
 
         {isMatchesPending && (
           <p role="status" className="text-sm text-muted-foreground">
