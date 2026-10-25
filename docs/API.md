@@ -4,7 +4,7 @@ Görev: **B8** (Ömer). Backend (Ömer, Eda, Barış) ve frontend (Deniz, Barı�
 
 Bu belgedeki alan adları, tipler ve kurallar `shared/` paketindeki Zod şemalarıyla birebir aynı olmalıdır. İkisi çelişirse doğru olan bu belgedir; şema düzeltilir.
 
-> **Vizede uygulanan kısım (19 Ekim kararı):** `GET /api/health`, `POST /api/auth/register`, `POST /api/requests`, `GET /api/requests/:id`, `GET /api/requests/:id/matches`. Vizede **giriş yoktur**: talep uçları token istemez, talepler seed'deki "demo talep eden" hesabına yazılır, `401`/`403` dönmez. `POST /api/requests` e-posta göndermez; OSRM alanları (`roadDistanceKm`, `roadDurationMin`) `null`, `distanceSource` her zaman `haversine` döner. Gövde ve yanıt biçimleri aşağıdaki gibidir; finalde giriş eklenince değişmez. Ayrıntı: [GOREV_DAGILIMI.md](GOREV_DAGILIMI.md).
+> **Vizede uygulanan kısım (19 Ekim kararı):** `GET /api/health`, `POST /api/auth/register`, `POST /api/requests`, `GET /api/requests/:id`, `GET /api/requests/:id/matches`. Vizede **giriş yoktur**: talep uçları token istemez, talepler seed'deki "demo talep eden" hesabına yazılır, `401`/`403` dönmez. `POST /api/requests` e-posta göndermez. OSRM yol mesafesi (M5) 25 Ekim'de vizeye alındı: en yakın 5 aday için `roadDistanceKm`, `roadDurationMin` dolu ve `distanceSource: "osrm"` döner; OSRM 3 sn içinde cevap vermezse bu alanlar `null`, `distanceSource` `haversine` olur. Gövde ve yanıt biçimleri aşağıdaki gibidir; finalde giriş eklenince değişmez. Ayrıntı: [GOREV_DAGILIMI.md](GOREV_DAGILIMI.md).
 
 ---
 

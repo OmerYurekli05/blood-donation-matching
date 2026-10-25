@@ -45,7 +45,7 @@ Ekipçe 17 Ekim 2026'da kararlaştırıldı. Gerekçeler ve alternatifler: [docs
 | Form ve doğrulama | Zod (frontend ve backend ortak) + React Hook Form |
 | API istekleri | Axios + TanStack Query |
 | Harita | Leaflet + OpenStreetMap (react-leaflet), API anahtarı gerekmez |
-| Mesafe | Haversine süzgeci [P0]; en yakın 5 aday için OSRM yol mesafesi, Haversine yedekli [P2, final]; Nominatim (adres → koordinat) [P2] |
+| Mesafe | Haversine süzgeci [P0]; en yakın 5 aday için OSRM yol mesafesi, Haversine yedekli [P0, 25 Ekim'de vizeye alındı]; Nominatim (adres → koordinat) [P2] |
 | Veritabanı | PostgreSQL (herkes kendi Docker'ında; Docker sorun çıkarırsa kişisel ücretsiz Neon). **Ortak tek veritabanı kullanılmaz.** |
 | ORM | Prisma |
 | Kimlik doğrulama | JWT + **bcryptjs** (native `bcrypt` değil, Windows'ta kurulum hatası verir) |
@@ -216,10 +216,10 @@ Alıcı (hasta) → verebilecek bağışçı grupları (eritrosit):
 - [P0] `is_available = true`
 - [P1] Son bağıştan beri erkekte ≥ 90 gün, kadında ≥ 120 gün; yaş 18–65.
 
-### 3. Mesafe: Haversine [P0] + OSRM [P2]
+### 3. Mesafe: Haversine [P0] + OSRM [P0, 25 Ekim'de vizeye alındı]
 R = 6371 km.
 `d = 2R · asin( sqrt( sin²(Δφ/2) + cos φ1 · cos φ2 · sin²(Δλ/2) ) )`
-[P2, final] Haversine ile süzülen adaylardan en yakın 5 kişi için OSRM'den gerçek yol mesafesi ve süresi alınır. OSRM 3 sn içinde cevap vermezse ya da hata verirse Haversine değeri kullanılır. Bu adım "harita API'si ile mesafe" zorunlu gereksinimini karşılar.
+Haversine ile süzülen adaylardan en yakın 5 kişi için OSRM'in table servisinden tek istekte gerçek yol mesafesi ve süresi alınır (`backend/src/services/matching/osrm.ts`, adres `OSRM_URL`, varsayılan herkese açık sunucu). Bu 5 kişi kendi içinde yol mesafesine göre yeniden sıralanır. OSRM 3 sn içinde cevap vermezse ya da hata verirse Haversine değeri kullanılır. Bu adım "harita API'si ile mesafe" zorunlu gereksinimini karşılar. Testler OSRM'e istek atmaz (mock).
 
 ### 4. Yarıçap genişletme [P0]
 5 km ile başla. Bulunan bağışçı sayısı K = 3 × units_needed'dan azsa 10 → 25 → 50 km.
@@ -285,7 +285,7 @@ Ayrıntılı görev listesi, saatler, bağımlılıklar ve finale kalanlar: **[d
 Vize kapsamı kararları (19 Ekim, son hali): vizede projenin tamamı yerine somut ve çalışan bir parça gösterilecek.
 - **Vize son tarihi 25 Ekim akşamı.** 26–31 Ekim tampon ve rapor, 1 Kasım kod dondurma.
 - Vizede: bağışçı kaydı (haritadan konum), talep oluşturma, uyumluluk matrisi + Haversine + yarıçap genişletme ile eşleştirme, talep sayfasında harita ve sıralı liste, eşleştirme testleri, e-posta servisinin örnek gönderimi.
-- **Vizede yok, finale kaldı:** giriş/JWT/rol kontrolü (talep uçları vizede girişsiz, talepler "demo talep eden" hesabına yazılır), OSRM yol mesafesi (M5), eşleşenlere otomatik e-posta (N3) ve kabul/ret, bağışçı paneli, taleplerim, mobil uyum.
+- **Vizede yok, finale kaldı:** giriş/JWT/rol kontrolü (talep uçları vizede girişsiz, talepler "demo talep eden" hesabına yazılır), eşleşenlere otomatik e-posta (N3) ve kabul/ret, bağışçı paneli, taleplerim, mobil uyum.
 - Seed verisi 20 bağışçı + 1 demo talep eden hesabı.
 - Rapor yazımı iş yükü hesabına dahil değil; herkes kendi alanını yazar.
 

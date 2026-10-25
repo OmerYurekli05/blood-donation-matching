@@ -4,7 +4,7 @@ Ekipçe 17 Ekim 2026'da kararlaştırıldı, **19 Ekim'de vize kapsamı daraltı
 
 **Vize görevlerinin son tarihi: 25 Ekim 2026 akşamı.** 26–31 Ekim tampon ve rapor, **1 Kasım akşamı kod dondurulur.**
 
-**Durum (25 Ekim):** ✅ işaretli görevler `main`'e birleşti. Tamamlanan: B8, B2, B1, B9, B3, M6, B6, B7 (Ömer, vize işleri bitti) · F1, F2, F4, H3 (Deniz; F7'de yalnızca haritanın yerleştirilmesi kaldı) · M1, M2, M4, H1 (Eda) · T1, M3, N1 (Barış).
+**Durum (25 Ekim):** ✅ işaretli görevler `main`'e birleşti. Tamamlanan: B8, B2, B1, B9, B3, M6, B6, B7, M5 (Ömer; OSRM yol mesafesi 25 Ekim'de finalden vizeye alındı, "harita API'si ile mesafe" gereksinimi için) · F1, F2, F4, H3 (Deniz; F7'de yalnızca haritanın yerleştirilmesi kaldı) · M1, M2, M4, H1 (Eda) · T1, M3, N1 (Barış).
 
 Saatler kaba tahmindir. 19 Ekim'de iş yükü eşitlensin diye **M3 Eda'dan Barış'a geçti** (zorluk payları Deniz %35, Eda %34, Barış %31). Yüzde, görevin vize toplamı (57,5 saat, tamamlananlar dahil) içindeki payıdır. Rapor yazımı bu hesaba dahil değildir (bkz. [Rapor](#rapor)).
 
@@ -45,7 +45,7 @@ Ek olarak: eşleştirme algoritmasının **birim testleri geçiyor** ve **e-post
 | --- | --- | --- |
 | Giriş / oturum | **Yok.** Bağışçı kaydı var; talep oluşturma ve talep sayfası giriş istemeden çalışır. Talepler seed'deki "demo talep eden" hesabına yazılır. | Giriş, JWT, rol kontrolü, "talebimi sadece ben görürüm" kuralı |
 | E-posta | Servis kurulu, örnek e-posta deneme kutusuna gidiyor | Talep oluşunca eşleşen bağışçılara otomatik gönderim, e-postadan kabul/ret |
-| Mesafe | Haversine (kuş uçuşu) | En yakın 5 aday için OSRM yol mesafesi ("harita API'si ile mesafe" gereksinimi tam karşılanır) |
+| Mesafe | Haversine ile süzme + en yakın 5 aday için OSRM yol mesafesi (25 Ekim'de vizeye alındı; "harita API'si ile mesafe" gereksinimi) | – |
 
 [docs/API.md](API.md) değişmedi; vizede yalnızca bir kısmı ve giriş kontrolü olmadan uygulanır.
 
@@ -224,7 +224,7 @@ Vizeden sonra yapılacaklar. Kişiler **öneridir**, vize sonrası yeniden konu�
 | 1 | Giriş, JWT ve rol kontrolü (B3'ün kalanı) | `POST /api/auth/login`, `GET /api/auth/me`, korumalı uçlar, talep eden kaydı | 3 | Ömer |
 | 2 | Oturum ve giriş sayfası (F2'nin kalanı + F3) | AuthContext, korumalı sayfalar, giriş formu | 4 | Deniz |
 | 3 | Taleplerin sahibine kapatılması | Talepler gerçek kullanıcıya yazılır, başkasının talebi 404 | 1 | Ömer |
-| 4 | M5 OSRM yol mesafesi | En yakın 5 aday için yol mesafesi, Haversine yedekli. **"Harita API'si ile mesafe" gereksinimi** | 2,5 | Eda |
+| 4 | ~~M5 OSRM yol mesafesi~~ | 25 Ekim'de vizeye alındı ve yapıldı (Ömer) | – | – |
 | 5 | N3 Eşleşenlere otomatik e-posta | Talep oluşunca en iyi K bağışçıya gönderim, `notifications` kaydı | 4 | Barış |
 | 6 | N4 + N5 E-postadan kabul / ret | İmzalı link, kabul/ret uçları, sonuç sayfası | 6,5 | Barış |
 | 7 | Bağışçı paneli (B5 + F5 + F9) | Profil, müsaitlik anahtarı, gelen talepler | 8 | Ömer + Deniz + Barış |
@@ -243,7 +243,7 @@ Vizeden sonra yapılacaklar. Kişiler **öneridir**, vize sonrası yeniden konu�
 
 ## Rapor
 
-Rapor yükü iş dağılımına sayılmaz, herkes kendi alanını yazar. Şablon: CEN317 Interim Report (İngilizce). Vizede bilerek yapılmayanlar (giriş, OSRM, otomatik e-posta) "5. Future Improvements" bölümünde **plan olarak** anlatılır.
+Rapor yükü iş dağılımına sayılmaz, herkes kendi alanını yazar. Şablon: CEN317 Interim Report (İngilizce). Vizede bilerek yapılmayanlar (giriş, otomatik e-posta) "5. Future Improvements" bölümünde **plan olarak** anlatılır.
 
 | Bölüm | Kim |
 | --- | --- |
