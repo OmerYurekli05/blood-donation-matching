@@ -1,8 +1,15 @@
 import type { BloodRequestDto, CreateRequestInput, MatchesResponse } from "@bdm/shared";
 import { prisma } from "../lib/prisma.ts";
-import { findMatches, getCompatibleDonorTypes } from "./matching/index.ts";
+import {
+  applyRoadDistances,
+  findMatches,
+  getCompatibleDonorTypes,
+  getRoadDistances,
+  OSRM_CANDIDATE_LIMIT,
+} from "./matching/index.ts";
 import type { BloodRequest } from "../generated/prisma/client.ts";
 import { DEMO_REQUESTER_EMAIL } from "../config/demo.ts";
+import { env } from "../config/env.ts";
 import { HttpError } from "../utils/http-error.ts";
 import { notifyMatchedDonors } from "./notification.ts";
 
@@ -45,13 +52,38 @@ async function getDemoRequesterId(): Promise<string> {
   return user.id;
 }
 
-// Talep kaydedilir, eşleştirme (findMatches) çalıştırılır ve bulunan bağışçılar matches'e
-// yazılır (docs/API.md, POST /api/requests adım 1–3). Hepsi tek işlemde: eşleştirme
-// hata verirse talep de kaydedilmez. En iyi K bağışçıya e-posta otomatik gönderilir (N3).
+// Talep oluşturma akışı (docs/API.md, POST /api/requests):
+// 1. Müsait ve uyumlu bağışçılar veritabanından okunur ve findMatches çağrılır (veritabanı işleminin dışında).
+// 2. İlk OSRM_CANDIDATE_LIMIT (5) adayın koordinatlarıyla OSRM'den yol mesafesi alınır (getRoadDistances)
+//    ve adaylar yol mesafesine göre yeniden sıralanır (applyRoadDistances). OSRM hata verse veya zaman aşımına
+//    uğrasa da talep bozulmaz, Haversine mesafelerine dönülür.
+// 3. Tek veritabanı işleminde talep ve eşleşmeler kaydedilir.
+// 4. Eşleşen en iyi K bağışçıya e-posta bildirimi gönderilir (N3).
 export async function createRequest(input: CreateRequestInput): Promise<BloodRequestDto> {
   const requesterId = await getDemoRequesterId();
   const createdAt = new Date();
 
+  // 1. Müsait ve uyumlu bağışçıları oku ve findMatches çağır (veritabanı işleminin dışında)
+  const donors = await prisma.donor.findMany({
+    where: {
+      isAvailable: true,
+      bloodType: { in: getCompatibleDonorTypes(input.patientBloodType) },
+    },
+    select: { userId: true, bloodType: true, latitude: true, longitude: true, isAvailable: true },
+  });
+  const matchResult = findMatches(input, donors);
+
+  // 2. İlk OSRM_CANDIDATE_LIMIT aday için OSRM table servisinden yol mesafesi al ve sırala
+  const candidatesForRoad = matchResult.matches.slice(0, OSRM_CANDIDATE_LIMIT).map((m) => ({
+    latitude: m.donor.latitude,
+    longitude: m.donor.longitude,
+  }));
+  const roadDistances = await getRoadDistances(input, candidatesForRoad, {
+    baseUrl: env.OSRM_URL,
+  });
+  const finalMatches = applyRoadDistances(matchResult.matches, roadDistances);
+
+  // 3. Tek işlemde talebi ve eşleşmeleri kaydet
   const request = await prisma.$transaction(async (tx) => {
     const created = await tx.bloodRequest.create({
       data: {
@@ -59,37 +91,29 @@ export async function createRequest(input: CreateRequestInput): Promise<BloodReq
         requesterId,
         createdAt,
         expiresAt: new Date(createdAt.getTime() + REQUEST_TTL_MS),
+        searchRadiusKm: matchResult.searchRadiusKm,
       },
     });
 
-    // Veritabanında müsait ve uyumlu gruplar süzülür; mesafe ve yarıçap findMatches'te.
-    const donors = await tx.donor.findMany({
-      where: {
-        isAvailable: true,
-        bloodType: { in: getCompatibleDonorTypes(input.patientBloodType) },
-      },
-      select: { userId: true, bloodType: true, latitude: true, longitude: true, isAvailable: true },
-    });
-    const result = findMatches(input, donors);
-
-    // Eşleşmeler kaydedilir; ardından notifyMatchedDonors ile ilk K bağışçıya e-posta gönderilir.
     await tx.match.createMany({
-      data: result.matches.map((m) => ({
+      data: finalMatches.map((m) => ({
         requestId: created.id,
         donorId: m.donor.userId,
         rank: m.rank,
         distanceKm: m.distanceKm,
+        roadDistanceKm: m.roadDistanceKm,
+        roadDurationMin: m.roadDurationMin,
         distanceSource: m.distanceSource,
       })),
     });
 
-    return tx.bloodRequest.update({
+    return tx.bloodRequest.findUniqueOrThrow({
       where: { id: created.id },
-      data: { searchRadiusKm: result.searchRadiusKm },
       include: withMatchCount,
     });
   });
 
+  // 4. Eşleşen en iyi K bağışçıya otomatik e-posta gönder (N3)
   await notifyMatchedDonors(request.id);
 
   return toBloodRequestDto(request);

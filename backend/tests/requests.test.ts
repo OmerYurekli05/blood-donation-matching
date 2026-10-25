@@ -6,6 +6,7 @@ import { createApp } from "../src/app.ts";
 import { prisma } from "../src/lib/prisma.ts";
 import { DEMO_REQUESTER_EMAIL } from "../src/config/demo.ts";
 import { sendEmergencyRequestEmail } from "../src/services/email.ts";
+import { getRoadDistances } from "../src/services/matching/osrm.ts";
 
 vi.mock("../src/services/email.ts", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../src/services/email.ts")>();
@@ -15,6 +16,11 @@ vi.mock("../src/services/email.ts", async (importOriginal) => {
     sendEmergencyRequestEmail: vi.fn(),
   };
 });
+
+vi.mock("../src/services/matching/osrm.ts", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../src/services/matching/osrm.ts")>()),
+  getRoadDistances: vi.fn(),
+}));
 
 // Bu testler yerel veritabanını kullanır (npm run db:setup). Demo talep eden hesabı
 // seed'de oluşturulur; seed çalıştırılmamışsa test aynı hesabı kendisi açar.
@@ -70,6 +76,11 @@ beforeEach(() => {
     accepted: [payload.to],
     rejected: [],
   }));
+
+  vi.mocked(getRoadDistances).mockReset();
+  vi.mocked(getRoadDistances).mockImplementation(async (_origin, destinations) =>
+    destinations.map(() => null),
+  );
 });
 
 beforeAll(async () => {
@@ -454,5 +465,86 @@ describe("Otomatik Bildirim (N3): Eşleşen bağışçılara e-posta bildirimi",
     expect(matches[2].notifiedAt).not.toBeNull();
     expect(matches[2].notifications[0].status).toBe("sent");
     expect(matches[2].notifications[0].error).toBeNull();
+  });
+});
+
+describe("OSRM Yol Mesafesi (M5): POST /api/requests ile yol mesafesi ve yeniden sıralama", () => {
+  const matchBody = { ...validBody, ...MATCH_SPOT, unitsNeeded: 1 };
+
+  it("sahte OSRM sonuçlarıyla yol mesafesini kaydeder, sırayı yol mesafesine göre yeniler ve distanceSource 'osrm' olur", async () => {
+    // MATCH_SPOT adayları:
+    // 1. oneg-1km (kuş uçuşu 1 km) -> OSRM yolu: 2.0 km, 3 dk
+    // 2. apos-3km (kuş uçuşu 3 km) -> OSRM yolu: 12.0 km, 15 dk (8 km'dekinin arkasına düşecek)
+    // 3. aneg-8km (kuş uçuşu 8 km) -> OSRM yolu: 9.0 km, 10 dk
+    vi.mocked(getRoadDistances).mockResolvedValueOnce([
+      { distanceKm: 2.0, durationMin: 3 },
+      { distanceKm: 12.0, durationMin: 15 },
+      { distanceKm: 9.0, durationMin: 10 },
+    ]);
+
+    const res = await postRequest(matchBody);
+    expect(res.status).toBe(201);
+    const { request } = (await res.json()) as BloodRequestResponse;
+
+    // getRoadDistances çağrısını kontrol et: talep konumu ve en fazla 5 hedef gönderilmiş olmalı
+    expect(getRoadDistances).toHaveBeenCalledTimes(1);
+    const [callOrigin, callDestinations] = vi.mocked(getRoadDistances).mock.calls[0];
+    expect(callOrigin).toMatchObject({
+      latitude: matchBody.latitude,
+      longitude: matchBody.longitude,
+    });
+    expect(callDestinations.length).toBeLessThanOrEqual(5);
+
+    const matchRes = await fetch(`${baseUrl}/requests/${request.id}/matches`);
+    expect(matchRes.status).toBe(200);
+    const { matches } = (await matchRes.json()) as MatchesResponse;
+
+    expect(matches).toHaveLength(3);
+
+    // Rank 1: oneg-1km (yol 2.0 km)
+    expect(matches[0].rank).toBe(1);
+    expect(matches[0].donor.name).toBe("B7 oneg-1km");
+    expect(matches[0].distanceKm).toBe(1);
+    expect(matches[0].roadDistanceKm).toBe(2.0);
+    expect(matches[0].roadDurationMin).toBe(3);
+    expect(matches[0].distanceSource).toBe("osrm");
+
+    // Rank 2: aneg-8km (yol 9.0 km) - 12 km'lik 3km bağışçısının önüne geçti!
+    expect(matches[1].rank).toBe(2);
+    expect(matches[1].donor.name).toBe("B7 aneg-8km");
+    expect(matches[1].distanceKm).toBe(8);
+    expect(matches[1].roadDistanceKm).toBe(9.0);
+    expect(matches[1].roadDurationMin).toBe(10);
+    expect(matches[1].distanceSource).toBe("osrm");
+
+    // Rank 3: apos-3km (yol 12.0 km) - 8 km'dekinin arkasına düştü!
+    expect(matches[2].rank).toBe(3);
+    expect(matches[2].donor.name).toBe("B7 apos-3km");
+    expect(matches[2].distanceKm).toBe(3);
+    expect(matches[2].roadDistanceKm).toBe(12.0);
+    expect(matches[2].roadDurationMin).toBe(15);
+    expect(matches[2].distanceSource).toBe("osrm");
+  });
+
+  it("OSRM cevap vermezse (null dönerse) talep 201 ile oluşur, yol alanları null ve distanceSource 'haversine' olur", async () => {
+    // getRoadDistances varsayılan olarak her hedef için null döner (beforeEach)
+    const res = await postRequest(matchBody);
+    expect(res.status).toBe(201);
+    const { request } = (await res.json()) as BloodRequestResponse;
+
+    const matchRes = await fetch(`${baseUrl}/requests/${request.id}/matches`);
+    expect(matchRes.status).toBe(200);
+    const { matches } = (await matchRes.json()) as MatchesResponse;
+
+    expect(matches).toHaveLength(3);
+    for (const match of matches) {
+      expect(match.roadDistanceKm).toBeNull();
+      expect(match.roadDurationMin).toBeNull();
+      expect(match.distanceSource).toBe("haversine");
+    }
+    // Orijinal Haversine sırası korunur (1 km, 3 km, 8 km)
+    expect(matches[0].donor.name).toBe("B7 oneg-1km");
+    expect(matches[1].donor.name).toBe("B7 apos-3km");
+    expect(matches[2].donor.name).toBe("B7 aneg-8km");
   });
 });
