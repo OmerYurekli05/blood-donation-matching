@@ -4,7 +4,7 @@ Ekipçe 17 Ekim 2026'da kararlaştırıldı, **19 Ekim'de vize kapsamı daraltı
 
 **25 Ekim kararı: kod bugün (25 Ekim akşamı) dondurulur**, 1 Kasım yerine. Vize yalnızca rapor olduğu için 26 Ekim – 8 Kasım rapora ayrıldı. Son gün, hocanın üç zorunlu gereksinimini ("harita API'si ile mesafe", "uyumluluk matrisine göre otomatik eşleştirme", "bildirim mekanizması") raporda tam gösterebilmek için herkese birer görev verildi (bkz. [Son görevler](#son-görevler-25-ekim)). Sonuç haritası (H2) finale kaldı.
 
-**Durum (25 Ekim):** ✅ işaretli görevler `main`'e birleşti. Tamamlanan: B8, B2, B1, B9, B3, M6, B6, B7 (Ömer) · F1, F2, F4, F7, H3 (Deniz) · M1, M2, M4, H1 (Eda) · T1, M3, N1 (Barış). Bugün yapılacaklar: M5 (Eda), N3 (Barış), F6 (Deniz), T2 (Ömer).
+**Durum (25 Ekim):** ✅ işaretli görevler `main`'e birleşti. Tamamlanan: B8, B2, B1, B9, B3, M6, B6, B7 (Ömer) · F1, F2, F4, F7, H3 (Deniz) · M1, M2, M4, H1 (Eda) · T1, M3, N1, N3 (Barış). Bugün yapılacaklar: M5 (Eda), F6 (Deniz), T2 (Ömer).
 
 Saatler kaba tahmindir. 19 Ekim'de iş yükü eşitlensin diye **M3 Eda'dan Barış'a geçti** (zorluk payları Deniz %35, Eda %34, Barış %31). Yüzde, görevin vize toplamı (57,5 saat, tamamlananlar dahil) içindeki payıdır. Rapor yazımı bu hesaba dahil değildir (bkz. [Rapor](#rapor)).
 
@@ -204,7 +204,7 @@ flowchart LR
 | N1 | E-posta servisi | Nodemailer; Ethereal deneme kutusuna örnek "acil kan talebi" e-postası (kan grubu, hastane, aciliyet); rapor için ekran görüntüsü | 7 | B1 | ✅ | 3 | %5,2 |
 | ~~F6~~ | ~~Talep oluştur sayfası~~ | 25 Ekim'de Deniz'e geçti | | | | | |
 | ~~T2~~ | ~~Uçtan uca demo ve ekran görüntüleri~~ | 25 Ekim'de Ömer'e geçti | | | | | |
-| N3 | Eşleşenlere otomatik e-posta, sade hali (finalden vizeye alındı) | Talep oluşunca en iyi K = 3 × ünite bağışçıya e-posta (Ethereal), `notifications` kaydı (`sent` / `failed`), `notifiedAt`; e-posta hatası talebi bozmaz. **"Bildirim mekanizması" gereksinimi** | **10** | N1, B7 | **25 Ekim akşamı** | 2 | – |
+| N3 | Eşleşenlere otomatik e-posta, sade hali (finalden vizeye alındı) | Talep oluşunca en iyi K = 3 × ünite bağışçıya e-posta (Ethereal), `notifications` kaydı (`sent` / `failed`), `notifiedAt`; e-posta hatası talebi bozmaz. **"Bildirim mekanizması" gereksinimi** | **10** | N1, B7 | ✅ | 2 | %3,5 |
 
 > Barış'ın ilk işi: GitHub davetini kabul etmek (süresi 23 Ekim'de doluyor).
 
@@ -219,7 +219,7 @@ flowchart LR
 | **22 Ekim (Per)** | B7 ✅ | F2, F4 | **H1** ✅, M4 ✅ | **N1** ✅ |
 | **23 Ekim (Cum)** | PR incelemesi | **F2** ✅, **F4** ✅ | H2 | F6 |
 | **24 Ekim (Cmt)** | PR incelemesi | F7, H3 ✅ | **H2** | **F6**, T2 |
-| **25 Ekim (Paz) akşamı** | **T2**, PR incelemeleri | **F6** (F7 ✅, H3 ✅) | **M5** | **N3** |
+| **25 Ekim (Paz) akşamı** | **T2**, PR incelemeleri | **F6** (F7 ✅, H3 ✅) | **M5** | **N3** ✅ |
 | **25 Ekim akşamı** | Herkesin işi PR'da ve birleşmiş; **kod dondurulur** | | | |
 | **26 Ekim – 8 Kasım** | Rapor (bkz. [Rapor](#rapor)); kodda yalnızca rapor için zorunlu hata düzeltmesi | | | |
 | **9 Kasım** | Vize raporu teslim | | | |
