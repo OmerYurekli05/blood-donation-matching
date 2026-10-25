@@ -28,6 +28,8 @@ const envSchema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   SMTP_FROM: z.string().optional(),
+  // Yol mesafesi servisi (M5). Varsayılan, OSRM projesinin herkese açık deneme sunucusu.
+  OSRM_URL: z.url().default("https://router.project-osrm.org"),
 });
 
 const parsed = envSchema.safeParse(process.env);

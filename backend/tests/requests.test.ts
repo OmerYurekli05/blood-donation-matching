@@ -1,10 +1,23 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { ApiError, BloodRequestResponse, BloodType, MatchesResponse } from "@bdm/shared";
 import { createApp } from "../src/app.ts";
 import { prisma } from "../src/lib/prisma.ts";
 import { DEMO_REQUESTER_EMAIL } from "../src/config/demo.ts";
+import { getRoadDistances } from "../src/services/matching/osrm.ts";
+
+// Testler OSRM'e gerçek istek atmaz. Varsayılan: OSRM cevap vermedi (hepsi null, Haversine).
+// Yol mesafeli senaryoda tek seferlik sahte cevap verilir.
+vi.mock("../src/services/matching/osrm.ts", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../src/services/matching/osrm.ts")>();
+  return { ...actual, getRoadDistances: vi.fn() };
+});
+const mockedRoads = vi.mocked(getRoadDistances);
+beforeEach(() => {
+  mockedRoads.mockReset();
+  mockedRoads.mockImplementation(async (_origin, destinations) => destinations.map(() => null));
+});
 
 // Bu testler yerel veritabanını kullanır (npm run db:setup). Demo talep eden hesabı
 // seed'de oluşturulur; seed çalıştırılmamışsa test aynı hesabı kendisi açar.
@@ -254,6 +267,52 @@ describe("Eşleştirme (B7): POST /api/requests ve GET /api/requests/:id/matches
     expect(donorIds).not.toContain(ids.bPos2);
     expect(donorIds).not.toContain(ids.aNeg4);
     expect(donorIds).not.toContain(ids.aPos60);
+  });
+
+  it("en yakın adaylar için OSRM yol mesafesini kaydeder ve sırayı ona göre yeniler", async () => {
+    // Haversine sırası oNeg1 (1 km), aPos3 (3 km), aNeg8 (8 km). Yolda 3 km'lik bağışçı
+    // nehrin karşısında kalsın: yol 12 km, böylece 8 km'lik bağışçının arkasına düşer.
+    mockedRoads.mockResolvedValueOnce([
+      { distanceKm: 1.4, durationMin: 3 },
+      { distanceKm: 12, durationMin: 18 },
+      { distanceKm: 9.1, durationMin: 12 },
+    ]);
+
+    const { request } = (await (await postRequest(matchBody)).json()) as BloodRequestResponse;
+    const { body } = await getMatches(request.id);
+
+    // En yakın en fazla 5 aday sorulur; istek talep konumundan yapılır.
+    const [origin, destinations] = mockedRoads.mock.calls[0];
+    expect(origin).toMatchObject(MATCH_SPOT);
+    expect(destinations).toHaveLength(3);
+
+    expect(body.matches.map((m) => [m.rank, m.donor.id])).toEqual([
+      [1, ids.oNeg1],
+      [2, ids.aNeg8],
+      [3, ids.aPos3],
+    ]);
+    expect(body.matches[0]).toMatchObject({
+      distanceKm: 1,
+      roadDistanceKm: 1.4,
+      roadDurationMin: 3,
+      distanceSource: "osrm",
+    });
+  });
+
+  it("OSRM cevap vermezse talep yine oluşur, Haversine kullanılır", async () => {
+    const res = await postRequest(matchBody);
+    expect(res.status).toBe(201);
+    const { request } = (await res.json()) as BloodRequestResponse;
+
+    const { body } = await getMatches(request.id);
+    expect(body.matches).toHaveLength(3);
+    for (const m of body.matches) {
+      expect(m).toMatchObject({
+        roadDistanceKm: null,
+        roadDurationMin: null,
+        distanceSource: "haversine",
+      });
+    }
   });
 
   it("bağışçının telefonunu ve e-postasını döndürmez", async () => {
