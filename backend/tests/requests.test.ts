@@ -1,10 +1,20 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { ApiError, BloodRequestResponse, BloodType, MatchesResponse } from "@bdm/shared";
 import { createApp } from "../src/app.ts";
 import { prisma } from "../src/lib/prisma.ts";
 import { DEMO_REQUESTER_EMAIL } from "../src/config/demo.ts";
+import { sendEmergencyRequestEmail } from "../src/services/email.ts";
+
+vi.mock("../src/services/email.ts", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../src/services/email.ts")>();
+  return {
+    ...actual,
+    getTransporter: vi.fn(async () => ({})),
+    sendEmergencyRequestEmail: vi.fn(),
+  };
+});
 
 // Bu testler yerel veritabanını kullanır (npm run db:setup). Demo talep eden hesabı
 // seed'de oluşturulur; seed çalıştırılmamışsa test aynı hesabı kendisi açar.
@@ -15,6 +25,8 @@ import { DEMO_REQUESTER_EMAIL } from "../src/config/demo.ts";
 // EMPTY_SPOT çevresinde 50 km içinde bağışçı yok; MATCH_SPOT çevresine test kendi bağışçılarını koyar.
 const EMPTY_SPOT = { latitude: 37.5, longitude: 42.9 };
 const MATCH_SPOT = { latitude: 38.6, longitude: 42.9 };
+// K sınırını test etmek için diğer noktalardan 100+ km uzakta ayrı test noktası
+const FAR_SPOT = { latitude: 39.6, longitude: 42.9 };
 // Enlemde 1 km ≈ 0,008993°
 const KM_LAT = 1 / 111.195;
 const TEST_DONOR_EMAIL = (key: string) => `b7-${key}@requests.test`;
@@ -29,6 +41,7 @@ async function createTestDonor(
   bloodType: BloodType,
   kmNorth: number,
   isAvailable = true,
+  baseSpot = MATCH_SPOT,
 ) {
   const user = await prisma.user.create({
     data: {
@@ -39,8 +52,8 @@ async function createTestDonor(
       donor: {
         create: {
           bloodType,
-          latitude: MATCH_SPOT.latitude + kmNorth * KM_LAT,
-          longitude: MATCH_SPOT.longitude,
+          latitude: baseSpot.latitude + kmNorth * KM_LAT,
+          longitude: baseSpot.longitude,
           isAvailable,
         },
       },
@@ -48,6 +61,16 @@ async function createTestDonor(
   });
   return user.id;
 }
+
+beforeEach(() => {
+  vi.mocked(sendEmergencyRequestEmail).mockReset();
+  vi.mocked(sendEmergencyRequestEmail).mockImplementation(async (payload) => ({
+    messageId: "test",
+    previewUrl: false,
+    accepted: [payload.to],
+    rejected: [],
+  }));
+});
 
 beforeAll(async () => {
   await prisma.user.deleteMany({ where: { email: { endsWith: "@requests.test" } } });
@@ -226,7 +249,7 @@ describe("Eşleştirme (B7): POST /api/requests ve GET /api/requests/:id/matches
       id: expect.any(String),
       rank: 1,
       status: "notified",
-      notifiedAt: null,
+      notifiedAt: expect.any(String),
       distanceKm: 1,
       roadDistanceKm: null,
       roadDurationMin: null,
@@ -283,5 +306,153 @@ describe("Eşleştirme (B7): POST /api/requests ve GET /api/requests/:id/matches
     expect(await res.json()).toEqual({
       error: { code: "NOT_FOUND", message: "Talep bulunamadı." },
     });
+  });
+});
+
+describe("Otomatik Bildirim (N3): Eşleşen bağışçılara e-posta bildirimi", () => {
+  const matchBody = { ...validBody, ...MATCH_SPOT, unitsNeeded: 1 };
+
+  it("talep oluşunca ilk K eşleşmenin bağışçısına rank sırasıyla e-posta gönderir ve notifications tablosuna sent yazar", async () => {
+    const res = await postRequest(matchBody);
+    expect(res.status).toBe(201);
+    const { request } = (await res.json()) as BloodRequestResponse;
+
+    // 1 ünite -> K = 3. İlk 3 bağışçıya e-posta gitmeli
+    expect(sendEmergencyRequestEmail).toHaveBeenCalledTimes(3);
+
+    const calls = vi.mocked(sendEmergencyRequestEmail).mock.calls;
+    expect(calls[0][0]).toMatchObject({
+      to: TEST_DONOR_EMAIL("oneg-1km"),
+      donorName: "B7 oneg-1km",
+      patientBloodType: "A_POS",
+      unitsNeeded: 1,
+      hospitalName: "Balcalı Hastanesi",
+      urgency: "critical",
+      requestId: request.id,
+      distanceKm: 1,
+    });
+    expect(calls[1][0]).toMatchObject({
+      to: TEST_DONOR_EMAIL("apos-3km"),
+      donorName: "B7 apos-3km",
+      patientBloodType: "A_POS",
+      unitsNeeded: 1,
+      hospitalName: "Balcalı Hastanesi",
+      urgency: "critical",
+      requestId: request.id,
+      distanceKm: 3,
+    });
+    expect(calls[2][0]).toMatchObject({
+      to: TEST_DONOR_EMAIL("aneg-8km"),
+      donorName: "B7 aneg-8km",
+      patientBloodType: "A_POS",
+      unitsNeeded: 1,
+      hospitalName: "Balcalı Hastanesi",
+      urgency: "critical",
+      requestId: request.id,
+      distanceKm: 8,
+    });
+
+    const notifications = await prisma.notification.findMany({
+      where: { match: { requestId: request.id } },
+      include: { match: true },
+      orderBy: { match: { rank: "asc" } },
+    });
+    expect(notifications).toHaveLength(3);
+    for (const notif of notifications) {
+      expect(notif.status).toBe("sent");
+      expect(notif.channel).toBe("email");
+      expect(notif.error).toBeNull();
+      expect(notif.match?.notifiedAt).not.toBeNull();
+    }
+  });
+
+  it("K'dan fazla eşleşme varsa yalnızca ilk K kişiye e-posta gönderir, kalan eşleşmede notifiedAt boş kalır", async () => {
+    // FAR_SPOT çevresine 5 km içinde 4 uyumlu bağışçı
+    await createTestDonor("far-05km", "A_POS", 0.5, true, FAR_SPOT);
+    await createTestDonor("far-15km", "A_POS", 1.5, true, FAR_SPOT);
+    await createTestDonor("far-25km", "A_POS", 2.5, true, FAR_SPOT);
+    await createTestDonor("far-35km", "A_POS", 3.5, true, FAR_SPOT);
+
+    const farBody = { ...validBody, ...FAR_SPOT, unitsNeeded: 1 };
+    const res = await postRequest(farBody);
+    expect(res.status).toBe(201);
+    const { request } = (await res.json()) as BloodRequestResponse;
+
+    // 5 km'de 4 uyumlu bağışçı var (>= K=3). Yarıçap 5 km'de kalır, matchCount 4 olur
+    expect(request.searchRadiusKm).toBe(5);
+    expect(request.matchCount).toBe(4);
+
+    // Yalnızca ilk K = 3 kişiye e-posta gönderilmiş olmalı
+    expect(sendEmergencyRequestEmail).toHaveBeenCalledTimes(3);
+    const sentEmails = vi.mocked(sendEmergencyRequestEmail).mock.calls.map((c) => c[0].to);
+    expect(sentEmails).toEqual([
+      TEST_DONOR_EMAIL("far-05km"),
+      TEST_DONOR_EMAIL("far-15km"),
+      TEST_DONOR_EMAIL("far-25km"),
+    ]);
+    expect(sentEmails).not.toContain(TEST_DONOR_EMAIL("far-35km"));
+
+    // Matches tablosunu kontrol et:
+    const matches = await prisma.match.findMany({
+      where: { requestId: request.id },
+      orderBy: { rank: "asc" },
+      include: { notifications: true },
+    });
+    expect(matches).toHaveLength(4);
+
+    // İlk 3'ünde notifiedAt dolu ve notification kaydı sent
+    for (let i = 0; i < 3; i++) {
+      expect(matches[i].notifiedAt).not.toBeNull();
+      expect(matches[i].notifications).toHaveLength(1);
+      expect(matches[i].notifications[0].status).toBe("sent");
+    }
+
+    // 4. eşleşmede notifiedAt boş ve notification kaydı yok
+    expect(matches[3].notifiedAt).toBeNull();
+    expect(matches[3].notifications).toHaveLength(0);
+  });
+
+  it("gönderimlerden biri hata verirse talep 201 döner, o bağışçı için notifications failed yazılır ve diğerleri sent olur", async () => {
+    // 2. gönderim (apos-3km) hata alsın
+    vi.mocked(sendEmergencyRequestEmail)
+      .mockResolvedValueOnce({
+        messageId: "test-1",
+        previewUrl: false,
+        accepted: [TEST_DONOR_EMAIL("oneg-1km")],
+        rejected: [],
+      })
+      .mockRejectedValueOnce(new Error("SMTP bağlantı hatası"))
+      .mockResolvedValueOnce({
+        messageId: "test-3",
+        previewUrl: false,
+        accepted: [TEST_DONOR_EMAIL("aneg-8km")],
+        rejected: [],
+      });
+
+    const res = await postRequest(matchBody);
+    expect(res.status).toBe(201);
+    const { request } = (await res.json()) as BloodRequestResponse;
+
+    const matches = await prisma.match.findMany({
+      where: { requestId: request.id },
+      orderBy: { rank: "asc" },
+      include: { notifications: true },
+    });
+    expect(matches).toHaveLength(3);
+
+    // Rank 1: başarılı
+    expect(matches[0].notifiedAt).not.toBeNull();
+    expect(matches[0].notifications[0].status).toBe("sent");
+    expect(matches[0].notifications[0].error).toBeNull();
+
+    // Rank 2: hata aldı
+    expect(matches[1].notifiedAt).toBeNull();
+    expect(matches[1].notifications[0].status).toBe("failed");
+    expect(matches[1].notifications[0].error).toContain("SMTP bağlantı hatası");
+
+    // Rank 3: başarılı
+    expect(matches[2].notifiedAt).not.toBeNull();
+    expect(matches[2].notifications[0].status).toBe("sent");
+    expect(matches[2].notifications[0].error).toBeNull();
   });
 });
