@@ -14,7 +14,8 @@ Acil kan ihtiyacı olan hastalar ile uygun kan grubuna ve konuma sahip gönüll�
 ## Teslim tarihleri
 
 - **Vize (interim) raporu: 9 Kasım 2026**
-- 2–7 Kasım vize haftası, projeye dokunulmayacak. **Kod 1 Kasım akşamı dondurulur.**
+- **Kod 25 Ekim akşamı dondurulur** (25 Ekim kararı; önceden 1 Kasım). 26 Ekim'den itibaren yalnızca rapor; kodda sadece rapor için zorunlu hata düzeltmesi.
+- 2–7 Kasım vize haftası, projeye dokunulmayacak.
 - 8 Kasım: yalnızca rapor son kontrolü (format, içindekiler, kaynakça, PDF).
 - Final sunumu: vizeden sonra (tarih henüz belli değil).
 
@@ -22,7 +23,7 @@ Acil kan ihtiyacı olan hastalar ile uygun kan grubuna ve konuma sahip gönüll�
 
 | Öncelik | Anlamı |
 | --- | --- |
-| **P0** | Vizeye kadar (1 Kasım) mutlaka çalışmalı |
+| **P0** | Vizeye kadar (kod dondurma: 25 Ekim) mutlaka çalışmalı |
 | **P1** | Vize hedefi; yetişmezse raporda "gelecek plan" bölümüne yazılır |
 | **P2** | Final sunumuna kadar |
 
@@ -45,7 +46,7 @@ Ekipçe 17 Ekim 2026'da kararlaştırıldı. Gerekçeler ve alternatifler: [docs
 | Form ve doğrulama | Zod (frontend ve backend ortak) + React Hook Form |
 | API istekleri | Axios + TanStack Query |
 | Harita | Leaflet + OpenStreetMap (react-leaflet), API anahtarı gerekmez |
-| Mesafe | Haversine süzgeci [P0]; en yakın 5 aday için OSRM yol mesafesi, Haversine yedekli [P2, final]; Nominatim (adres → koordinat) [P2] |
+| Mesafe | Haversine süzgeci [P0]; en yakın 5 aday için OSRM yol mesafesi, Haversine yedekli [P0, 25 Ekim'de vizeye alındı]; Nominatim (adres → koordinat) [P2] |
 | Veritabanı | PostgreSQL (herkes kendi Docker'ında; Docker sorun çıkarırsa kişisel ücretsiz Neon). **Ortak tek veritabanı kullanılmaz.** |
 | ORM | Prisma |
 | Kimlik doğrulama | JWT + **bcryptjs** (native `bcrypt` değil, Windows'ta kurulum hatası verir) |
@@ -216,10 +217,10 @@ Alıcı (hasta) → verebilecek bağışçı grupları (eritrosit):
 - [P0] `is_available = true`
 - [P1] Son bağıştan beri erkekte ≥ 90 gün, kadında ≥ 120 gün; yaş 18–65.
 
-### 3. Mesafe: Haversine [P0] + OSRM [P2]
+### 3. Mesafe: Haversine [P0] + OSRM [P0, 25 Ekim'de vizeye alındı]
 R = 6371 km.
 `d = 2R · asin( sqrt( sin²(Δφ/2) + cos φ1 · cos φ2 · sin²(Δλ/2) ) )`
-[P2, final] Haversine ile süzülen adaylardan en yakın 5 kişi için OSRM'den gerçek yol mesafesi ve süresi alınır. OSRM 3 sn içinde cevap vermezse ya da hata verirse Haversine değeri kullanılır. Bu adım "harita API'si ile mesafe" zorunlu gereksinimini karşılar.
+Haversine ile süzülen adaylardan en yakın 5 kişi için OSRM'in "table" servisinden tek istekte gerçek yol mesafesi ve süresi alınır (`backend/src/services/matching/osrm.ts`, adres `OSRM_URL`, varsayılan OSRM'in herkese açık sunucusu). Bu 5 kişi kendi içinde yol mesafesine göre yeniden sıralanır. OSRM 3 sn içinde cevap vermezse ya da hata verirse Haversine değeri kullanılır. Bu adım "harita API'si ile mesafe" zorunlu gereksinimini karşılar. Testler OSRM'e istek atmaz (mock).
 
 ### 4. Yarıçap genişletme [P0]
 5 km ile başla. Bulunan bağışçı sayısı K = 3 × units_needed'dan azsa 10 → 25 → 50 km.
@@ -231,7 +232,7 @@ R = 6371 km.
   - `yanit_orani` = bağışçının geçmişteki kabul oranı
 
 ### 6. Kademeli bildirim
-- [P2] Tek dalga: en iyi K bağışçıya e-posta, `matches.status = notified`. (Vizede yalnızca e-posta servisi ve örnek gönderim.)
+- [P0, 25 Ekim'de vizeye alındı] Tek dalga: talep oluşunca en iyi K bağışçıya e-posta (`backend/src/services/notification.ts`), `matches.status = notified`, `notifiedAt` dolar, her gönderim `notifications` tablosuna `sent` / `failed` yazılır. E-posta hatası talebi bozmaz. Geliştirmede Ethereal deneme kutusu.
 - [P2] Çok dalga: bekleme süresi critical 15 dk, high 30 dk, normal 60 dk; yeterli kabul yoksa sıradaki K kişi. Yeterli kabulde talep `fulfilled`, kalan eşleşmeler `expired`.
 
 ### Gizlilik kuralı [P1]
@@ -278,14 +279,15 @@ Ayrıntılı görev listesi, saatler, bağımlılıklar ve finale kalanlar: **[d
 | Kişi | GitHub | Branch | Alan |
 | --- | --- | --- | --- |
 | Ömer | OmerYurekli05 | `omer` | Backend ve veritabanı (Express, Prisma, auth, CRUD, eşleştirme entegrasyonu, seed) |
-| Deniz | denizsevdi | `deniz` | Frontend (iskelet, API istemcisi, bağışçı kayıt sayfası, talep detayı, sıralı liste) |
-| Eda | edabassbayan | `eda` | Eşleştirme motoru (matris, Haversine, findMatches; finalde OSRM) ve Leaflet harita bileşenleri |
-| Barış | barisay0 | `baris` | Eşleştirme testleri, yarıçap genişletme (M3), e-posta servisi, talep oluştur sayfası, uçtan uca demo; rapor birleştirme |
+| Deniz | denizsevdi | `deniz` | Frontend (iskelet, API istemcisi, bağışçı kayıt sayfası, talep oluştur sayfası, talep detayı, sıralı liste) |
+| Eda | edabassbayan | `eda` | Eşleştirme motoru (matris, Haversine, findMatches, OSRM yol mesafesi) ve Leaflet harita bileşenleri |
+| Barış | barisay0 | `baris` | Eşleştirme testleri, yarıçap genişletme (M3), e-posta servisi ve otomatik bildirim; rapor birleştirme |
 
-Vize kapsamı kararları (19 Ekim, son hali): vizede projenin tamamı yerine somut ve çalışan bir parça gösterilecek.
-- **Vize son tarihi 25 Ekim akşamı.** 26–31 Ekim tampon ve rapor, 1 Kasım kod dondurma.
-- Vizede: bağışçı kaydı (haritadan konum), talep oluşturma, uyumluluk matrisi + Haversine + yarıçap genişletme ile eşleştirme, talep sayfasında harita ve sıralı liste, eşleştirme testleri, e-posta servisinin örnek gönderimi.
-- **Vizede yok, finale kaldı:** giriş/JWT/rol kontrolü (talep uçları vizede girişsiz, talepler "demo talep eden" hesabına yazılır), OSRM yol mesafesi (M5), eşleşenlere otomatik e-posta (N3) ve kabul/ret, bağışçı paneli, taleplerim, mobil uyum.
+Vize kapsamı kararları (19 Ekim; 25 Ekim'de güncellendi): vizede projenin tamamı yerine somut ve çalışan bir parça gösterilecek.
+- **25 Ekim akşamı kod dondurulur** (önceden 1 Kasım). Vize yalnızca rapor; 26 Ekim – 8 Kasım rapora ayrıldı.
+- Vizede: bağışçı kaydı (haritadan konum), talep oluşturma formu, uyumluluk matrisi + Haversine + yarıçap genişletme ile eşleştirme, en yakın 5 aday için OSRM yol mesafesi (M5), eşleşenlere otomatik e-posta (N3, Ethereal), talep sayfasında mesafeye göre sıralı liste, eşleştirme testleri.
+- 25 Ekim kararı: hocanın üç zorunlu gereksinimini raporda tam göstermek için M5 (Eda) ve N3 (Barış) finalden vizeye alındı; F6 Barış'tan Deniz'e, uçtan uca demo ve ekran görüntüleri (T2) Ömer'e geçti.
+- **Vizede yok, finale kaldı:** giriş/JWT/rol kontrolü (talep uçları vizede girişsiz, talepler "demo talep eden" hesabına yazılır), talep sayfasında sonuç haritası (H2), e-postadan kabul/ret, gerçek SMTP, bağışçı paneli, taleplerim, mobil uyum.
 - Seed verisi 20 bağışçı + 1 demo talep eden hesabı.
 - Rapor yazımı iş yükü hesabına dahil değil; herkes kendi alanını yazar.
 
@@ -304,17 +306,21 @@ Vize kapsamı kararları (19 Ekim, son hali): vizede projenin tamamı yerine som
 | Tarih | Aşama | İçerik |
 | --- | --- | --- |
 | 16–19 Ekim | Kurulum | Teknoloji kararı, repo + branch'ler, DB şeması, literatür kaynakları (5–8) |
-| 20–25 Ekim | Vize işleri | Bütün vize görevleri; **25 Ekim akşamı herkesin işi PR'da**; rapor 1–3 taslağı |
-| 26 Ekim – 1 Kasım | Tampon + rapor | Hata düzeltme, ekran görüntüleri; rapor %95; 1 Kasım akşamı kod dondurma |
+| 20–25 Ekim | Vize işleri | Bütün vize görevleri; **25 Ekim akşamı herkesin işi PR'da ve kod dondurulur** |
+| 26 Ekim – 1 Kasım | Rapor | Ekran görüntüleri, rapor bölümleri; rapor %95 |
 | 2–7 Kasım | Vize haftası | Dokunulmaz |
 | 8 Kasım | Son kontrol | Format, içindekiler, kaynakça, PDF; gerekiyorsa 5–6 slayt |
 | 9 Kasım | Teslim | Vize raporu |
 
-**1 Kasım kontrol listesi:**
-- [ ] Bağışçı kaydı ve konum seçimi çalışıyor
-- [ ] Talep oluşunca uyumlu bağışçılar mesafeye göre listeleniyor
-- [ ] Harita talebi, bağışçıları ve yarıçapı gösteriyor
-- [ ] Eşleştirme birim testleri geçiyor
+**25 Ekim (kod dondurma) kontrol listesi:**
+- [x] Bağışçı kaydı ve konum seçimi çalışıyor
+- [x] Talep oluşunca uyumlu bağışçılar mesafeye göre listeleniyor
+- [ ] Talep oluşturma formu çalışıyor (F6)
+- [ ] En yakın 5 aday için OSRM yol mesafesi geliyor (M5)
+- [ ] Eşleşen bağışçılara otomatik e-posta gidiyor (N3)
+- [x] Eşleştirme birim testleri geçiyor
+
+**Rapor kontrol listesi (8 Kasım):**
 - [ ] Ekran görüntüleri alındı, şekil olarak numaralandı
 - [ ] Rapor bölümleri 1–5 yazıldı, kaynakça APA 7
 - [ ] Kod GitHub'da, eklere konacak kod parçaları seçildi
