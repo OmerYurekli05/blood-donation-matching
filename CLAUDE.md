@@ -316,7 +316,7 @@ Vize kapsamı kararları (19 Ekim; 25 Ekim'de güncellendi): vizede projenin tam
 - [x] Bağışçı kaydı ve konum seçimi çalışıyor
 - [x] Talep oluşunca uyumlu bağışçılar mesafeye göre listeleniyor
 - [ ] Talep oluşturma formu çalışıyor (F6)
-- [ ] En yakın 5 aday için OSRM yol mesafesi geliyor (M5)
+- [x] En yakın 5 aday için OSRM yol mesafesi geliyor (M5)
 - [x] Eşleşen bağışçılara otomatik e-posta gidiyor (N3)
 - [x] Eşleştirme birim testleri geçiyor
 
