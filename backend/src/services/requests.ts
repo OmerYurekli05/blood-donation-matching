@@ -4,6 +4,7 @@ import { findMatches, getCompatibleDonorTypes } from "./matching/index.ts";
 import type { BloodRequest } from "../generated/prisma/client.ts";
 import { DEMO_REQUESTER_EMAIL } from "../config/demo.ts";
 import { HttpError } from "../utils/http-error.ts";
+import { notifyMatchedDonors } from "./notification.ts";
 
 // Talep, oluşturulduktan 48 saat sonra süresi dolmuş sayılır (docs/API.md).
 const REQUEST_TTL_MS = 48 * 60 * 60 * 1000;
@@ -46,7 +47,7 @@ async function getDemoRequesterId(): Promise<string> {
 
 // Talep kaydedilir, eşleştirme (findMatches) çalıştırılır ve bulunan bağışçılar matches'e
 // yazılır (docs/API.md, POST /api/requests adım 1–3). Hepsi tek işlemde: eşleştirme
-// hata verirse talep de kaydedilmez. E-posta (adım 4) finalde (N3).
+// hata verirse talep de kaydedilmez. En iyi K bağışçıya e-posta otomatik gönderilir (N3).
 export async function createRequest(input: CreateRequestInput): Promise<BloodRequestDto> {
   const requesterId = await getDemoRequesterId();
   const createdAt = new Date();
@@ -71,7 +72,7 @@ export async function createRequest(input: CreateRequestInput): Promise<BloodReq
     });
     const result = findMatches(input, donors);
 
-    // Vizede e-posta gönderilmez; notifiedAt boş kalır.
+    // Eşleşmeler kaydedilir; ardından notifyMatchedDonors ile ilk K bağışçıya e-posta gönderilir.
     await tx.match.createMany({
       data: result.matches.map((m) => ({
         requestId: created.id,
@@ -88,6 +89,8 @@ export async function createRequest(input: CreateRequestInput): Promise<BloodReq
       include: withMatchCount,
     });
   });
+
+  await notifyMatchedDonors(request.id);
 
   return toBloodRequestDto(request);
 }
