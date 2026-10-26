@@ -285,9 +285,9 @@ Ayrıntılı görev listesi, saatler, bağımlılıklar ve finale kalanlar: **[d
 
 Vize kapsamı kararları (19 Ekim; 25 Ekim'de güncellendi): vizede projenin tamamı yerine somut ve çalışan bir parça gösterilecek.
 - **25 Ekim akşamı kod dondurulur** (önceden 1 Kasım). Vize yalnızca rapor; 26 Ekim – 8 Kasım rapora ayrıldı.
-- Vizede: bağışçı kaydı (haritadan konum), talep oluşturma formu, uyumluluk matrisi + Haversine + yarıçap genişletme ile eşleştirme, en yakın 5 aday için OSRM yol mesafesi (M5), eşleşenlere otomatik e-posta (N3, Ethereal), talep sayfasında mesafeye göre sıralı liste, eşleştirme testleri.
+- Vizede: bağışçı kaydı (haritadan konum), talep oluşturma formu, uyumluluk matrisi + Haversine + yarıçap genişletme ile eşleştirme, en yakın 5 aday için OSRM yol mesafesi (M5), eşleşenlere otomatik e-posta (N3, Ethereal), talep sayfasında sonuç haritası (H2) ve mesafeye göre sıralı liste, eşleştirme testleri.
 - 25 Ekim kararı: hocanın üç zorunlu gereksinimini raporda tam göstermek için M5 (Eda) ve N3 (Barış) finalden vizeye alındı; F6 Barış'tan Deniz'e, uçtan uca demo ve ekran görüntüleri (T2) Ömer'e geçti.
-- **Vizede yok, finale kaldı:** giriş/JWT/rol kontrolü (talep uçları vizede girişsiz, talepler "demo talep eden" hesabına yazılır), talep sayfasında sonuç haritası (H2), e-postadan kabul/ret, gerçek SMTP, bağışçı paneli, taleplerim, mobil uyum.
+- **Vizede yok, finale kaldı:** giriş/JWT/rol kontrolü (talep uçları vizede girişsiz, talepler "demo talep eden" hesabına yazılır), e-postadan kabul/ret, gerçek SMTP, bağışçı paneli, taleplerim, mobil uyum.
 - Seed verisi 20 bağışçı + 1 demo talep eden hesabı.
 - Rapor yazımı iş yükü hesabına dahil değil; herkes kendi alanını yazar.
 
@@ -315,7 +315,7 @@ Vize kapsamı kararları (19 Ekim; 25 Ekim'de güncellendi): vizede projenin tam
 **25 Ekim (kod dondurma) kontrol listesi:**
 - [x] Bağışçı kaydı ve konum seçimi çalışıyor
 - [x] Talep oluşunca uyumlu bağışçılar mesafeye göre listeleniyor
-- [ ] Talep oluşturma formu çalışıyor (F6)
+- [x] Talep oluşturma formu çalışıyor (F6)
 - [x] En yakın 5 aday için OSRM yol mesafesi geliyor (M5)
 - [x] Eşleşen bağışçılara otomatik e-posta gidiyor (N3)
 - [x] Eşleştirme birim testleri geçiyor
