@@ -6,7 +6,7 @@ Ekipçe 17 Ekim 2026'da kararlaştırıldı, **19 Ekim'de vize kapsamı daraltı
 
 **Durum (26 Ekim):** ✅ işaretli görevler `main`'e birleşti. Tamamlanan: B8, B2, B1, B9, B3, M6, B6, B7 (Ömer) · F1, F2, F4, F6, F7, H3 (Deniz) · M1, M2, M4, H1, H2, M5 (Eda) · T1, M3, N1, N3 (Barış). 25 Ekim'de birleşenler: N3 (#28, Barış), M5 ve H2 (#29, Eda); F6 (#30, Deniz) 26 Ekim gecesi birleşti. Vize kodu tamam; kalan tek iş T2 (Ömer, uçtan uca deneme ve rapor için ekran görüntüleri).
 
-**Final (15 Kasım):** Vize sonrası görevler dağıtıldı ve her biri için GitHub issue açıldı (#34–#71; N7 #64 iptal). Ayrıntı: [Final görevleri](#final-görevleri-15-kasım).
+**Final (15 Kasım):** Vize sonrası görevler dağıtıldı ve her biri için GitHub issue açıldı (#34–#71). **Son tarih: 6 Aralık 2026, 23.59.**. Ayrıntı: [Final görevleri](#final-görevleri-15-kasım).
 
 Saatler kaba tahmindir. 19 Ekim'de iş yükü eşitlensin diye **M3 Eda'dan Barış'a geçti** (zorluk payları Deniz %35, Eda %34, Barış %31). Yüzde, görevin vize toplamı (57,5 saat, tamamlananlar dahil) içindeki payıdır. Rapor yazımı bu hesaba dahil değildir (bkz. [Rapor](#rapor)).
 
@@ -234,17 +234,17 @@ Kalın yazılanlar o gün **bitmesi** gereken görevlerdir.
 
 Vize raporu teslim edildi (9 Kasım). 15 Kasım'da vize sonrası görevler yeniden dağıtıldı. Önceki "Final sunumuna kalanlar" listesindeki 17 madde kişi başına ayrı görevlere bölündü. Repo incelenip yeni görevler eklendi. Her görevin GitHub'da bir issue'su var; issue'larda yapılacaklar, kabul ölçütleri, bağımlılıklar, hazır yapay zekâ istemi ve branch/commit/PR kuralları yazılı. Bütün issue'lar **"Final sunumu"** kilometre taşında ve `final` etiketinde toplandı.
 
-Saatler kaba tahmindir. Ortak görevlerin saati katılanlara eşit bölündü. Yeni görevlerin (*italik*) saatleri ilk tahmindir. **İsteğe bağlı** görev (B14) zaman kalırsa en son yapılır ve saat hesabına dahil değildir; aynı ihtiyacı F14'teki otomatik yenileme zaten karşılıyor. Web push (N7) yapılmayacak, issue'su kapatıldı.
+Saatler kaba tahmindir. Ortak görevlerin saati katılanlara eşit bölündü. Yeni görevlerin (*italik*) saatleri ilk tahmindir. **Son tarih: bütün final görevleri 6 Aralık 2026, 23.59'a (Türkiye saati) kadar bitmiş ve `main`'e birleşmiş olmalı.** Aşağıdaki ara hedefler bu tarihe yetişmek içindir. Canlı durum (B14) ve web push (N7) final kapsamından çıkarıldı (bkz. [İleride yapılabilecekler](#ileride-yapılabilecekler)).
 
 ### Yük özeti
 
-| Kişi | Görev | Saat | İsteğe bağlı |
-| --- | --- | --- | --- |
-| Ömer | 9 (T3 dahil) | 21,7 | B14 (5,5) |
-| Deniz | 9 (T3 dahil) | 24,2 | – |
-| Eda | 10 (T3 dahil) | 23,5 | – |
-| Barış | 9 (T3 dahil) | 22,7 | – |
-| **Toplam** | 36 issue (1'i isteğe bağlı) | **92,1** | 5,5 |
+| Kişi | Görev | Saat |
+| --- | --- | --- |
+| Ömer | 9 (T3 dahil) | 21,7 |
+| Deniz | 9 (T3 dahil) | 24,2 |
+| Eda | 11 (T3 dahil) | 23,5 |
+| Barış | 9 (T3 dahil) | 22,7 |
+| **Toplam** | 35 issue | **92,1** |
 
 Ömer'in saati düşük görünür ama bütün PR'ların incelenmesi ve çakışmaların çözülmesi de ondadır.
 
@@ -261,7 +261,6 @@ Saatler kaba tahmindir. Ortak görevlerin saati katılanlara eşit bölündü. Y
 | *T4* | Eşleştirme performans testi (1.000 – 100.000 bağışçı) | [#68](https://github.com/OmerYurekli05/blood-donation-matching/issues/68) | (X2) | 2 |
 | X3 | İnternette yayına alma (Render) | [#37](https://github.com/OmerYurekli05/blood-donation-matching/issues/37) | B4, F3 | 3 |
 | T3 | Hata düzeltme, test, cila (ortak) | [#65](https://github.com/OmerYurekli05/blood-donation-matching/issues/65) | hepsi | 2 |
-| B14 | Canlı durum (Socket.IO), **isteğe bağlı** | [#40](https://github.com/OmerYurekli05/blood-donation-matching/issues/40) | B4, F3, F14 | (5,5) |
 
 ### Deniz: Frontend (24,2 sa)
 
@@ -319,17 +318,19 @@ Parantez içindeki bağımlılıklar zorunlu değil; o görev bitince ilgili kı
 | Uyumluluk matrisine göre otomatik eşleştirme | Matris + yarıçap genişletme | X2, M7, M8, T4 (performans) |
 | Bildirim mekanizması | Ethereal e-posta (N3) | B15, N2, N4+N5, N6a/b, N8, F14 |
 
-### Başlama sırası
+### Başlama sırası ve ara hedefler
 
-1. **Hemen başlanabilir (kimseyi beklemez):**
+Saatler Türkiye saatiyle 23.59'dur. Ara hedefe yetişmeyen iş, bir sonraki aşamayı bekleyenlere haber verilerek kaydırılır; **6 Aralık kaymaz.**
+
+1. **Hemen başlanabilir (kimseyi beklemez), ara hedef 22 Kasım:**
    - Ömer: B4, B15, C1 (**ilk bunlar**).
    - Deniz: F12, F15, F8.
    - Eda: H4, X1, X2.
    - Barış: N2, N6b, B12, M9.
-2. **B4 bitince:** B10, B5, B13, F3.
-3. **B15 bitince:** N4+N5, B17, F14, B11 (B10 ile birlikte).
-4. **Sonra:** M7, M8, H5, N6a, N8, F5, F9, F10, F11, B16, T4.
-5. **En son:** X3, T3; zaman kalırsa B14.
+2. **B4 bitince, ara hedef 26 Kasım:** B10, B5, B13, F3. (B4 ve B15 en geç **19 Kasım**'da birleşmeli; çoğu görev onları bekliyor.)
+3. **B15 bitince, ara hedef 29 Kasım:** N4+N5, B17, F14, B11 (B10 ile birlikte).
+4. **Sonra, ara hedef 3 Aralık:** M7, M8, H5, N6a, N8, F5, F9, F10, F11, B16, T4.
+5. **En son, son tarih 6 Aralık:** X3, T3 (uçtan uca prova).
 
 ### Kurallar (issue'larda da yazılı)
 
@@ -347,7 +348,6 @@ Parantez içindeki bağımlılıklar zorunlu değil; o görev bitince ilgili kı
   - Taleplerim: B11 Eda, F10 Deniz.
   - Admin paneli: B13 Ömer, F11 Deniz.
   - Çok dalgalı bildirim: N6a Eda, N6b Barış.
-  - Canlı durum: B14 Ömer.
 - **Repo incelemesinde bulunan eksikler:**
   - Eşleşmelerin hepsi "bildirildi" görünüyordu → B15.
   - Talepler süresi dolunca kapanmıyordu → B17.
@@ -363,9 +363,21 @@ Parantez içindeki bağımlılıklar zorunlu değil; o görev bitince ilgili kı
   - Performans testi → T4.
   - Haritada yol rotası → H5.
   - KVKK açık rıza → F15.
-- **İsteğe bağlı ve iptal:**
-  - B14 (Socket.IO) isteğe bağlı oldu; F14'teki 15 sn otomatik yenileme aynı ihtiyacı karşılıyor.
-  - N7 (Firebase push) **yapılmayacak**, #64 kapatıldı. Bildirim gereksinimini e-posta, çok dalga ve N8 karşılıyor; Firebase demo günü risk taşıyordu.
+- **Kapsamdan çıkarılanlar:**
+  - B14 (Socket.IO): #40 kapatıldı, ileride yapılabilir.
+  - N7 (Firebase push): #64 kapatıldı, yapılmayacak.
+  - Ayrıntı aşağıda.
+- **Son tarih:** bütün final görevleri için 6 Aralık 2026, 23.59. "Final sunumu" kilometre taşına da işlendi.
+
+### İleride yapılabilecekler
+
+Final kapsamında değil. Final sunumundan sonra ya da projeye devam edilirse yapılabilir.
+
+| Kod | Görev | Neden çıkarıldı | Kaynak |
+| --- | --- | --- | --- |
+| B14 | **Canlı durum (Socket.IO):** talep detayı, bağışçı kabul edince sayfa yenilenmeden güncellenir. Backend'de `request:<id>` odalarına `match:updated` olayı, frontend'de olay gelince TanStack Query sorgularını yenileyen hook. Tahmini 5,5 sa. | F14'teki 15 sn otomatik yenileme aynı ihtiyacı karşılıyor. Yeni teknoloji ekliyor ve yayına almayı zorlaştırıyor. | [#40](https://github.com/OmerYurekli05/blood-donation-matching/issues/40) (kapalı; ayrıntılı plan ve yapay zekâ istemi içinde) |
+
+Yapılmayacak: **N7 Web push (Firebase Cloud Messaging)** ([#64](https://github.com/OmerYurekli05/blood-donation-matching/issues/64)). Bildirim gereksinimini e-posta, çok dalgalı bildirim ve talep edene bildirim karşılıyor.
 
 ---
 
