@@ -12,8 +12,10 @@ import { calculateTargetDonorCount } from "./matching/index.ts";
  * - rank sırasına göre ilk K eşleşme seçilir.
  * - E-posta gönderimleri Promise.allSettled ile paralel yapılır.
  * - Paralel çağrıların ayrı Ethereal hesapları açmasını önlemek için getTransporter bir kez çağrılır.
- * - Başarılı gönderim: notifications tablosuna status: "sent", matches.notifiedAt = now.
- * - Başarısız gönderim: notifications tablosuna status: "failed", error mesajı, notifiedAt boş kalır.
+ * - Eşleşmeler "pending" (bildirim bekliyor) olarak doğar (B15).
+ * - Başarılı gönderim: notifications tablosuna status: "sent", matches.status = "notified", notifiedAt = now.
+ * - Başarısız gönderim: notifications tablosuna status: "failed", error mesajı; eşleşme "pending" kalır,
+ *   notifiedAt boş kalır.
  * - Bu fonksiyon HİÇBİR DURUMDA hata fırlatmaz (hata loglanır ve sessizce dönülür).
  */
 export async function notifyMatchedDonors(
@@ -88,7 +90,7 @@ export async function notifyMatchedDonors(
 
           await prisma.match.update({
             where: { id: match.id },
-            data: { notifiedAt: new Date() },
+            data: { status: "notified", notifiedAt: new Date() },
           });
         } else {
           const reason = result.reason;

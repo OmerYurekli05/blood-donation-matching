@@ -47,6 +47,7 @@ enum RequestStatus {
 }
 
 enum MatchStatus {
+  pending
   notified
   accepted
   declined
@@ -141,7 +142,8 @@ model Match {
   distanceSource  DistanceSource @map("distance_source")
   // Ağırlıklı puan finalde (X2) doldurulur.
   score           Float?
-  status          MatchStatus    @default(notified)
+  // pending: bildirim bekliyor; e-posta başarıyla gidince notified olur (B15).
+  status          MatchStatus    @default(pending)
   notifiedAt      DateTime?      @map("notified_at")
   respondedAt     DateTime?      @map("responded_at")
 
