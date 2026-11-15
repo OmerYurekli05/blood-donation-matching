@@ -283,7 +283,7 @@ Ayrıntılı görev listesi, saatler, bağımlılıklar ve finale kalanlar: **[d
 | Eda | edabassbayan | `eda` | Eşleştirme motoru (matris, Haversine, findMatches, OSRM yol mesafesi) ve Leaflet harita bileşenleri |
 | Barış | barisay0 | `baris` | Eşleştirme testleri, yarıçap genişletme (M3), e-posta servisi ve otomatik bildirim; rapor birleştirme |
 
-**Final görevleri (15 Kasım):** 32 görev GitHub issue olarak açıldı (#34–#65, "Final sunumu" kilometre taşı). Kişi başı ~24 saat. Ömer: giriş/JWT, şema, yayına alma, admin ve canlı durum backend'i. Deniz: frontend sayfaları. Eda: eşleştirme, harita, talep backend'i (sahiplik, taleplerim, gizlilik, süre dolumu). Barış: bildirimler ve bağışçı yanıtları. Ayrıntı ve sıra: [docs/GOREV_DAGILIMI.md](docs/GOREV_DAGILIMI.md#final-görevleri-15-kasım).
+**Final görevleri (15 Kasım):** 37 görev GitHub issue olarak açıldı (#34–#71, "Final sunumu" kilometre taşı; B14 ve N7 isteğe bağlı). Kişi başı ~22–24 saat. Ömer: giriş/JWT, şema, CI, performans testi, yayına alma, admin backend'i. Deniz: frontend sayfaları. Eda: eşleştirme, harita (yol rotası dahil), talep backend'i (sahiplik, taleplerim, süre dolumu). Barış: bildirimler, bağışçı yanıtları, gizlilik ve mesafe deneyi. Ayrıntı ve sıra: [docs/GOREV_DAGILIMI.md](docs/GOREV_DAGILIMI.md#final-görevleri-15-kasım).
 
 Vize kapsamı kararları (19 Ekim; 25 Ekim'de güncellendi): vizede projenin tamamı yerine somut ve çalışan bir parça gösterilecek.
 - **25 Ekim akşamı kod dondurulur** (önceden 1 Kasım). Vize yalnızca rapor; 26 Ekim – 8 Kasım rapora ayrıldı.

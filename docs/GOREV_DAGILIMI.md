@@ -6,7 +6,7 @@ Ekipçe 17 Ekim 2026'da kararlaştırıldı, **19 Ekim'de vize kapsamı daraltı
 
 **Durum (26 Ekim):** ✅ işaretli görevler `main`'e birleşti. Tamamlanan: B8, B2, B1, B9, B3, M6, B6, B7 (Ömer) · F1, F2, F4, F6, F7, H3 (Deniz) · M1, M2, M4, H1, H2, M5 (Eda) · T1, M3, N1, N3 (Barış). 25 Ekim'de birleşenler: N3 (#28, Barış), M5 ve H2 (#29, Eda); F6 (#30, Deniz) 26 Ekim gecesi birleşti. Vize kodu tamam; kalan tek iş T2 (Ömer, uçtan uca deneme ve rapor için ekran görüntüleri).
 
-**Final (15 Kasım):** Vize sonrası görevler dağıtıldı ve her biri için GitHub issue açıldı (#34–#65). Ayrıntı: [Final görevleri](#final-görevleri-15-kasım).
+**Final (15 Kasım):** Vize sonrası görevler dağıtıldı ve her biri için GitHub issue açıldı (#34–#71). Ayrıntı: [Final görevleri](#final-görevleri-15-kasım).
 
 Saatler kaba tahmindir. 19 Ekim'de iş yükü eşitlensin diye **M3 Eda'dan Barış'a geçti** (zorluk payları Deniz %35, Eda %34, Barış %31). Yüzde, görevin vize toplamı (57,5 saat, tamamlananlar dahil) içindeki payıdır. Rapor yazımı bu hesaba dahil değildir (bkz. [Rapor](#rapor)).
 
@@ -232,45 +232,52 @@ Kalın yazılanlar o gün **bitmesi** gereken görevlerdir.
 
 ## Final görevleri (15 Kasım)
 
-Vize raporu teslim edildi (9 Kasım). 15 Kasım'da vize sonrası görevler yeniden dağıtıldı. Önceki "Final sunumuna kalanlar" listesindeki 17 madde kişi başına ayrı görevlere bölündü. Repo incelenip 9 yeni görev eklendi: B15, B16, B17, M7, M8, N8, F12, F13, F14. Her görevin GitHub'da bir issue'su var; issue'larda yapılacaklar, kabul ölçütleri, bağımlılıklar, hazır yapay zekâ istemi ve branch/commit/PR kuralları yazılı. Bütün issue'lar **"Final sunumu"** kilometre taşında ve `final` etiketinde toplandı.
+Vize raporu teslim edildi (9 Kasım). 15 Kasım'da vize sonrası görevler yeniden dağıtıldı. Önceki "Final sunumuna kalanlar" listesindeki 17 madde kişi başına ayrı görevlere bölündü. Repo incelenip yeni görevler eklendi. Her görevin GitHub'da bir issue'su var; issue'larda yapılacaklar, kabul ölçütleri, bağımlılıklar, hazır yapay zekâ istemi ve branch/commit/PR kuralları yazılı. Bütün issue'lar **"Final sunumu"** kilometre taşında ve `final` etiketinde toplandı.
 
-Saatler kaba tahmindir. Ortak görevlerin saati katılanlara eşit bölündü. Yeni görevlerin (*italik*) saatleri ilk tahmindir.
+Saatler kaba tahmindir. Ortak görevlerin saati katılanlara eşit bölündü. Yeni görevlerin (*italik*) saatleri ilk tahmindir. **İsteğe bağlı** görevler (B14, N7) zaman kalırsa en son yapılır ve saat hesabına dahil değildir; aynı ihtiyacı F14'teki otomatik yenileme ve e-posta bildirimleri zaten karşılıyor.
 
 ### Yük özeti
 
-| Kişi | Görev | Saat |
-| --- | --- | --- |
-| Ömer | 8 (T3 dahil) | 23,7 |
-| Deniz | 8 (T3 dahil) | 23,7 |
-| Eda | 11 (T3 dahil) | 23,5 |
-| Barış | 8 (T3 dahil) | 24,2 |
-| **Toplam** | 32 issue | **95** |
+| Kişi | Görev | Saat | İsteğe bağlı |
+| --- | --- | --- | --- |
+| Ömer | 9 (T3 dahil) | 21,7 | B14 (5,5) |
+| Deniz | 9 (T3 dahil) | 24,2 | – |
+| Eda | 10 (T3 dahil) | 23,5 | – |
+| Barış | 10 (T3 dahil) | 22,7 | N7 (5,5) |
+| **Toplam** | 37 issue (2'si isteğe bağlı) | **92,1** | 11 |
 
-### Ömer: Backend ve veritabanı (23,7 sa)
+Ömer'in saati düşük görünür ama bütün PR'ların incelenmesi ve çakışmaların çözülmesi de ondadır.
+
+### Ömer: Backend, veritabanı ve altyapı (21,7 sa)
 
 | Kod | Görev | Issue | Önce bitmeli | Saat |
 | --- | --- | --- | --- | --- |
 | B4 | Giriş, JWT ve rol kontrolü (B3'ün kalanı) | [#34](https://github.com/OmerYurekli05/blood-donation-matching/issues/34) | – | 3 |
 | *B15* | Eşleşmeye "bildirim bekliyor" (`pending`) durumu, şema değişikliği | [#35](https://github.com/OmerYurekli05/blood-donation-matching/issues/35) | – | 1,5 |
+| *C1* | GitHub Actions ile otomatik kontrol (typecheck, lint, test) | [#67](https://github.com/OmerYurekli05/blood-donation-matching/issues/67) | – | 1,5 |
 | *B16* | Talep oluşturma ve kayıt için istek sınırı | [#36](https://github.com/OmerYurekli05/blood-donation-matching/issues/36) | B4, B10 | 1 |
-| X3 | İnternette yayına alma (Render) | [#37](https://github.com/OmerYurekli05/blood-donation-matching/issues/37) | B4, F3 | 3 |
 | B5 | Bağışçı paneli, backend uçları | [#38](https://github.com/OmerYurekli05/blood-donation-matching/issues/38) | B4 | 2,7 |
 | B13 | Admin paneli, backend uçları ve admin hesabı | [#39](https://github.com/OmerYurekli05/blood-donation-matching/issues/39) | B4 | 5 |
-| B14 | Canlı durum (Socket.IO) | [#40](https://github.com/OmerYurekli05/blood-donation-matching/issues/40) | B4, F3, F14 | 5,5 |
+| *T4* | Eşleştirme performans testi (1.000 – 100.000 bağışçı) | [#68](https://github.com/OmerYurekli05/blood-donation-matching/issues/68) | (X2) | 2 |
+| X3 | İnternette yayına alma (Render) | [#37](https://github.com/OmerYurekli05/blood-donation-matching/issues/37) | B4, F3 | 3 |
 | T3 | Hata düzeltme, test, cila (ortak) | [#65](https://github.com/OmerYurekli05/blood-donation-matching/issues/65) | hepsi | 2 |
+| B14 | Canlı durum (Socket.IO), **isteğe bağlı** | [#40](https://github.com/OmerYurekli05/blood-donation-matching/issues/40) | B4, F3, F14 | (5,5) |
 
-### Deniz: Frontend (23,7 sa)
+### Deniz: Frontend (24,2 sa)
 
 | Kod | Görev | Issue | Önce bitmeli | Saat |
 | --- | --- | --- | --- | --- |
 | F3 | Giriş sayfası, AuthContext, korumalı sayfalar | [#41](https://github.com/OmerYurekli05/blood-donation-matching/issues/41) | B4 | 4 |
 | *F12* | Kayıt formuna cinsiyet, doğum tarihi, son bağış tarihi | [#42](https://github.com/OmerYurekli05/blood-donation-matching/issues/42) | – | 1 |
 | *F13* | Talep eden olarak kayıt (rol seçimi) | [#43](https://github.com/OmerYurekli05/blood-donation-matching/issues/43) | (F3) | 1 |
+| *F15* | Kayıtta KVKK açık rıza onayı ve aydınlatma metni | [#69](https://github.com/OmerYurekli05/blood-donation-matching/issues/69) | – | 0,5 |
 | F8 | Mobil uyum ve ana sayfa | [#44](https://github.com/OmerYurekli05/blood-donation-matching/issues/44) | – | 6 |
 | F5 | Bağışçı paneli sayfası (profil, müsaitlik) | [#45](https://github.com/OmerYurekli05/blood-donation-matching/issues/45) | B5, F3 | 2,7 |
 | F10 | Taleplerim sayfası | [#46](https://github.com/OmerYurekli05/blood-donation-matching/issues/46) | B11, F3 | 2 |
 | F11 | Admin paneli sayfaları | [#47](https://github.com/OmerYurekli05/blood-donation-matching/issues/47) | B13, F3 | 5 |
 | T3 | Hata düzeltme, test, cila (ortak) | [#65](https://github.com/OmerYurekli05/blood-donation-matching/issues/65) | hepsi | 2 |
+
+F12, F13 ve F15 aynı dosyada (`Register.tsx`); sırayla birleştirilir ya da tek PR'da yapılır.
 
 ### Eda: Eşleştirme, harita ve talep backend'i (23,5 sa)
 
@@ -278,8 +285,8 @@ Saatler kaba tahmindir. Ortak görevlerin saati katılanlara eşit bölündü. Y
 | --- | --- | --- | --- | --- |
 | B10 | Taleplerin gerçek sahibine yazılması, 404 kuralı (Ömer'den geçti) | [#48](https://github.com/OmerYurekli05/blood-donation-matching/issues/48) | B4 | 1 |
 | B11 | Taleplerim ve talep durumu, backend (Ömer'den geçti) | [#49](https://github.com/OmerYurekli05/blood-donation-matching/issues/49) | B10, B15 | 2 |
-| B12 | Gizlilik kuralı (Ömer'den geçti) | [#50](https://github.com/OmerYurekli05/blood-donation-matching/issues/50) | – | 2 |
 | H4 | Sonuç haritası cilası | [#51](https://github.com/OmerYurekli05/blood-donation-matching/issues/51) | – | 1 |
+| *H5* | Kabul eden bağışçının yol rotası haritada (OSRM route) | [#70](https://github.com/OmerYurekli05/blood-donation-matching/issues/70) | N4+N5, B10, H4 | 2 |
 | X2 | Ağırlıklı puanlama ve uygunluk kuralları | [#52](https://github.com/OmerYurekli05/blood-donation-matching/issues/52) | (F12) | 4 |
 | X1 | Adresten konum bulma, Nominatim (Ömer'den geçti) | [#53](https://github.com/OmerYurekli05/blood-donation-matching/issues/53) | – | 3 |
 | *M7* | Yeni / yeniden müsait bağışçıyı açık taleplere eşleştirme | [#54](https://github.com/OmerYurekli05/blood-donation-matching/issues/54) | B15, B5 | 3 |
@@ -288,47 +295,61 @@ Saatler kaba tahmindir. Ortak görevlerin saati katılanlara eşit bölündü. Y
 | N6a | Çok dalgalı bildirim: zamanlama ve seçim | [#57](https://github.com/OmerYurekli05/blood-donation-matching/issues/57) | B15, B17, N6b | 3 |
 | T3 | Hata düzeltme, test, cila (ortak) | [#65](https://github.com/OmerYurekli05/blood-donation-matching/issues/65) | hepsi | 2 |
 
-### Barış: Bildirim ve bağışçı yanıtları (24,2 sa)
+### Barış: Bildirim, bağışçı yanıtları ve ölçüm (22,7 sa)
 
 | Kod | Görev | Issue | Önce bitmeli | Saat |
 | --- | --- | --- | --- | --- |
 | N2 | Gerçek SMTP (Gmail) | [#58](https://github.com/OmerYurekli05/blood-donation-matching/issues/58) | – | 1 |
 | N4+N5 | E-postadan kabul / ret | [#59](https://github.com/OmerYurekli05/blood-donation-matching/issues/59) | B15, (B4) | 6,5 |
 | *N8* | Talep edene bildirim | [#60](https://github.com/OmerYurekli05/blood-donation-matching/issues/60) | B15, N4+N5 | 2 |
+| B12 | Gizlilik kuralı (Eda'dan geçti) | [#50](https://github.com/OmerYurekli05/blood-donation-matching/issues/50) | – | 2 |
 | *F14* | Talep detayında eşleşme durumu ve otomatik yenileme | [#61](https://github.com/OmerYurekli05/blood-donation-matching/issues/61) | B15, (B12, M8) | 1,5 |
 | F9 | Bağışçı panelinde gelen talepler | [#62](https://github.com/OmerYurekli05/blood-donation-matching/issues/62) | B5, F5, N4+N5 | 2,7 |
 | N6b | Çok dalgalı bildirim: gönderim | [#63](https://github.com/OmerYurekli05/blood-donation-matching/issues/63) | B15 | 3 |
-| N7 | Web push (Firebase Cloud Messaging) | [#64](https://github.com/OmerYurekli05/blood-donation-matching/issues/64) | B5, F5, N6b | 5,5 |
+| *M9* | Mesafe deneyi: Haversine ile OSRM karşılaştırması (rapor için) | [#71](https://github.com/OmerYurekli05/blood-donation-matching/issues/71) | – | 2 |
 | T3 | Hata düzeltme, test, cila (ortak) | [#65](https://github.com/OmerYurekli05/blood-donation-matching/issues/65) | hepsi | 2 |
+| N7 | Web push (Firebase Cloud Messaging), **isteğe bağlı** | [#64](https://github.com/OmerYurekli05/blood-donation-matching/issues/64) | B5, F5, N6b | (5,5) |
 
 Parantez içindeki bağımlılıklar zorunlu değil; o görev bitince ilgili kısım bağlanır.
 
+### Hocanın zorunlu gereksinimleriyle ilişki
+
+| Gereksinim | Vizede | Finalde güçlendiren görevler |
+| --- | --- | --- |
+| Harita API'si ile mesafe | Haversine + OSRM yol mesafesi (M5) | H4, H5 (yol rotası), X1, M9 (ölçüm) |
+| Uyumluluk matrisine göre otomatik eşleştirme | Matris + yarıçap genişletme | X2, M7, M8, T4 (performans) |
+| Bildirim mekanizması | Ethereal e-posta (N3) | B15, N2, N4+N5, N6a/b, N8, F14 |
+
 ### Başlama sırası
 
-1. **Hemen başlanabilir (kimseyi beklemez):** B4, B15 (Ömer, **ilk bunlar**) · F12, F8 (Deniz) · H4, B12, X1, X2 (Eda) · N2, N6b (Barış).
+1. **Hemen başlanabilir (kimseyi beklemez):**
+   - Ömer: B4, B15, C1 (**ilk bunlar**).
+   - Deniz: F12, F15, F8.
+   - Eda: H4, X1, X2.
+   - Barış: N2, N6b, B12, M9.
 2. **B4 bitince:** B10, B5, B13, F3.
 3. **B15 bitince:** N4+N5, B17, F14, B11 (B10 ile birlikte).
-4. **Sonra:** M7, M8, N6a, N8, F5, F9, F10, F11, B16.
-5. **En son:** B14, N7, X3, T3.
+4. **Sonra:** M7, M8, H5, N6a, N8, F5, F9, F10, F11, B16, T4.
+5. **En son:** X3, T3; zaman kalırsa B14 ve N7.
 
 ### Kurallar (issue'larda da yazılı)
 
 - Herkes kendi branch'inde (`omer`, `deniz`, `eda`, `baris`) çalışır. Başlamadan `git pull origin main`.
-- Bir issue = bir PR. PR açıklamasında `Closes #<issue>` bulunur. En az 1 ekip arkadaşı onaylamadan birleştirilmez.
+- Bir issue = bir PR. PR açıklamasında `Closes #<issue>` bulunur. En az 1 ekip arkadaşı onaylamadan birleştirilmez. C1 gelince otomatik kontroller de geçmelidir.
 - PR öncesi `npm run typecheck`, `npm run lint`, `npm test`, `npm run format` hatasız olmalı.
 - Veritabanı şemasını yalnızca Ömer değiştirir. Yeni paket tam sürümle eklenir ve `CLAUDE.md`'deki sürüm tablosuna yazılır.
 - API değişirse `docs/API.md` ve `shared/` aynı PR'da güncellenir.
 
 ### 15 Kasım'daki değişiklikler
 
-- X1, B10, B11 ve B12 Ömer'den Eda'ya geçti; amaç yükü dengelemek.
-- Ortak görevler kişi başına bölündü:
+- **Görev geçişleri:** X1, B10 ve B11 Ömer'den Eda'ya geçti. B12 önce Eda'ya, sonra Barış'a geçti; telefonun kabulden sonra paylaşılması N8 ile aynı akışta.
+- **Ortak görevlerin bölünmesi:**
   - Bağışçı paneli: B5 Ömer, F5 Deniz, F9 Barış.
   - Taleplerim: B11 Eda, F10 Deniz.
   - Admin paneli: B13 Ömer, F11 Deniz.
   - Çok dalgalı bildirim: N6a Eda, N6b Barış.
   - Push ve canlı durum: N7 Barış, B14 Ömer.
-- Repo incelemesinde bulunan eksikler için yeni görevler eklendi:
+- **Repo incelemesinde bulunan eksikler:**
   - Eşleşmelerin hepsi "bildirildi" görünüyordu → B15.
   - Talepler süresi dolunca kapanmıyordu → B17.
   - Yeni bağışçı açık taleplere eşleşmiyordu → M7.
@@ -337,6 +358,13 @@ Parantez içindeki bağımlılıklar zorunlu değil; o görev bitince ilgili kı
   - Kayıt formunda uygunluk alanları ve talep eden kaydı yoktu → F12, F13.
   - Talep detayında bildirim durumu görünmüyordu → F14.
   - Talep uçlarında istek sınırı yoktu → B16.
+- **Raporu ve sunumu güçlendirmek için eklenenler:**
+  - PR'larda otomatik kontrol → C1.
+  - Mesafe deneyi → M9.
+  - Performans testi → T4.
+  - Haritada yol rotası → H5.
+  - KVKK açık rıza → F15.
+- **İsteğe bağlı yapılanlar:** B14 (Socket.IO) ve N7 (Firebase push) isteğe bağlı oldu. İkisi de demo günü risk taşıyor ve aynı ihtiyacı daha basit çözümler karşılıyor.
 
 ---
 
