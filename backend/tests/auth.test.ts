@@ -2,10 +2,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import bcrypt from "bcryptjs";
-import type { ApiError, AuthResponse } from "@bdm/shared";
+import type { ApiError, AuthResponse, MeResponse } from "@bdm/shared";
 import { createApp } from "../src/app.ts";
 import { prisma } from "../src/lib/prisma.ts";
-import { verifyToken } from "../src/utils/jwt.ts";
+import { signToken, verifyToken } from "../src/utils/jwt.ts";
 
 // Bu testler yerel veritabanını kullanır (npm run db:setup). Oluşturulan kullanıcılar
 // bu son eke göre ayırt edilir ve testlerin sonunda silinir.
@@ -139,5 +139,100 @@ describe("POST /api/auth/register", () => {
     expect(res.status).toBe(400);
     const { error } = (await res.json()) as ApiError;
     expect(error.details?.map((d) => d.path).sort()).toEqual(["donor.latitude", "password"]);
+  });
+});
+
+function postLogin(body: unknown) {
+  return fetch(`${baseUrl}/auth/login`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+function getMe(token?: string) {
+  return fetch(`${baseUrl}/auth/me`, {
+    headers: token ? { authorization: `Bearer ${token}` } : {},
+  });
+}
+
+const invalidCredentials = {
+  error: { code: "INVALID_CREDENTIALS", message: "E-posta veya şifre hatalı." },
+};
+const unauthorized = { error: { code: "UNAUTHORIZED", message: "Oturum açmanız gerekiyor." } };
+
+describe("POST /api/auth/login", () => {
+  let registered: AuthResponse;
+
+  beforeAll(async () => {
+    registered = (await (await postRegister(donorBody(email("giris")))).json()) as AuthResponse;
+  });
+
+  it("doğru e-posta ve şifreyle 200, token ve kayıttaki kullanıcıyı döner", async () => {
+    const res = await postLogin({ email: email("giris"), password: "Guclu.Sifre1" });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as AuthResponse;
+    expect(body.user).toEqual(registered.user);
+    expect(verifyToken(body.token)).toEqual({ sub: registered.user.id, role: "donor" });
+    expect(JSON.stringify(body)).not.toMatch(/password/i);
+  });
+
+  it("e-postadaki büyük harf ve boşlukları yok sayar", async () => {
+    const res = await postLogin({
+      email: `  ${email("GIRIS").toUpperCase()} `,
+      password: "Guclu.Sifre1",
+    });
+    expect(res.status).toBe(200);
+  });
+
+  it("yanlış şifrede 401 INVALID_CREDENTIALS döner", async () => {
+    const res = await postLogin({ email: email("giris"), password: "Yanlis.Sifre1" });
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual(invalidCredentials);
+  });
+
+  it("olmayan e-postada yanlış şifreyle aynı yanıtı döner (hangisi olduğu söylenmez)", async () => {
+    const res = await postLogin({ email: email("olmayan"), password: "Guclu.Sifre1" });
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual(invalidCredentials);
+  });
+
+  it("eksik alanlarda 400 VALIDATION_ERROR döner", async () => {
+    const res = await postLogin({ email: "gecersiz" });
+    expect(res.status).toBe(400);
+    const { error } = (await res.json()) as ApiError;
+    expect(error.code).toBe("VALIDATION_ERROR");
+    expect(error.details?.map((d) => d.path).sort()).toEqual(["email", "password"]);
+  });
+});
+
+describe("GET /api/auth/me", () => {
+  it("token yoksa 401 UNAUTHORIZED döner", async () => {
+    const res = await getMe();
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual(unauthorized);
+  });
+
+  it("geçersiz token ile 401 döner", async () => {
+    const res = await getMe("bozuk.token.degeri");
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual(unauthorized);
+  });
+
+  it("geçerli token ile 200 ve oturumdaki kullanıcıyı döner", async () => {
+    const { token, user } = (await (
+      await postRegister(donorBody(email("ben")))
+    ).json()) as AuthResponse;
+    const res = await getMe(token);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as MeResponse;
+    expect(body).toEqual({ user });
+    expect(JSON.stringify(body)).not.toMatch(/password/i);
+  });
+
+  it("kullanıcı silinmişse token geçerli olsa da 401 döner", async () => {
+    const res = await getMe(signToken({ id: "silinmis-kullanici-id", role: "donor" }));
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual(unauthorized);
   });
 });

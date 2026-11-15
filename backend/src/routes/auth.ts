@@ -1,11 +1,22 @@
 import { Router } from "express";
-import { registerSchema, type RegisterInput } from "@bdm/shared";
+import { loginSchema, registerSchema, type LoginInput, type RegisterInput } from "@bdm/shared";
+import { requireAuth } from "../middleware/auth.ts";
 import { validateBody } from "../middleware/validate.ts";
-import { register } from "../services/auth.ts";
+import { getMe, login, register } from "../services/auth.ts";
 
 export const authRouter = Router();
 
 authRouter.post("/auth/register", validateBody(registerSchema), async (req, res) => {
   const body = await register(req.body as RegisterInput);
   res.status(201).json(body);
+});
+
+authRouter.post("/auth/login", validateBody(loginSchema), async (req, res) => {
+  const body = await login(req.body as LoginInput);
+  res.json(body);
+});
+
+authRouter.get("/auth/me", requireAuth, async (req, res) => {
+  const body = await getMe(req.user!.id);
+  res.json(body);
 });
