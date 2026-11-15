@@ -17,6 +17,7 @@ Acil kan ihtiyacı olan hastalar ile uygun kan grubuna ve konuma sahip gönüll�
 - **Kod 25 Ekim akşamı dondurulur** (25 Ekim kararı; önceden 1 Kasım). 26 Ekim'den itibaren yalnızca rapor; kodda sadece rapor için zorunlu hata düzeltmesi.
 - 2–7 Kasım vize haftası, projeye dokunulmayacak.
 - 8 Kasım: yalnızca rapor son kontrolü (format, içindekiler, kaynakça, PDF).
+- **Final görevleri: 6 Aralık 2026, 23.59** (bütün final issue'ları bitmiş ve `main`'e birleşmiş).
 - Final sunumu: vizeden sonra (tarih henüz belli değil).
 
 ## Öncelik seviyeleri
@@ -55,7 +56,7 @@ Ekipçe 17 Ekim 2026'da kararlaştırıldı. Gerekçeler ve alternatifler: [docs
 | Kod düzeni | ESLint + Prettier |
 | Kod içi adlar | İngilizce (commit mesajları ve yorumlar Türkçe olabilir) |
 | Web push | ~~Firebase Cloud Messaging~~ yapılmayacak (15 Kasım kararı; bildirim e-postayla) |
-| Gerçek zamanlı | Socket.IO [P2] |
+| Gerçek zamanlı | Socket.IO: final kapsamında değil, ileride yapılabilir (B14) |
 | Dağıtım | Docker Compose (yerel), Render veya Railway (demo) [P2] |
 
 ### Sürüm kuralı
@@ -283,7 +284,7 @@ Ayrıntılı görev listesi, saatler, bağımlılıklar ve finale kalanlar: **[d
 | Eda | edabassbayan | `eda` | Eşleştirme motoru (matris, Haversine, findMatches, OSRM yol mesafesi) ve Leaflet harita bileşenleri |
 | Barış | barisay0 | `baris` | Eşleştirme testleri, yarıçap genişletme (M3), e-posta servisi ve otomatik bildirim; rapor birleştirme |
 
-**Final görevleri (15 Kasım):** 36 görev GitHub issue olarak açık (#34–#71, "Final sunumu" kilometre taşı; B14 isteğe bağlı, N7 web push iptal edildi). Kişi başı ~22–24 saat. Ömer: giriş/JWT, şema, CI, performans testi, yayına alma, admin backend'i. Deniz: frontend sayfaları. Eda: eşleştirme, harita (yol rotası dahil), talep backend'i (sahiplik, taleplerim, süre dolumu). Barış: bildirimler, bağışçı yanıtları, gizlilik ve mesafe deneyi. Ayrıntı ve sıra: [docs/GOREV_DAGILIMI.md](docs/GOREV_DAGILIMI.md#final-görevleri-15-kasım).
+**Final görevleri (15 Kasım):** 35 görev GitHub issue olarak açık (#34–#71, "Final sunumu" kilometre taşı). **Son tarih: 6 Aralık 2026, 23.59.** B14 (Socket.IO) ileride yapılabilir, N7 (web push) yapılmayacak. Kişi başı ~22–24 saat. Ömer: giriş/JWT, şema, CI, performans testi, yayına alma, admin backend'i. Deniz: frontend sayfaları. Eda: eşleştirme, harita (yol rotası dahil), talep backend'i (sahiplik, taleplerim, süre dolumu). Barış: bildirimler, bağışçı yanıtları, gizlilik ve mesafe deneyi. Ayrıntı ve sıra: [docs/GOREV_DAGILIMI.md](docs/GOREV_DAGILIMI.md#final-görevleri-15-kasım).
 
 Vize kapsamı kararları (19 Ekim; 25 Ekim'de güncellendi): vizede projenin tamamı yerine somut ve çalışan bir parça gösterilecek.
 - **25 Ekim akşamı kod dondurulur** (önceden 1 Kasım). Vize yalnızca rapor; 26 Ekim – 8 Kasım rapora ayrıldı.
@@ -313,6 +314,8 @@ Vize kapsamı kararları (19 Ekim; 25 Ekim'de güncellendi): vizede projenin tam
 | 2–7 Kasım | Vize haftası | Dokunulmaz |
 | 8 Kasım | Son kontrol | Format, içindekiler, kaynakça, PDF; gerekiyorsa 5–6 slayt |
 | 9 Kasım | Teslim | Vize raporu |
+| 15 Kasım | Final planı | Final görevleri issue olarak dağıtıldı |
+| 6 Aralık 23.59 | Final kodu | Bütün final issue'ları bitmiş ve birleşmiş |
 
 **25 Ekim (kod dondurma) kontrol listesi:**
 - [x] Bağışçı kaydı ve konum seçimi çalışıyor
