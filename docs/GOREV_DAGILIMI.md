@@ -6,7 +6,7 @@ Ekipçe 17 Ekim 2026'da kararlaştırıldı, **19 Ekim'de vize kapsamı daraltı
 
 **Durum (26 Ekim):** ✅ işaretli görevler `main`'e birleşti. Tamamlanan: B8, B2, B1, B9, B3, M6, B6, B7 (Ömer) · F1, F2, F4, F6, F7, H3 (Deniz) · M1, M2, M4, H1, H2, M5 (Eda) · T1, M3, N1, N3 (Barış). 25 Ekim'de birleşenler: N3 (#28, Barış), M5 ve H2 (#29, Eda); F6 (#30, Deniz) 26 Ekim gecesi birleşti. Vize kodu tamam; kalan tek iş T2 (Ömer, uçtan uca deneme ve rapor için ekran görüntüleri).
 
-**Final (15 Kasım):** Vize sonrası görevler dağıtıldı ve her biri için GitHub issue açıldı (#34–#71). Ayrıntı: [Final görevleri](#final-görevleri-15-kasım).
+**Final (15 Kasım):** Vize sonrası görevler dağıtıldı ve her biri için GitHub issue açıldı (#34–#71; N7 #64 iptal). Ayrıntı: [Final görevleri](#final-görevleri-15-kasım).
 
 Saatler kaba tahmindir. 19 Ekim'de iş yükü eşitlensin diye **M3 Eda'dan Barış'a geçti** (zorluk payları Deniz %35, Eda %34, Barış %31). Yüzde, görevin vize toplamı (57,5 saat, tamamlananlar dahil) içindeki payıdır. Rapor yazımı bu hesaba dahil değildir (bkz. [Rapor](#rapor)).
 
@@ -234,7 +234,7 @@ Kalın yazılanlar o gün **bitmesi** gereken görevlerdir.
 
 Vize raporu teslim edildi (9 Kasım). 15 Kasım'da vize sonrası görevler yeniden dağıtıldı. Önceki "Final sunumuna kalanlar" listesindeki 17 madde kişi başına ayrı görevlere bölündü. Repo incelenip yeni görevler eklendi. Her görevin GitHub'da bir issue'su var; issue'larda yapılacaklar, kabul ölçütleri, bağımlılıklar, hazır yapay zekâ istemi ve branch/commit/PR kuralları yazılı. Bütün issue'lar **"Final sunumu"** kilometre taşında ve `final` etiketinde toplandı.
 
-Saatler kaba tahmindir. Ortak görevlerin saati katılanlara eşit bölündü. Yeni görevlerin (*italik*) saatleri ilk tahmindir. **İsteğe bağlı** görevler (B14, N7) zaman kalırsa en son yapılır ve saat hesabına dahil değildir; aynı ihtiyacı F14'teki otomatik yenileme ve e-posta bildirimleri zaten karşılıyor.
+Saatler kaba tahmindir. Ortak görevlerin saati katılanlara eşit bölündü. Yeni görevlerin (*italik*) saatleri ilk tahmindir. **İsteğe bağlı** görev (B14) zaman kalırsa en son yapılır ve saat hesabına dahil değildir; aynı ihtiyacı F14'teki otomatik yenileme zaten karşılıyor. Web push (N7) yapılmayacak, issue'su kapatıldı.
 
 ### Yük özeti
 
@@ -243,8 +243,8 @@ Saatler kaba tahmindir. Ortak görevlerin saati katılanlara eşit bölündü. Y
 | Ömer | 9 (T3 dahil) | 21,7 | B14 (5,5) |
 | Deniz | 9 (T3 dahil) | 24,2 | – |
 | Eda | 10 (T3 dahil) | 23,5 | – |
-| Barış | 10 (T3 dahil) | 22,7 | N7 (5,5) |
-| **Toplam** | 37 issue (2'si isteğe bağlı) | **92,1** | 11 |
+| Barış | 9 (T3 dahil) | 22,7 | – |
+| **Toplam** | 36 issue (1'i isteğe bağlı) | **92,1** | 5,5 |
 
 Ömer'in saati düşük görünür ama bütün PR'ların incelenmesi ve çakışmaların çözülmesi de ondadır.
 
@@ -308,7 +308,6 @@ F12, F13 ve F15 aynı dosyada (`Register.tsx`); sırayla birleştirilir ya da te
 | N6b | Çok dalgalı bildirim: gönderim | [#63](https://github.com/OmerYurekli05/blood-donation-matching/issues/63) | B15 | 3 |
 | *M9* | Mesafe deneyi: Haversine ile OSRM karşılaştırması (rapor için) | [#71](https://github.com/OmerYurekli05/blood-donation-matching/issues/71) | – | 2 |
 | T3 | Hata düzeltme, test, cila (ortak) | [#65](https://github.com/OmerYurekli05/blood-donation-matching/issues/65) | hepsi | 2 |
-| N7 | Web push (Firebase Cloud Messaging), **isteğe bağlı** | [#64](https://github.com/OmerYurekli05/blood-donation-matching/issues/64) | B5, F5, N6b | (5,5) |
 
 Parantez içindeki bağımlılıklar zorunlu değil; o görev bitince ilgili kısım bağlanır.
 
@@ -330,7 +329,7 @@ Parantez içindeki bağımlılıklar zorunlu değil; o görev bitince ilgili kı
 2. **B4 bitince:** B10, B5, B13, F3.
 3. **B15 bitince:** N4+N5, B17, F14, B11 (B10 ile birlikte).
 4. **Sonra:** M7, M8, H5, N6a, N8, F5, F9, F10, F11, B16, T4.
-5. **En son:** X3, T3; zaman kalırsa B14 ve N7.
+5. **En son:** X3, T3; zaman kalırsa B14.
 
 ### Kurallar (issue'larda da yazılı)
 
@@ -348,7 +347,7 @@ Parantez içindeki bağımlılıklar zorunlu değil; o görev bitince ilgili kı
   - Taleplerim: B11 Eda, F10 Deniz.
   - Admin paneli: B13 Ömer, F11 Deniz.
   - Çok dalgalı bildirim: N6a Eda, N6b Barış.
-  - Push ve canlı durum: N7 Barış, B14 Ömer.
+  - Canlı durum: B14 Ömer.
 - **Repo incelemesinde bulunan eksikler:**
   - Eşleşmelerin hepsi "bildirildi" görünüyordu → B15.
   - Talepler süresi dolunca kapanmıyordu → B17.
@@ -364,7 +363,9 @@ Parantez içindeki bağımlılıklar zorunlu değil; o görev bitince ilgili kı
   - Performans testi → T4.
   - Haritada yol rotası → H5.
   - KVKK açık rıza → F15.
-- **İsteğe bağlı yapılanlar:** B14 (Socket.IO) ve N7 (Firebase push) isteğe bağlı oldu. İkisi de demo günü risk taşıyor ve aynı ihtiyacı daha basit çözümler karşılıyor.
+- **İsteğe bağlı ve iptal:**
+  - B14 (Socket.IO) isteğe bağlı oldu; F14'teki 15 sn otomatik yenileme aynı ihtiyacı karşılıyor.
+  - N7 (Firebase push) **yapılmayacak**, #64 kapatıldı. Bildirim gereksinimini e-posta, çok dalga ve N8 karşılıyor; Firebase demo günü risk taşıyordu.
 
 ---
 
