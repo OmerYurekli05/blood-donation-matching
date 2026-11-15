@@ -95,6 +95,7 @@ export async function createRequest(input: CreateRequestInput): Promise<BloodReq
       },
     });
 
+    // status yazılmaz: eşleşmeler "pending" doğar, e-postası gidenler "notified" olur (B15).
     await tx.match.createMany({
       data: finalMatches.map((m) => ({
         requestId: created.id,

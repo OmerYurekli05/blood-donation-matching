@@ -53,10 +53,18 @@ export const REQUEST_STATUS_LABELS: Record<RequestStatus, string> = {
   expired: "Süresi doldu",
 };
 
-export const MATCH_STATUSES = ["notified", "accepted", "declined", "expired", "donated"] as const;
+export const MATCH_STATUSES = [
+  "pending",
+  "notified",
+  "accepted",
+  "declined",
+  "expired",
+  "donated",
+] as const;
 export const matchStatusSchema = z.enum(MATCH_STATUSES);
 export type MatchStatus = z.infer<typeof matchStatusSchema>;
 export const MATCH_STATUS_LABELS: Record<MatchStatus, string> = {
+  pending: "Bildirim bekliyor",
   notified: "Bildirildi",
   accepted: "Kabul etti",
   declined: "Reddetti",
