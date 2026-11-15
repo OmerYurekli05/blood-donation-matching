@@ -421,6 +421,17 @@ describe("Otomatik Bildirim (N3): Eşleşen bağışçılara e-posta bildirimi",
     // 4. eşleşmede notifiedAt boş ve notification kaydı yok
     expect(matches[3].notifiedAt).toBeNull();
     expect(matches[3].notifications).toHaveLength(0);
+
+    // B15: 1 ünitede ilk 3 kişi notified, kalan pending; API yanıtında da aynı görünür.
+    expect(matches.map((m) => m.status)).toEqual(["notified", "notified", "notified", "pending"]);
+    const apiRes = await fetch(`${baseUrl}/requests/${request.id}/matches`);
+    const { matches: apiMatches } = (await apiRes.json()) as MatchesResponse;
+    expect(apiMatches.map((m) => [m.status, m.notifiedAt === null])).toEqual([
+      ["notified", false],
+      ["notified", false],
+      ["notified", false],
+      ["pending", true],
+    ]);
   });
 
   it("gönderimlerden biri hata verirse talep 201 döner, o bağışçı için notifications failed yazılır ve diğerleri sent olur", async () => {
@@ -465,6 +476,12 @@ describe("Otomatik Bildirim (N3): Eşleşen bağışçılara e-posta bildirimi",
     expect(matches[2].notifiedAt).not.toBeNull();
     expect(matches[2].notifications[0].status).toBe("sent");
     expect(matches[2].notifications[0].error).toBeNull();
+
+    // B15: başarısız gönderimin eşleşmesi pending kalır, diğerleri notified olur.
+    expect(matches.map((m) => m.status)).toEqual(["notified", "pending", "notified"]);
+    const apiRes = await fetch(`${baseUrl}/requests/${request.id}/matches`);
+    const { matches: apiMatches } = (await apiRes.json()) as MatchesResponse;
+    expect(apiMatches.map((m) => m.status)).toEqual(["notified", "pending", "notified"]);
   });
 });
 
@@ -546,5 +563,23 @@ describe("OSRM Yol Mesafesi (M5): POST /api/requests ile yol mesafesi ve yeniden
     expect(matches[0].donor.name).toBe("B7 oneg-1km");
     expect(matches[1].donor.name).toBe("B7 apos-3km");
     expect(matches[2].donor.name).toBe("B7 aneg-8km");
+  });
+});
+
+describe("Eşleşme durumu (B15): pending ve notified", () => {
+  it("e-posta servisi tamamen çökerse bütün eşleşmeler pending kalır ve talep 201 döner", async () => {
+    vi.mocked(sendEmergencyRequestEmail).mockRejectedValue(new Error("SMTP kapalı"));
+
+    const res = await postRequest({ ...validBody, ...MATCH_SPOT, unitsNeeded: 1 });
+    expect(res.status).toBe(201);
+    const { request } = (await res.json()) as BloodRequestResponse;
+
+    const matchRes = await fetch(`${baseUrl}/requests/${request.id}/matches`);
+    const { matches } = (await matchRes.json()) as MatchesResponse;
+    expect(matches).toHaveLength(3);
+    for (const m of matches) {
+      expect(m.status).toBe("pending");
+      expect(m.notifiedAt).toBeNull();
+    }
   });
 });
