@@ -54,7 +54,7 @@ Ekipçe 17 Ekim 2026'da kararlaştırıldı. Gerekçeler ve alternatifler: [docs
 | Test | Vitest |
 | Kod düzeni | ESLint + Prettier |
 | Kod içi adlar | İngilizce (commit mesajları ve yorumlar Türkçe olabilir) |
-| Web push | Firebase Cloud Messaging [P2] |
+| Web push | ~~Firebase Cloud Messaging~~ yapılmayacak (15 Kasım kararı; bildirim e-postayla) |
 | Gerçek zamanlı | Socket.IO [P2] |
 | Dağıtım | Docker Compose (yerel), Render veya Railway (demo) [P2] |
 
@@ -176,7 +176,7 @@ Kullanıcı rolleri: `donor` (bağışçı), `requester` (hastane veya hasta yak
 
 Backend modülleri: Auth [P0] · Bağışçı servisi [P0] · Talep servisi [P0] · Eşleştirme motoru [P0] · Bildirim servisi [P0/P2] · Admin/istatistik [P2]
 
-Dış servisler: PostgreSQL [P0] · OSM [P0] · OSRM [P0] · Nominatim [P2] · SMTP e-posta [P0] · Firebase FCM [P2]
+Dış servisler: PostgreSQL [P0] · OSM [P0] · OSRM [P0] · Nominatim [P2] · SMTP e-posta [P0] · ~~Firebase FCM~~ (yapılmayacak)
 
 ## Veritabanı şeması
 
@@ -282,6 +282,8 @@ Ayrıntılı görev listesi, saatler, bağımlılıklar ve finale kalanlar: **[d
 | Deniz | denizsevdi | `deniz` | Frontend (iskelet, API istemcisi, bağışçı kayıt sayfası, talep oluştur sayfası, talep detayı, sıralı liste) |
 | Eda | edabassbayan | `eda` | Eşleştirme motoru (matris, Haversine, findMatches, OSRM yol mesafesi) ve Leaflet harita bileşenleri |
 | Barış | barisay0 | `baris` | Eşleştirme testleri, yarıçap genişletme (M3), e-posta servisi ve otomatik bildirim; rapor birleştirme |
+
+**Final görevleri (15 Kasım):** 36 görev GitHub issue olarak açık (#34–#71, "Final sunumu" kilometre taşı; B14 isteğe bağlı, N7 web push iptal edildi). Kişi başı ~22–24 saat. Ömer: giriş/JWT, şema, CI, performans testi, yayına alma, admin backend'i. Deniz: frontend sayfaları. Eda: eşleştirme, harita (yol rotası dahil), talep backend'i (sahiplik, taleplerim, süre dolumu). Barış: bildirimler, bağışçı yanıtları, gizlilik ve mesafe deneyi. Ayrıntı ve sıra: [docs/GOREV_DAGILIMI.md](docs/GOREV_DAGILIMI.md#final-görevleri-15-kasım).
 
 Vize kapsamı kararları (19 Ekim; 25 Ekim'de güncellendi): vizede projenin tamamı yerine somut ve çalışan bir parça gösterilecek.
 - **25 Ekim akşamı kod dondurulur** (önceden 1 Kasım). Vize yalnızca rapor; 26 Ekim – 8 Kasım rapora ayrıldı.
