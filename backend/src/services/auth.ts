@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import type { AuthResponse, RegisterInput, UserDto } from "@bdm/shared";
+import type { AuthResponse, LoginInput, MeResponse, RegisterInput, UserDto } from "@bdm/shared";
 import { prisma } from "../lib/prisma.ts";
 import { Prisma } from "../generated/prisma/client.ts";
 import type { Donor, User } from "../generated/prisma/client.ts";
@@ -72,4 +72,36 @@ export async function register(input: RegisterInput): Promise<AuthResponse> {
     }
     throw err;
   }
+}
+
+// Kullanıcı yoksa da bcrypt karşılaştırması yapılır; böylece yanıt süresinden e-postanın kayıtlı
+// olup olmadığı anlaşılmaz. Bu özet hiçbir şifreyle eşleşmez.
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync("kullanici-yok", BCRYPT_ROUNDS);
+
+const invalidCredentials = () =>
+  new HttpError(401, "INVALID_CREDENTIALS", "E-posta veya şifre hatalı.");
+
+// E-posta loginSchema'da küçük harfe çevrilmiş gelir. Hangisinin yanlış olduğu söylenmez.
+export async function login(input: LoginInput): Promise<AuthResponse> {
+  const user = await prisma.user.findUnique({
+    where: { email: input.email },
+    include: { donor: true },
+  });
+  const passwordOk = await bcrypt.compare(
+    input.password,
+    user?.passwordHash ?? DUMMY_PASSWORD_HASH,
+  );
+  if (!user || !passwordOk) {
+    throw invalidCredentials();
+  }
+  return { token: signToken(user), user: toUserDto(user) };
+}
+
+// Token geçerli ama kullanıcı silinmişse 401 (frontend oturumu kapatır).
+export async function getMe(userId: string): Promise<MeResponse> {
+  const user = await prisma.user.findUnique({ where: { id: userId }, include: { donor: true } });
+  if (!user) {
+    throw new HttpError(401, "UNAUTHORIZED", "Oturum açmanız gerekiyor.");
+  }
+  return { user: toUserDto(user) };
 }

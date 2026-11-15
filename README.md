@@ -67,6 +67,13 @@ Ardından örnek verileri (Adana çevresinde 20 bağışçı + 1 demo talep eden
 npm run db:seed
 ```
 
+Seed hesaplarıyla giriş denemek için (`POST /api/auth/login`; şifre yalnızca geliştirme içindir, `backend/prisma/seed-data.ts`):
+
+| Hesap | E-posta | Şifre |
+| --- | --- | --- |
+| Demo talep eden (`requester`) | `demo.talep@seed.test` | `Demo.Sifre1` |
+| Bağışçılar (`donor`), örn. Ayşe Yılmaz | `ayse.yilmaz@seed.test` | `Demo.Sifre1` |
+
 Her çalışmada:
 
 ```bash

@@ -7,6 +7,9 @@ import { prisma } from "../src/lib/prisma.ts";
 import { DEMO_REQUESTER_EMAIL } from "../src/config/demo.ts";
 import { sendEmergencyRequestEmail } from "../src/services/email.ts";
 import { getRoadDistances } from "../src/services/matching/osrm.ts";
+import jwt from "jsonwebtoken";
+import { env } from "../src/config/env.ts";
+import { signToken } from "../src/utils/jwt.ts";
 
 vi.mock("../src/services/email.ts", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../src/services/email.ts")>();
@@ -40,6 +43,7 @@ const TEST_DONOR_EMAIL = (key: string) => `b7-${key}@requests.test`;
 let server: Server;
 let baseUrl: string;
 let demoRequesterId: string;
+let requesterToken: string;
 const createdIds: string[] = [];
 
 async function createTestDonor(
@@ -97,6 +101,7 @@ beforeAll(async () => {
     },
   });
   demoRequesterId = demo.id;
+  requesterToken = signToken({ id: demo.id, role: "requester" });
 
   server = createApp({ corsOrigin: "http://localhost:5173" }).listen(0);
   await new Promise((resolve) => server.once("listening", resolve));
@@ -118,10 +123,17 @@ const validBody = {
   urgency: "critical",
 };
 
-async function postRequest(body: unknown) {
+// B4: talep uçları requester token'ı ister. Testler demo talep eden hesabının token'ını kullanır.
+const authHeader = (token = requesterToken) => ({ authorization: `Bearer ${token}` });
+
+function getAuthed(url: string, token?: string) {
+  return fetch(url, { headers: authHeader(token) });
+}
+
+async function postRequest(body: unknown, headers: Record<string, string> = authHeader()) {
   const res = await fetch(`${baseUrl}/requests`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...headers },
     body: JSON.stringify(body),
   });
   if (res.status === 201) {
@@ -156,7 +168,7 @@ describe("POST /api/requests", () => {
     expect(diffMs).toBe(48 * 60 * 60 * 1000);
   });
 
-  it("token istemez ve talebi demo talep eden hesabına yazar", async () => {
+  it("talebi şimdilik demo talep eden hesabına yazar (sahiplik B10'da)", async () => {
     const { request } = (await (await postRequest(validBody)).json()) as BloodRequestResponse;
     const saved = await prisma.bloodRequest.findUniqueOrThrow({ where: { id: request.id } });
     expect(saved.requesterId).toBe(demoRequesterId);
@@ -200,13 +212,13 @@ describe("GET /api/requests/:id", () => {
   it("oluşturulan talebi POST yanıtıyla aynı biçimde döner", async () => {
     const created = (await (await postRequest(validBody)).json()) as BloodRequestResponse;
 
-    const res = await fetch(`${baseUrl}/requests/${created.request.id}`);
+    const res = await getAuthed(`${baseUrl}/requests/${created.request.id}`);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual(created);
   });
 
   it("olmayan talep için 404 NOT_FOUND döner", async () => {
-    const res = await fetch(`${baseUrl}/requests/olmayan-talep-id`);
+    const res = await getAuthed(`${baseUrl}/requests/olmayan-talep-id`);
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({
       error: { code: "NOT_FOUND", message: "Talep bulunamadı." },
@@ -231,7 +243,7 @@ describe("Eşleştirme (B7): POST /api/requests ve GET /api/requests/:id/matches
   const matchBody = { ...validBody, ...MATCH_SPOT, unitsNeeded: 1 };
 
   async function getMatches(id: string) {
-    const res = await fetch(`${baseUrl}/requests/${id}/matches`);
+    const res = await getAuthed(`${baseUrl}/requests/${id}/matches`);
     return { res, body: (await res.json()) as MatchesResponse };
   }
 
@@ -312,7 +324,7 @@ describe("Eşleştirme (B7): POST /api/requests ve GET /api/requests/:id/matches
   });
 
   it("olmayan talep için 404 NOT_FOUND döner", async () => {
-    const res = await fetch(`${baseUrl}/requests/olmayan-talep-id/matches`);
+    const res = await getAuthed(`${baseUrl}/requests/olmayan-talep-id/matches`);
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({
       error: { code: "NOT_FOUND", message: "Talep bulunamadı." },
@@ -424,7 +436,7 @@ describe("Otomatik Bildirim (N3): Eşleşen bağışçılara e-posta bildirimi",
 
     // B15: 1 ünitede ilk 3 kişi notified, kalan pending; API yanıtında da aynı görünür.
     expect(matches.map((m) => m.status)).toEqual(["notified", "notified", "notified", "pending"]);
-    const apiRes = await fetch(`${baseUrl}/requests/${request.id}/matches`);
+    const apiRes = await getAuthed(`${baseUrl}/requests/${request.id}/matches`);
     const { matches: apiMatches } = (await apiRes.json()) as MatchesResponse;
     expect(apiMatches.map((m) => [m.status, m.notifiedAt === null])).toEqual([
       ["notified", false],
@@ -479,7 +491,7 @@ describe("Otomatik Bildirim (N3): Eşleşen bağışçılara e-posta bildirimi",
 
     // B15: başarısız gönderimin eşleşmesi pending kalır, diğerleri notified olur.
     expect(matches.map((m) => m.status)).toEqual(["notified", "pending", "notified"]);
-    const apiRes = await fetch(`${baseUrl}/requests/${request.id}/matches`);
+    const apiRes = await getAuthed(`${baseUrl}/requests/${request.id}/matches`);
     const { matches: apiMatches } = (await apiRes.json()) as MatchesResponse;
     expect(apiMatches.map((m) => m.status)).toEqual(["notified", "pending", "notified"]);
   });
@@ -512,7 +524,7 @@ describe("OSRM Yol Mesafesi (M5): POST /api/requests ile yol mesafesi ve yeniden
     });
     expect(callDestinations.length).toBeLessThanOrEqual(5);
 
-    const matchRes = await fetch(`${baseUrl}/requests/${request.id}/matches`);
+    const matchRes = await getAuthed(`${baseUrl}/requests/${request.id}/matches`);
     expect(matchRes.status).toBe(200);
     const { matches } = (await matchRes.json()) as MatchesResponse;
 
@@ -549,7 +561,7 @@ describe("OSRM Yol Mesafesi (M5): POST /api/requests ile yol mesafesi ve yeniden
     expect(res.status).toBe(201);
     const { request } = (await res.json()) as BloodRequestResponse;
 
-    const matchRes = await fetch(`${baseUrl}/requests/${request.id}/matches`);
+    const matchRes = await getAuthed(`${baseUrl}/requests/${request.id}/matches`);
     expect(matchRes.status).toBe(200);
     const { matches } = (await matchRes.json()) as MatchesResponse;
 
@@ -574,7 +586,7 @@ describe("Eşleşme durumu (B15): pending ve notified", () => {
     expect(res.status).toBe(201);
     const { request } = (await res.json()) as BloodRequestResponse;
 
-    const matchRes = await fetch(`${baseUrl}/requests/${request.id}/matches`);
+    const matchRes = await getAuthed(`${baseUrl}/requests/${request.id}/matches`);
     const { matches } = (await matchRes.json()) as MatchesResponse;
     expect(matches).toHaveLength(3);
     for (const m of matches) {
@@ -582,4 +594,85 @@ describe("Eşleşme durumu (B15): pending ve notified", () => {
       expect(m.notifiedAt).toBeNull();
     }
   });
+});
+
+describe("Kimlik doğrulama ve rol kontrolü (B4): talep uçları", () => {
+  const unauthorized = {
+    error: { code: "UNAUTHORIZED", message: "Oturum açmanız gerekiyor." },
+  };
+  const forbidden = { error: { code: "FORBIDDEN", message: "Bu işlem için yetkiniz yok." } };
+  let donorToken: string;
+  let existingId: string;
+
+  beforeAll(async () => {
+    // Müsait değil: EMPTY_SPOT çevresinde eşleşebilecek bağışçı olmaması gereken diğer testleri bozmaz.
+    const donorId = await createTestDonor("auth-donor", "A_POS", 0, false, EMPTY_SPOT);
+    donorToken = signToken({ id: donorId, role: "donor" });
+    const { request } = (await (await postRequest(validBody)).json()) as BloodRequestResponse;
+    existingId = request.id;
+  });
+
+  it("token yoksa POST /requests 401 UNAUTHORIZED döner ve talep oluşmaz", async () => {
+    const before = await prisma.bloodRequest.count();
+    const res = await postRequest(validBody, {});
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual(unauthorized);
+    expect(await prisma.bloodRequest.count()).toBe(before);
+  });
+
+  it("token yoksa hatalı gövdede de önce 401 döner (doğrulamadan önce koruma)", async () => {
+    const res = await postRequest({ unitsNeeded: 0 }, {});
+    expect(res.status).toBe(401);
+  });
+
+  it("geçersiz, öneksiz ya da başka anahtarla imzalanmış token ile 401 döner", async () => {
+    const foreign = jwt.sign({ role: "requester" }, "baska-bir-anahtar", {
+      subject: demoRequesterId,
+    });
+    for (const value of ["Bearer bozuk.token.degeri", requesterToken, `Bearer ${foreign}`]) {
+      const res = await postRequest(validBody, { authorization: value });
+      expect(res.status).toBe(401);
+      expect(await res.json()).toEqual(unauthorized);
+    }
+  });
+
+  it("süresi dolmuş token ile 401 döner", async () => {
+    const expired = jwt.sign(
+      { role: "requester", exp: Math.floor(Date.now() / 1000) - 60 },
+      env.JWT_SECRET,
+      {
+        subject: demoRequesterId,
+      },
+    );
+    const res = await postRequest(validBody, authHeader(expired));
+    expect(res.status).toBe(401);
+  });
+
+  it("bağışçı token'ıyla POST /requests 403 FORBIDDEN döner ve talep oluşmaz", async () => {
+    const before = await prisma.bloodRequest.count();
+    const res = await postRequest(validBody, authHeader(donorToken));
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual(forbidden);
+    expect(await prisma.bloodRequest.count()).toBe(before);
+  });
+
+  it("talep eden token'ıyla POST /requests 201 döner", async () => {
+    expect((await postRequest(validBody)).status).toBe(201);
+  });
+
+  it.each(["", "/matches"])(
+    "GET /requests/:id%s token yoksa 401, bağışçıyla 403, talep edenle 200",
+    async (suffix) => {
+      const url = `${baseUrl}/requests/${existingId}${suffix}`;
+      const noToken = await fetch(url);
+      expect(noToken.status).toBe(401);
+      expect(await noToken.json()).toEqual(unauthorized);
+
+      const asDonor = await getAuthed(url, donorToken);
+      expect(asDonor.status).toBe(403);
+      expect(await asDonor.json()).toEqual(forbidden);
+
+      expect((await getAuthed(url)).status).toBe(200);
+    },
+  );
 });
