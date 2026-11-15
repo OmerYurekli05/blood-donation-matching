@@ -605,7 +605,8 @@ describe("Kimlik doğrulama ve rol kontrolü (B4): talep uçları", () => {
   let existingId: string;
 
   beforeAll(async () => {
-    const donorId = await createTestDonor("auth-donor", "A_POS", 0, true, EMPTY_SPOT);
+    // Müsait değil: EMPTY_SPOT çevresinde eşleşebilecek bağışçı olmaması gereken diğer testleri bozmaz.
+    const donorId = await createTestDonor("auth-donor", "A_POS", 0, false, EMPTY_SPOT);
     donorToken = signToken({ id: donorId, role: "donor" });
     const { request } = (await (await postRequest(validBody)).json()) as BloodRequestResponse;
     existingId = request.id;
