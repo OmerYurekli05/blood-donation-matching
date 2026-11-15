@@ -186,7 +186,7 @@ Dış servisler: PostgreSQL [P0] · OSM [P0] · OSRM [P0] · Nominatim [P2] · S
 | `users` | id, name, email (unique), phone, password_hash, role (donor / requester / admin), created_at | P0 |
 | `donors` | user_id (FK, unique), blood_type, gender (male / female, isteğe bağlı), birth_date, latitude, longitude, is_available (varsayılan true), last_donation_date, fcm_token | P0 (fcm_token P2) |
 | `blood_requests` | id, requester_id (FK), patient_blood_type, units_needed, hospital_name, latitude, longitude, urgency (critical / high / normal), status (open / fulfilled / cancelled / expired), search_radius_km, created_at, expires_at (+48 sa) | P0 |
-| `matches` | id, request_id (FK), donor_id (FK), rank, distance_km, road_distance_km, road_duration_min, distance_source (osrm / haversine), score, status (notified / accepted / declined / expired / donated), notified_at, responded_at | P0 (yanıt alanları P2) |
+| `matches` | id, request_id (FK), donor_id (FK), rank, distance_km, road_distance_km, road_duration_min, distance_source (osrm / haversine), score, status (pending / notified / accepted / declined / expired / donated; varsayılan pending, e-posta gidince notified), notified_at, responded_at | P0 (yanıt alanları P2) |
 | `notifications` | id, user_id (FK), match_id (FK), channel (email / push), status (sent / failed), sent_at | P1 |
 
 - Kimlikler (id) **cuid** metinleridir (`@default(cuid())`).
@@ -233,7 +233,7 @@ Haversine ile süzülen adaylardan en yakın 5 kişi için OSRM'in "table" servi
   - `yanit_orani` = bağışçının geçmişteki kabul oranı
 
 ### 6. Kademeli bildirim
-- [P0, 25 Ekim'de vizeye alındı] Tek dalga: talep oluşunca en iyi K bağışçıya e-posta (`backend/src/services/notification.ts`), `matches.status = notified`, `notifiedAt` dolar, her gönderim `notifications` tablosuna `sent` / `failed` yazılır. E-posta hatası talebi bozmaz. Geliştirmede Ethereal deneme kutusu.
+- [P0, 25 Ekim'de vizeye alındı] Tek dalga: talep oluşunca en iyi K bağışçıya e-posta (`backend/src/services/notification.ts`); eşleşmeler `pending` doğar, e-postası başarıyla gidenlerde `matches.status = notified` ve `notifiedAt` dolar (B15), her gönderim `notifications` tablosuna `sent` / `failed` yazılır. E-posta hatası talebi bozmaz. Geliştirmede Ethereal deneme kutusu.
 - [P2] Çok dalga: bekleme süresi critical 15 dk, high 30 dk, normal 60 dk; yeterli kabul yoksa sıradaki K kişi. Yeterli kabulde talep `fulfilled`, kalan eşleşmeler `expired`.
 
 ### Gizlilik kuralı [P1]

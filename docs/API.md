@@ -32,7 +32,7 @@ Hepsi `shared/` içinde tek yerde tanımlanır. Ekranda gösterilecek Türkçe e
 | `Role` | `donor`, `requester`, `admin` | Bağışçı, Talep eden, Yönetici |
 | `Urgency` | `critical`, `high`, `normal` | Kritik, Yüksek, Normal |
 | `RequestStatus` | `open`, `fulfilled`, `cancelled`, `expired` | Açık, Karşılandı, İptal edildi, Süresi doldu |
-| `MatchStatus` | `notified`, `accepted`, `declined`, `expired`, `donated` | Bildirildi, Kabul etti, Reddetti, Süresi doldu, Bağış yaptı |
+| `MatchStatus` | `pending`, `notified`, `accepted`, `declined`, `expired`, `donated` | Bildirim bekliyor, Bildirildi, Kabul etti, Reddetti, Süresi doldu, Bağış yaptı |
 | `DistanceSource` | `osrm`, `haversine` | Yol mesafesi, Kuş uçuşu |
 | `Gender` | `male`, `female` | Erkek, Kadın |
 
@@ -212,8 +212,8 @@ Korumalı, yalnızca `requester`.
 Sunucu bu istekte **sırayla** şunları yapar:
 1. Talebi kaydeder (`status: "open"`, `expiresAt` = oluşturulma + 48 saat).
 2. Eşleştirmeyi çalıştırır (`findMatches`): uyumlu ve müsait bağışçıları Haversine ile süzer, yarıçapı 5 → 10 → 25 → 50 km genişletir, en yakın 5 aday için OSRM'den yol mesafesi ister (3 sn zaman aşımı, olmazsa Haversine kullanılır), mesafeye göre sıralar.
-3. Bulunan bağışçıları `matches` tablosuna `notified` olarak yazar.
-4. En iyi K = 3 × `unitsNeeded` bağışçıya e-posta gönderir. **E-posta hatası talebi başarısız yapmaz**; hata `notifications` tablosuna `failed` olarak yazılır.
+3. Bulunan bağışçıları `matches` tablosuna `pending` (bildirim bekliyor) olarak yazar.
+4. En iyi K = 3 × `unitsNeeded` bağışçıya e-posta gönderir; e-postası **başarıyla** gidenler `notified` olur ve `notifiedAt` dolar. **E-posta hatası talebi başarısız yapmaz**; hata `notifications` tablosuna `failed` olarak yazılır, o eşleşme `pending` kalır. K'nın dışında kalanlar da `pending` kalır.
 5. Yanıtı döner. Frontend yanıttaki `id` ile talep detayı sayfasına geçer.
 
 **İstek**
@@ -321,6 +321,7 @@ Korumalı, yalnızca talebin sahibi olan `requester`. Talep detayı sayfasındak
 - Liste `rank`'e göre artan sırada gelir; `rank` 1 en uygun bağışçıdır.
 - `distanceKm`: Her zaman dolu, Haversine (kuş uçuşu).
 - `roadDistanceKm`, `roadDurationMin`: OSRM'den gelen yol mesafesi ve süresi. Sadece en yakın 5 aday için, ve OSRM cevap verdiyse dolu; diğerlerinde `null`.
+- `status`: `pending` ise bağışçıya henüz bildirim gitmedi (K'nın dışında kaldı ya da e-postası başarısız oldu), `notifiedAt` `null`'dır; `notified` ise e-posta gitti.
 - `distanceSource`: Sıralamada ve ekranda hangi mesafenin kullanıldığı. `osrm` ise ekranda yol mesafesi, değilse kuş uçuşu gösterilir.
 - Bağışçının **telefonu ve e-postası bu yanıtta yoktur.** Konum vizede tam döner; finaldeki gizlilik kuralıyla ~500 m'ye yuvarlanacak (alan adları değişmeyecek).
 
