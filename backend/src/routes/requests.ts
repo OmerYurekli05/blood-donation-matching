@@ -5,11 +5,16 @@ import {
   type CreateRequestInput,
   type MatchesResponse,
 } from "@bdm/shared";
+import { requireAuth, requireRole } from "../middleware/auth.ts";
 import { validateBody } from "../middleware/validate.ts";
 import { createRequest, getRequest, getRequestMatches } from "../services/requests.ts";
 
-// Vizede giriş yok: bu uçlar token istemez, 401/403 dönmez (docs/API.md).
+// Talep uçları yalnızca giriş yapmış "requester" içindir (B4): token yoksa 401, rol yetmiyorsa 403.
+// Koruma /requests altındaki bütün uçlarda gövde doğrulamasından önce çalışır; tokensiz hatalı gövde de 401 döner.
+// Talebin oturumdaki kullanıcıya yazılması ve başkasının talebinde 404 kuralı B10'da.
 export const requestsRouter = Router();
+
+requestsRouter.use("/requests", requireAuth, requireRole("requester"));
 
 requestsRouter.post("/requests", validateBody(createRequestSchema), async (req, res) => {
   const body: BloodRequestResponse = {
