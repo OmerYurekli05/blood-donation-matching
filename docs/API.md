@@ -343,7 +343,6 @@ Vizede yazılmaz. Ayrıntıları finale geçerken bu belgeye eklenir; şimdilik 
 | `PATCH /api/donors/me/availability` | Müsaitlik anahtarı | `donor` |
 | `GET /api/donors/me/matches` | Bağışçıya gelen talepler | `donor` |
 | `GET /api/matches/respond?token=...&answer=accept\|decline` | E-postadaki butondan kabul / ret (imzalı token, giriş gerekmez) | Herkes (token ile) |
-| `GET /api/geo/geocode?q=` | Adresten konum (Nominatim vekili) | Giriş yapmış |
 | `GET /api/admin/users`, `GET /api/admin/requests`, `DELETE /api/admin/requests/:id`, `GET /api/admin/stats` | Yönetim | `admin` |
 
 ---
