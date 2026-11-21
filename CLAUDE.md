@@ -47,7 +47,7 @@ Ekipçe 17 Ekim 2026'da kararlaştırıldı. Gerekçeler ve alternatifler: [docs
 | Form ve doğrulama | Zod (frontend ve backend ortak) + React Hook Form |
 | API istekleri | Axios + TanStack Query |
 | Harita | Leaflet + OpenStreetMap (react-leaflet), API anahtarı gerekmez |
-| Mesafe | Haversine süzgeci [P0]; en yakın 5 aday için OSRM yol mesafesi, Haversine yedekli [P0, 25 Ekim'de vizeye alındı]; Nominatim (adres → koordinat) [P2] |
+| Mesafe | Haversine süzgeci [P0]; en yakın 5 aday için OSRM yol mesafesi, Haversine yedekli [P0, 25 Ekim'de vizeye alındı]; kabul eden bağışçı için OSRM yol rotası (H5) [P2] |
 | Veritabanı | PostgreSQL (herkes kendi Docker'ında; Docker sorun çıkarırsa kişisel ücretsiz Neon). **Ortak tek veritabanı kullanılmaz.** |
 | ORM | Prisma |
 | Kimlik doğrulama | JWT + **bcryptjs** (native `bcrypt` değil, Windows'ta kurulum hatası verir) |
@@ -139,11 +139,11 @@ blood-donation-matching/
 │   │   ├── app.ts / server.ts
 │   │   ├── config/
 │   │   ├── middleware/        # auth (JWT), rol kontrolü, hata yakalama
-│   │   ├── routes/            # auth, donors, requests, matches, geo, admin
+│   │   ├── routes/            # auth, donors, requests, matches, admin
 │   │   ├── controllers/
 │   │   ├── services/
 │   │   │   ├── matching/      # compatibility.ts, haversine.ts, osrm.ts, matcher.ts, scoring.ts
-│   │   │   └── notification/  # email.ts, push.ts
+│   │   │   └── notification/  # email.ts
 │   │   └── utils/
 │   └── tests/                 # matching.test.ts vb.
 └── frontend/
@@ -177,7 +177,7 @@ Kullanıcı rolleri: `donor` (bağışçı), `requester` (hastane veya hasta yak
 
 Backend modülleri: Auth [P0] · Bağışçı servisi [P0] · Talep servisi [P0] · Eşleştirme motoru [P0] · Bildirim servisi [P0/P2] · Admin/istatistik [P2]
 
-Dış servisler: PostgreSQL [P0] · OSM [P0] · OSRM [P0] · Nominatim [P2] · SMTP e-posta [P0] · ~~Firebase FCM~~ (yapılmayacak)
+Dış servisler: PostgreSQL [P0] · OSM [P0] · OSRM [P0] · SMTP e-posta [P0] · ~~Firebase FCM~~ (yapılmayacak)
 
 ## Veritabanı şeması
 
@@ -234,7 +234,8 @@ Haversine ile süzülen adaylardan en yakın 5 kişi için OSRM'in "table" servi
 
 ### 6. Kademeli bildirim
 - [P0, 25 Ekim'de vizeye alındı] Tek dalga: talep oluşunca en iyi K bağışçıya e-posta (`backend/src/services/notification.ts`); eşleşmeler `pending` doğar, e-postası başarıyla gidenlerde `matches.status = notified` ve `notifiedAt` dolar (B15), her gönderim `notifications` tablosuna `sent` / `failed` yazılır. E-posta hatası talebi bozmaz. Geliştirmede Ethereal deneme kutusu.
-- [P2] Çok dalga: bekleme süresi critical 15 dk, high 30 dk, normal 60 dk; yeterli kabul yoksa sıradaki K kişi. Yeterli kabulde talep `fulfilled`, kalan eşleşmeler `expired`.
+- [Final kapsamında değil, gelecek planı] Çok dalga: bekleme süresi critical 15 dk, high 30 dk, normal 60 dk; yeterli kabul yoksa sıradaki K kişi. Final raporunda "5. Conclusions" bölümünde anlatılır.
+- [P2] Kabul / ret (N4+N5): e-postadaki imzalı linkle bağışçı yanıt verir; ünite kadar bağış yapılınca (M8) talep `fulfilled`, yanıtsız eşleşmeler `expired`.
 
 ### Gizlilik kuralı [P1]
 Bağışçının telefonu ve tam konumu, talebi kabul edene kadar talep edene gösterilmez; haritada ~500 m'ye yuvarlanmış konum gösterilir.
@@ -257,7 +258,6 @@ Temel kararlar: JSON alanları **camelCase**; kan grubu `A_POS … O_NEG` (ekran
 | `GET /api/requests`, `PATCH /api/requests/:id/status` | Taleplerim, kapat/iptal | requester | P2 |
 | `GET`/`PUT /api/donors/me`, `PATCH /api/donors/me/availability`, `GET /api/donors/me/matches` | Bağışçı profili ve gelen talepler | donor | P2 |
 | `GET /api/matches/respond?token=&answer=` | E-postadan kabul / ret | token ile | P2 (yetişirse vize) |
-| `GET /api/geo/geocode?q=` | Adres → koordinat | giriş yapmış | P2 |
 | `/api/admin/*` | Yönetim | admin | P2 |
 
 ## Frontend sayfaları
@@ -279,10 +279,10 @@ Ayrıntılı görev listesi, saatler, bağımlılıklar ve finale kalanlar: **[d
 
 | Kişi | GitHub | Branch | Alan |
 | --- | --- | --- | --- |
-| Ömer | OmerYurekli05 | `omer` | Backend ve veritabanı (Express, Prisma, auth, CRUD, eşleştirme entegrasyonu, seed) |
-| Deniz | denizsevdi | `deniz` | Frontend (iskelet, API istemcisi, bağışçı kayıt sayfası, talep oluştur sayfası, talep detayı, sıralı liste) |
-| Eda | edabassbayan | `eda` | Eşleştirme motoru (matris, Haversine, findMatches, OSRM yol mesafesi) ve Leaflet harita bileşenleri |
-| Barış | barisay0 | `baris` | Eşleştirme testleri, yarıçap genişletme (M3), e-posta servisi ve otomatik bildirim; rapor birleştirme |
+| Ömer | OmerYurekli05 | `omer` | Koordinasyon, PR incelemeleri, git düzeni ve final raporu; vizede backend ve veritabanı, finalde CI, Docker, yayına alma ve admin paneli |
+| Deniz | denizsevdi | `deniz` | Frontend (vizede iskelet, kayıt, talep oluştur, talep detayı; finalde giriş, bağışçı paneli, taleplerim, mobil uyum, harita cilası) |
+| Eda | edabassbayan | `eda` | Eşleştirme motoru ve harita (matris, Haversine, OSRM); finalde uygunluk ve puanlama, yol rotası, mesafe deneyi ve talep servisi (sahiplik, durum, gizlilik, süre dolumu) |
+| Barış | barisay0 | `baris` | Bildirim (vizede testler, yarıçap genişletme, e-posta servisi; finalde kabul/ret, talep edene bildirim, bağış yapıldı, bağışçı paneli) |
 
 **Final görevleri (21 Kasım son hali):** 31 görev GitHub issue olarak açık ("Final sunumu" kilometre taşı). **İlk yapılacaklar 22 Kasım 2026, 23.59; hepsi 6 Aralık 2026, 23.59.** Ömer (20,5 sa): koordinasyon, PR incelemeleri, git, final raporu; kodda C1, D1, X3, admin (B13 + F11), R1 ve son kontrol T3. Deniz (18,2 sa): frontend sayfaları ve harita cilası. Eda (17,5 sa): eşleştirme (X2, M7), yol rotası (H5), mesafe deneyi (M9) ve talep servisi (B10, B11, B12, B17). Barış (19,4 sa): kabul/ret (N4+N5), talep edene bildirim (N8), bağış yapıldı (M8), bağışçı paneli (B5, F9), F14, N2, B18, B16. Çok dalgalı bildirim ve Socket.IO final raporunda "5. Conclusions" bölümünde gelecek planı olarak anlatılır. Ayrıntı, aşamalar ve son tarihler: [docs/GOREV_DAGILIMI.md](docs/GOREV_DAGILIMI.md#final-görevleri-15-kasım).
 
