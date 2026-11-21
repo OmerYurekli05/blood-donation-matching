@@ -4,14 +4,18 @@ import {
   BLOOD_TYPES,
   BLOOD_TYPE_LABELS,
   registerSchema,
+  type AuthResponse,
   type BloodType,
   type RegisterInput,
 } from "@bdm/shared";
 import LocationPicker, { type Coordinates } from "@/components/LocationPicker";
 import { apiClient } from "@/api/client";
 import { getApiErrorMessage } from "@/api/errors";
+import { useAuth } from "@/context/AuthContext";
 
 export default function Register() {
+  const { loginWithResponse } = useAuth();
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,8 +26,11 @@ export default function Register() {
 
   const registerMutation = useMutation({
     mutationFn: async (data: RegisterInput) => {
-      const response = await apiClient.post("/auth/register", data);
+      const response = await apiClient.post<AuthResponse>("/auth/register", data);
       return response.data;
+    },
+    onSuccess: (data) => {
+      loginWithResponse(data);
     },
   });
 
