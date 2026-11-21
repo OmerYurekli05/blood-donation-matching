@@ -17,7 +17,7 @@ Acil kan ihtiyacı olan hastalar ile uygun kan grubuna ve konuma sahip gönüll�
 - **Kod 25 Ekim akşamı dondurulur** (25 Ekim kararı; önceden 1 Kasım). 26 Ekim'den itibaren yalnızca rapor; kodda sadece rapor için zorunlu hata düzeltmesi.
 - 2–7 Kasım vize haftası, projeye dokunulmayacak.
 - 8 Kasım: yalnızca rapor son kontrolü (format, içindekiler, kaynakça, PDF).
-- **Final görevleri: 6 Aralık 2026, 23.59** (bütün final issue'ları bitmiş ve `main`'e birleşmiş).
+- **Final görevleri:** ilk yapılacaklar **22 Kasım 2026, 23.59**; bütün final issue'ları **6 Aralık 2026, 23.59**'a kadar bitmiş ve `main`'e birleşmiş.
 - Final sunumu: vizeden sonra (tarih henüz belli değil).
 
 ## Öncelik seviyeleri
@@ -56,7 +56,7 @@ Ekipçe 17 Ekim 2026'da kararlaştırıldı. Gerekçeler ve alternatifler: [docs
 | Kod düzeni | ESLint + Prettier |
 | Kod içi adlar | İngilizce (commit mesajları ve yorumlar Türkçe olabilir) |
 | Web push | ~~Firebase Cloud Messaging~~ yapılmayacak (15 Kasım kararı; bildirim e-postayla) |
-| Gerçek zamanlı | Socket.IO: final kapsamında değil, ileride yapılabilir (B14) |
+| Gerçek zamanlı | Socket.IO: final kapsamında değil, final raporunda gelecek planı |
 | Dağıtım | Docker Compose (yerel), Render veya Railway (demo) [P2] |
 
 ### Sürüm kuralı
@@ -284,7 +284,7 @@ Ayrıntılı görev listesi, saatler, bağımlılıklar ve finale kalanlar: **[d
 | Eda | edabassbayan | `eda` | Eşleştirme motoru (matris, Haversine, findMatches, OSRM yol mesafesi) ve Leaflet harita bileşenleri |
 | Barış | barisay0 | `baris` | Eşleştirme testleri, yarıçap genişletme (M3), e-posta servisi ve otomatik bildirim; rapor birleştirme |
 
-**Final görevleri (15 Kasım):** 35 görev GitHub issue olarak açık (#34–#71, "Final sunumu" kilometre taşı). **Son tarih: 6 Aralık 2026, 23.59.** B14 (Socket.IO) ileride yapılabilir, N7 (web push) yapılmayacak. Kişi başı ~22–24 saat. Ömer: giriş/JWT, şema, CI, performans testi, yayına alma, admin backend'i. Deniz: frontend sayfaları. Eda: eşleştirme, harita (yol rotası dahil), talep backend'i (sahiplik, taleplerim, süre dolumu). Barış: bildirimler, bağışçı yanıtları, gizlilik ve mesafe deneyi. Ayrıntı ve sıra: [docs/GOREV_DAGILIMI.md](docs/GOREV_DAGILIMI.md#final-görevleri-15-kasım).
+**Final görevleri (21 Kasım son hali):** 31 görev GitHub issue olarak açık ("Final sunumu" kilometre taşı). **İlk yapılacaklar 22 Kasım 2026, 23.59; hepsi 6 Aralık 2026, 23.59.** Ömer (20,5 sa): koordinasyon, PR incelemeleri, git, final raporu; kodda C1, D1, X3, admin (B13 + F11), R1 ve son kontrol T3. Deniz (18,2 sa): frontend sayfaları ve harita cilası. Eda (17,5 sa): eşleştirme (X2, M7), yol rotası (H5), mesafe deneyi (M9) ve talep servisi (B10, B11, B12, B17). Barış (19,4 sa): kabul/ret (N4+N5), talep edene bildirim (N8), bağış yapıldı (M8), bağışçı paneli (B5, F9), F14, N2, B18, B16. Çok dalgalı bildirim ve Socket.IO final raporunda "5. Conclusions" bölümünde gelecek planı olarak anlatılır. Ayrıntı, aşamalar ve son tarihler: [docs/GOREV_DAGILIMI.md](docs/GOREV_DAGILIMI.md#final-görevleri-15-kasım).
 
 Vize kapsamı kararları (19 Ekim; 25 Ekim'de güncellendi): vizede projenin tamamı yerine somut ve çalışan bir parça gösterilecek.
 - **25 Ekim akşamı kod dondurulur** (önceden 1 Kasım). Vize yalnızca rapor; 26 Ekim – 8 Kasım rapora ayrıldı.
@@ -314,8 +314,12 @@ Vize kapsamı kararları (19 Ekim; 25 Ekim'de güncellendi): vizede projenin tam
 | 2–7 Kasım | Vize haftası | Dokunulmaz |
 | 8 Kasım | Son kontrol | Format, içindekiler, kaynakça, PDF; gerekiyorsa 5–6 slayt |
 | 9 Kasım | Teslim | Vize raporu |
-| 15 Kasım | Final planı | Final görevleri issue olarak dağıtıldı |
-| 6 Aralık 23.59 | Final kodu | Bütün final issue'ları bitmiş ve birleşmiş |
+| 15 Kasım | Final planı | Final görevleri issue olarak dağıtıldı (21 Kasım'da son hali) |
+| 22 Kasım 23.59 | Aşama 1 | İlk yapılacaklar: C1, F3, B10, B17, B5 |
+| 26 Kasım 23.59 | Aşama 2 | N4+N5, D1, F12, F13, F15, H4, B11, B12, B18, B16 |
+| 30 Kasım 23.59 | Aşama 3 | B13, F5, F10, X2, M7, N8, M8, F14 |
+| 3 Aralık 23.59 | Aşama 4 | F11, X3, F8, H5, M9, F9, N2 |
+| 6 Aralık 23.59 | Final kodu | R1, T3; bütün final issue'ları bitmiş ve birleşmiş, kod dondurulur |
 
 **25 Ekim (kod dondurma) kontrol listesi:**
 - [x] Bağışçı kaydı ve konum seçimi çalışıyor
