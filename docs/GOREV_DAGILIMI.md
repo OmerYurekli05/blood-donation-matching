@@ -382,6 +382,8 @@ Kapsamdan tamamen çıkarılanlar (raporda anılmaz): web push / Firebase (N7), 
 
 ## Rapor
 
+### Vize raporu (teslim edildi, 9 Kasım)
+
 Rapor yükü iş dağılımına sayılmaz, herkes kendi alanını yazar. Şablon: CEN317 Interim Report (İngilizce). Vizede bilerek yapılmayanlar (giriş, e-postadan kabul/ret, bağışçı paneli) "5. Future Improvements" bölümünde **plan olarak** anlatılır. Hocanın üç zorunlu gereksinimi Bölüm 4'te ekran görüntüsü, kod eki ve test çıktısıyla gösterilir.
 
 | Bölüm | Kim |
@@ -390,7 +392,14 @@ Rapor yükü iş dağılımına sayılmaz, herkes kendi alanını yazar. Şablon
 | 2. Relevant Studies and Literature Review | Eda (algoritmalar ağırlıklı), herkes 1–2 kaynak ekler |
 | 3. Project Materials | Herkes kendi alanının alt bölümünü yazar |
 | 4. Current State of the Project | Herkes kendi ekran görüntüleri ve açıklaması |
-| 5. Future Improvements | Ortak, yukarıdaki "Final sunumuna kalanlar" tablosundan |
+| 5. Future Improvements | Ortak, o günkü "Final sunumuna kalanlar" listesinden (21 Kasım'da yerini "Final görevleri" bölümü aldı) |
 | About the Authors and Author Contributions | Herkes kendi paragrafı |
 | Appendices (kod ekleri, klasör yapısı) | Herkes kendi kod parçası |
 | Birleştirme, format, kaynakça (APA 7), içindekiler, şekil/tablo numaraları | Barış |
+
+### Final raporu
+
+Şablon: `docs/report/CEN317_Final_Report_Sablon.docx`. Bölümler vizeden farklı: "4. The Project" (sistem nasıl çalışıyor, hangi sonuçlar alındı) ve "5. Conclusions" (sonuç ve gelecek planı). Final raporunu **Ömer** hazırlar ve birleştirir; herkes kendi issue'su bitince o alanın ekran görüntüsünü, kısa açıklamasını ve rapora girecek kod parçasını Ömer'e verir.
+
+- **4. The Project:** uçtan uca akışın ekran görüntüleri (T3), mesafe deneyi tablosu (M9), README'deki gereksinim tablosu (R1).
+- **5. Conclusions:** final kapsamından çıkarılan çok dalgalı bildirim ve canlı durum (Socket.IO) gelecek planı olarak anlatılır (bkz. [İleride yapılabilecekler](#ileride-yapılabilecekler-final-raporu-5-conclusions)).
