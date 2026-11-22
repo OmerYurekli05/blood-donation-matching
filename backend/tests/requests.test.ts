@@ -168,7 +168,7 @@ describe("POST /api/requests", () => {
     expect(diffMs).toBe(48 * 60 * 60 * 1000);
   });
 
-  it("talebi şimdilik demo talep eden hesabına yazar (sahiplik B10'da)", async () => {
+  it("talebi oturumdaki talep edenin hesabına kaydeder (B10)", async () => {
     const { request } = (await (await postRequest(validBody)).json()) as BloodRequestResponse;
     const saved = await prisma.bloodRequest.findUniqueOrThrow({ where: { id: request.id } });
     expect(saved.requesterId).toBe(demoRequesterId);
@@ -675,4 +675,61 @@ describe("Kimlik doğrulama ve rol kontrolü (B4): talep uçları", () => {
       expect((await getAuthed(url)).status).toBe(200);
     },
   );
+});
+
+describe("Talep sahipliği ve başkasının talebinde 404 (B10)", () => {
+  let otherRequesterId: string;
+  let otherRequesterToken: string;
+  let otherRequestId: string;
+
+  beforeAll(async () => {
+    const other = await prisma.user.create({
+      data: {
+        name: "Başka Talep Eden",
+        email: "b10-other-requester@requests.test",
+        passwordHash: "test",
+        role: "requester",
+      },
+    });
+    otherRequesterId = other.id;
+    otherRequesterToken = signToken({ id: other.id, role: "requester" });
+
+    const res = await postRequest(validBody, authHeader(otherRequesterToken));
+    const json = (await res.json()) as BloodRequestResponse;
+    otherRequestId = json.request.id;
+  });
+
+  it("talebi oluşturan kullanıcının ID'si ile kaydeder", async () => {
+    const saved = await prisma.bloodRequest.findUniqueOrThrow({ where: { id: otherRequestId } });
+    expect(saved.requesterId).toBe(otherRequesterId);
+  });
+
+  it("talebin sahibi GET /api/requests/:id ve /matches uçlarından 200 alır", async () => {
+    const reqRes = await getAuthed(`${baseUrl}/requests/${otherRequestId}`, otherRequesterToken);
+    expect(reqRes.status).toBe(200);
+
+    const matchRes = await getAuthed(
+      `${baseUrl}/requests/${otherRequestId}/matches`,
+      otherRequesterToken,
+    );
+    expect(matchRes.status).toBe(200);
+  });
+
+  it("başka bir requester'ın talebine erişmeye çalışıldığında 404 NOT_FOUND döner", async () => {
+    // demoRequesterId, otherRequestId'nin sahibi değil
+    const reqRes = await getAuthed(`${baseUrl}/requests/${otherRequestId}`, requesterToken);
+    expect(reqRes.status).toBe(404);
+    expect(await reqRes.json()).toEqual({
+      error: { code: "NOT_FOUND", message: "Talep bulunamadı." },
+    });
+
+    const matchRes = await getAuthed(
+      `${baseUrl}/requests/${otherRequestId}/matches`,
+      requesterToken,
+    );
+    expect(matchRes.status).toBe(404);
+    expect(await matchRes.json()).toEqual({
+      error: { code: "NOT_FOUND", message: "Talep bulunamadı." },
+    });
+  });
 });
