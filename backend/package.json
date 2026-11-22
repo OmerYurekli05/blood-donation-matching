@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "email:demo": "tsx src/scripts/send-sample-email.ts",
+    "requests:expire": "tsx src/scripts/expire-requests.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:setup": "prisma migrate deploy && prisma generate",

@@ -38,7 +38,7 @@ export function toBloodRequestDto(
   };
 }
 
-// Vizede giriş yok: bütün talepler seed'deki demo talep eden hesabına yazılır.
+// Oturum açılmamışsa veya testlerde geriye dönük uyumluluk için demo hesabı kullanılır.
 async function getDemoRequesterId(): Promise<string> {
   const user = await prisma.user.findUnique({
     where: { email: DEMO_REQUESTER_EMAIL },
@@ -57,10 +57,13 @@ async function getDemoRequesterId(): Promise<string> {
 // 2. İlk OSRM_CANDIDATE_LIMIT (5) adayın koordinatlarıyla OSRM'den yol mesafesi alınır (getRoadDistances)
 //    ve adaylar yol mesafesine göre yeniden sıralanır (applyRoadDistances). OSRM hata verse veya zaman aşımına
 //    uğrasa da talep bozulmaz, Haversine mesafelerine dönülür.
-// 3. Tek veritabanı işleminde talep ve eşleşmeler kaydedilir.
+// 3. Tek veritabanı işleminde talep ve eşleşmeler kaydedilir (sahiplik requesterId'ye yazılır, B10).
 // 4. Eşleşen en iyi K bağışçıya e-posta bildirimi gönderilir (N3).
-export async function createRequest(input: CreateRequestInput): Promise<BloodRequestDto> {
-  const requesterId = await getDemoRequesterId();
+export async function createRequest(
+  input: CreateRequestInput,
+  requesterId?: string,
+): Promise<BloodRequestDto> {
+  const finalRequesterId = requesterId ?? (await getDemoRequesterId());
   const createdAt = new Date();
 
   // 1. Müsait ve uyumlu bağışçıları oku ve findMatches çağır (veritabanı işleminin dışında)
@@ -88,7 +91,7 @@ export async function createRequest(input: CreateRequestInput): Promise<BloodReq
     const created = await tx.bloodRequest.create({
       data: {
         ...input,
-        requesterId,
+        requesterId: finalRequesterId,
         createdAt,
         expiresAt: new Date(createdAt.getTime() + REQUEST_TTL_MS),
         searchRadiusKm: matchResult.searchRadiusKm,
@@ -121,12 +124,16 @@ export async function createRequest(input: CreateRequestInput): Promise<BloodReq
 }
 
 // Talep detayındaki harita ve sıralı liste bu yanıttan çizilir. Bağışçının telefonu ve
-// e-postası dönmez (docs/API.md).
-export async function getRequestMatches(id: string): Promise<MatchesResponse> {
+// e-postası dönmez (docs/API.md). Başkasının talebinde veya talep yoksa 404 NOT_FOUND döner (B10).
+export async function getRequestMatches(
+  id: string,
+  requesterId?: string,
+): Promise<MatchesResponse> {
   const request = await prisma.bloodRequest.findUnique({
     where: { id },
     select: {
       id: true,
+      requesterId: true,
       searchRadiusKm: true,
       matches: {
         orderBy: { rank: "asc" },
@@ -134,7 +141,7 @@ export async function getRequestMatches(id: string): Promise<MatchesResponse> {
       },
     },
   });
-  if (!request) {
+  if (!request || (requesterId && request.requesterId !== requesterId)) {
     throw new HttpError(404, "NOT_FOUND", "Talep bulunamadı.");
   }
 
@@ -161,10 +168,13 @@ export async function getRequestMatches(id: string): Promise<MatchesResponse> {
   };
 }
 
-export async function getRequest(id: string): Promise<BloodRequestDto> {
+// Talebi döner. Başkasının talebinde veya talep yoksa 404 NOT_FOUND döner (B10).
+export async function getRequest(id: string, requesterId?: string): Promise<BloodRequestDto> {
   const request = await prisma.bloodRequest.findUnique({ where: { id }, include: withMatchCount });
-  if (!request) {
+  if (!request || (requesterId && request.requesterId !== requesterId)) {
     throw new HttpError(404, "NOT_FOUND", "Talep bulunamadı.");
   }
   return toBloodRequestDto(request);
 }
+
+export { closeExpiredRequests, startExpirationJob } from "./expiration.ts";
