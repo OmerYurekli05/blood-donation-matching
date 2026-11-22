@@ -83,6 +83,33 @@ export interface MatchesResponse {
   matches: MatchDto[];
 }
 
+export interface DonorMatchRequestDto {
+  id: string;
+  patientBloodType: BloodType;
+  unitsNeeded: number;
+  hospitalName: string;
+  latitude: number;
+  longitude: number;
+  urgency: Urgency;
+  status: RequestStatus;
+  createdAt: string;
+  expiresAt: string;
+}
+
+export interface DonorMatchDto {
+  id: string;
+  status: MatchStatus;
+  rank: number;
+  distanceKm: number;
+  roadDistanceKm: number | null;
+  notifiedAt: string | null;
+  request: DonorMatchRequestDto;
+}
+
+export interface DonorMatchesResponse {
+  matches: DonorMatchDto[];
+}
+
 export interface HealthResponse {
   status: "ok";
   time: string;

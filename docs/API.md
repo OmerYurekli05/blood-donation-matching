@@ -331,19 +331,144 @@ Korumalı, yalnızca talebin sahibi olan `requester`. Talep detayı sayfasındak
 
 ---
 
-## Final uç noktaları (taslak)
+## Final uç noktaları
 
-Vizede yazılmaz. Ayrıntıları finale geçerken bu belgeye eklenir; şimdilik yer ayırmak ve isim çakışmasını önlemek için listelenmiştir.
+Aşağıdaki tablo final kapsamında eklenen ve eklenecek uçları özetler. Uygulanan uçların ayrıntılı istek/yanıt sözleşmeleri tablonun altında yer alır.
 
 | Metot ve yol | Ne yapar | Kim |
 | --- | --- | --- |
 | `GET /api/requests` | Kendi taleplerimi listele | `requester` |
 | `PATCH /api/requests/:id/status` | Talebi kapat ya da iptal et | `requester` (sahibi) |
-| `GET /api/donors/me`, `PUT /api/donors/me` | Bağışçı profili | `donor` |
-| `PATCH /api/donors/me/availability` | Müsaitlik anahtarı | `donor` |
-| `GET /api/donors/me/matches` | Bağışçıya gelen talepler | `donor` |
+| `GET /api/donors/me`, `PUT /api/donors/me` | Bağışçı profili (B5) | `donor` |
+| `PATCH /api/donors/me/availability` | Müsaitlik anahtarı (B5) | `donor` |
+| `GET /api/donors/me/matches` | Bağışçıya gelen talepler (B5) | `donor` |
 | `GET /api/matches/respond?token=...&answer=accept\|decline` | E-postadaki butondan kabul / ret (imzalı token, giriş gerekmez) | Herkes (token ile) |
 | `GET /api/admin/users`, `GET /api/admin/requests`, `DELETE /api/admin/requests/:id`, `GET /api/admin/stats` | Yönetim | `admin` |
+
+---
+
+### `GET /api/donors/me`
+
+Korumalı, yalnızca `donor`. Oturumdaki bağışçının kullanıcı ve profil bilgilerini döner.
+
+**200**
+
+```json
+{
+  "user": {
+    "id": "cm4k2x9v00003ld8a1b2c3d4",
+    "name": "Ayşe Yılmaz",
+    "email": "ayse@example.com",
+    "phone": "+905551112233",
+    "role": "donor",
+    "createdAt": "2026-10-20T09:15:00.000Z",
+    "donor": {
+      "bloodType": "O_NEG",
+      "latitude": 37.0017,
+      "longitude": 35.3289,
+      "isAvailable": true,
+      "gender": "female",
+      "birthDate": "1999-04-12",
+      "lastDonationDate": "2026-05-20"
+    }
+  }
+}
+```
+
+**Hatalar:** `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND`
+
+---
+
+### `PUT /api/donors/me`
+
+Korumalı, yalnızca `donor`. Bağışçının profil alanlarını kısmi olarak günceller. Tüm alanlar isteğe bağlıdır ancak en az bir alan gönderilmelidir. Sözleşmede olmayan alanlar (örn. `email`, `role`, `isAvailable`) kabul edilmez.
+
+**İstek**
+
+```json
+{
+  "name": "Ayşe Kaya",
+  "phone": "+905559998877",
+  "bloodType": "O_POS",
+  "latitude": 37.0125,
+  "longitude": 35.3412,
+  "gender": "female",
+  "birthDate": "1999-04-12",
+  "lastDonationDate": "2026-08-15"
+}
+```
+
+| Alan | Tip | Kural |
+| --- | --- | --- |
+| `name` | metin | İsteğe bağlı, 2–100 karakter |
+| `phone` | metin \| `null` | İsteğe bağlı, en fazla 20 karakter (`null` veya boş metin alanı temizler) |
+| `bloodType` | `BloodType` | İsteğe bağlı |
+| `latitude` | sayı | İsteğe bağlı, −90…90 |
+| `longitude` | sayı | İsteğe bağlı, −180…180 |
+| `gender` | `Gender` \| `null` | İsteğe bağlı |
+| `birthDate` | tarih (`YYYY-MM-DD`) \| `null` | İsteğe bağlı |
+| `lastDonationDate` | tarih (`YYYY-MM-DD`) \| `null` | İsteğe bağlı |
+
+**200**: Güncellenmiş kullanıcı ve bağışçı profili (`GET /api/donors/me` ile aynı `{ "user": { ... } }` biçiminde).
+
+**Hatalar:** `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND`
+
+---
+
+### `PATCH /api/donors/me/availability`
+
+Korumalı, yalnızca `donor`. Bağışçının müsaitlik durumunu (`isAvailable`) açar veya kapatır. `false` yapılan bağışçı yeni açılan kan taleplerinde eşleşmez.
+
+**İstek**
+
+```json
+{ "isAvailable": false }
+```
+
+| Alan | Tip | Kural |
+| --- | --- | --- |
+| `isAvailable` | boolean | Zorunlu (`true` ya da `false`) |
+
+**200**: Güncellenmiş kullanıcı ve bağışçı profili (`GET /api/donors/me` ile aynı `{ "user": { ... } }` biçiminde).
+
+**Hatalar:** `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND`
+
+---
+
+### `GET /api/donors/me/matches`
+
+Korumalı, yalnızca `donor`. Bağışçıya bildirim gitmiş (`notified`, `accepted`, `declined`, `donated`) eşleşmeleri `notifiedAt` azalan sırada (en yeni önce) döner. `pending` ve `expired` eşleşmeler listelenmez. Talep edenin adı, e-postası ve telefonu bu yanıtta yer almaz.
+
+**200**
+
+```json
+{
+  "matches": [
+    {
+      "id": "cm4k3a1c90009ld8i9j0k1l2",
+      "status": "notified",
+      "rank": 1,
+      "distanceKm": 2.4,
+      "roadDistanceKm": 3.1,
+      "notifiedAt": "2026-10-25T14:30:02.000Z",
+      "request": {
+        "id": "cm4k3a1b20007ld8e5f6g7h8",
+        "patientBloodType": "A_POS",
+        "unitsNeeded": 2,
+        "hospitalName": "Balcalı Hastanesi",
+        "latitude": 37.0602,
+        "longitude": 35.3597,
+        "urgency": "critical",
+        "status": "open",
+        "createdAt": "2026-10-25T14:30:00.000Z",
+        "expiresAt": "2026-10-27T14:30:00.000Z"
+      }
+    }
+  ]
+}
+```
+
+**Hatalar:** `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND`
 
 ---
 
@@ -357,7 +482,9 @@ Bu belgedeki gövdeler `shared/src/` içinde şu adlarla tanımlanır; frontend 
 | `registerSchema` | `POST /api/auth/register`, kayıt formu (F4) |
 | `loginSchema` | `POST /api/auth/login`, giriş formu (F3) |
 | `createRequestSchema` | `POST /api/requests`, talep oluştur formu (F6) |
-| `AuthResponse`, `UserDto`, `BloodRequestDto`, `MatchDto`, `MatchesResponse`, `ApiError` tipleri | Yanıt tipleri; frontend'in API istemcisi (F2) bunları kullanır |
+| `updateDonorProfileSchema` | `PUT /api/donors/me`, bağışçı profili (B5, F5) |
+| `updateAvailabilitySchema` | `PATCH /api/donors/me/availability`, müsaitlik anahtarı (B5, F5) |
+| `AuthResponse`, `MeResponse`, `UserDto`, `BloodRequestDto`, `MatchDto`, `MatchesResponse`, `DonorMatchDto`, `DonorMatchesResponse`, `ApiError` tipleri | Yanıt tipleri; frontend'in API istemcisi (F2) bunları kullanır |
 
 ## Veritabanına yansıyan eklemeler
 
