@@ -3,7 +3,8 @@ import { useMutation } from "@tanstack/react-query";
 import {
   BLOOD_TYPES,
   BLOOD_TYPE_LABELS,
-  registerSchema,
+  GENDERS,
+  GENDER_LABELS,
   type AuthResponse,
   type BloodType,
   type RegisterInput,
@@ -12,6 +13,7 @@ import LocationPicker, { type Coordinates } from "@/components/LocationPicker";
 import { apiClient } from "@/api/client";
 import { getApiErrorMessage } from "@/api/errors";
 import { useAuth } from "@/context/AuthContext";
+import { buildRegisterInput } from "./registerUtils";
 
 export default function Register() {
   const { loginWithResponse } = useAuth();
@@ -21,6 +23,9 @@ export default function Register() {
   const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
   const [bloodType, setBloodType] = useState<BloodType>("A_POS");
+  const [gender, setGender] = useState<string>("");
+  const [birthDate, setBirthDate] = useState<string>("");
+  const [lastDonationDate, setLastDonationDate] = useState<string>("");
   const [selectedLocation, setSelectedLocation] = useState<Coordinates | null>(null);
   const [validationError, setValidationError] = useState("");
 
@@ -38,26 +43,20 @@ export default function Register() {
     event.preventDefault();
     setValidationError("");
 
-    if (!selectedLocation) {
-      setValidationError("Lütfen haritadan konumunuzu seçin.");
-      return;
-    }
-
-    const result = registerSchema.safeParse({
+    const result = buildRegisterInput({
       name,
       email,
       password,
-      ...(phone.trim() ? { phone } : {}),
-      role: "donor",
-      donor: {
-        bloodType,
-        latitude: selectedLocation.latitude,
-        longitude: selectedLocation.longitude,
-      },
+      phone,
+      bloodType,
+      gender,
+      birthDate,
+      lastDonationDate,
+      selectedLocation,
     });
 
     if (!result.success) {
-      setValidationError(result.error.issues[0]?.message ?? "Bilgileri kontrol edin.");
+      setValidationError(result.error);
       return;
     }
 
@@ -146,7 +145,7 @@ export default function Register() {
             />
           </div>
 
-          <div className="space-y-2 sm:col-span-2">
+          <div className="space-y-2">
             <label htmlFor="bloodType" className="block text-sm font-medium">
               Kan Grubu *
             </label>
@@ -163,6 +162,55 @@ export default function Register() {
               ))}
             </select>
           </div>
+
+          <div className="space-y-2">
+            <label htmlFor="gender" className="block text-sm font-medium">
+              Cinsiyet (isteğe bağlı)
+            </label>
+            <select
+              id="gender"
+              value={gender}
+              onChange={(event) => setGender(event.target.value)}
+              className="w-full rounded-lg border border-input bg-background p-3"
+            >
+              <option value="">Belirtmek istemiyorum</option>
+              {GENDERS.map((type) => (
+                <option key={type} value={type}>
+                  {GENDER_LABELS[type]}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-2">
+            <label htmlFor="birthDate" className="block text-sm font-medium">
+              Doğum Tarihi (isteğe bağlı)
+            </label>
+            <input
+              id="birthDate"
+              type="date"
+              value={birthDate}
+              onChange={(event) => setBirthDate(event.target.value)}
+              className="w-full rounded-lg border border-input bg-background p-3"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label htmlFor="lastDonationDate" className="block text-sm font-medium">
+              Son Bağış Tarihi (isteğe bağlı)
+            </label>
+            <input
+              id="lastDonationDate"
+              type="date"
+              value={lastDonationDate}
+              onChange={(event) => setLastDonationDate(event.target.value)}
+              className="w-full rounded-lg border border-input bg-background p-3"
+            />
+          </div>
+
+          <p className="text-xs text-muted-foreground sm:col-span-2">
+            Bu bilgiler yalnızca bağışa uygun olup olmadığınızı hesaplamak için kullanılır.
+          </p>
         </div>
 
         <LocationPicker
