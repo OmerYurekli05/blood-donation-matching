@@ -17,7 +17,10 @@ vi.mock("@/components/LocationPicker", () => ({
   default: () => <div data-testid="location-picker" />,
 }));
 
-function renderRegisterPage(authValue?: Partial<AuthContextType>): string {
+function renderRegisterPage(
+  authValue?: Partial<AuthContextType>,
+  initialEntries: string[] = ["/register"],
+): string {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -36,7 +39,7 @@ function renderRegisterPage(authValue?: Partial<AuthContextType>): string {
   return renderToStaticMarkup(
     <QueryClientProvider client={queryClient}>
       <AuthContext.Provider value={defaultAuth}>
-        <MemoryRouter>
+        <MemoryRouter initialEntries={initialEntries}>
           <Register />
         </MemoryRouter>
       </AuthContext.Provider>
@@ -44,7 +47,7 @@ function renderRegisterPage(authValue?: Partial<AuthContextType>): string {
   );
 }
 
-describe("F12: Bağışçı Kayıt Alanları (Register.test.tsx)", () => {
+describe("F12 & F13: Kayıt Sayfası ve Rol Seçimi (Register.test.tsx)", () => {
   const fixedReferenceDate = new Date("2026-11-22T12:00:00Z");
 
   const baseFormData: RegisterFormData = {
@@ -57,6 +60,75 @@ describe("F12: Bağışçı Kayıt Alanları (Register.test.tsx)", () => {
   };
 
   describe("registerUtils Birim Testleri", () => {
+    describe("F13: Requester Rolü Doğrulama Testleri", () => {
+      it("requester için donor alanı içermeyen payload oluşturur", () => {
+        const result = buildRegisterInput({
+          role: "requester",
+          name: "Mehmet Kaya",
+          email: "mehmet@example.com",
+          password: "Guclu.Sifre1",
+          phone: "05551112233",
+        });
+
+        expect(result.success).toBe(true);
+        if (result.success) {
+          expect(result.data.role).toBe("requester");
+          expect("donor" in result.data).toBe(false);
+          expect(result.data.name).toBe("Mehmet Kaya");
+          expect(result.data.email).toBe("mehmet@example.com");
+          expect(result.data.phone).toBe("05551112233");
+        }
+      });
+
+      it("requester için telefon isteğe bağlıdır, boşken gönderilmez", () => {
+        const result = buildRegisterInput({
+          role: "requester",
+          name: "Mehmet Kaya",
+          email: "mehmet@example.com",
+          password: "Guclu.Sifre1",
+          phone: "  ",
+        });
+
+        expect(result.success).toBe(true);
+        if (result.success) {
+          expect(result.data.role).toBe("requester");
+          expect("donor" in result.data).toBe(false);
+          expect(result.data.phone).toBeUndefined();
+        }
+      });
+
+      it("requester için konum veya kan grubu zorunlu değildir", () => {
+        const result = buildRegisterInput({
+          role: "requester",
+          name: "Mehmet Kaya",
+          email: "mehmet@example.com",
+          password: "Guclu.Sifre1",
+          selectedLocation: null,
+          bloodType: undefined,
+        });
+
+        expect(result.success).toBe(true);
+      });
+
+      it("requester için geçersiz e-posta veya kısa şifre hata verir", () => {
+        const invalidEmailResult = buildRegisterInput({
+          role: "requester",
+          name: "Mehmet Kaya",
+          email: "gecersiz-email",
+          password: "Guclu.Sifre1",
+        });
+        expect(invalidEmailResult.success).toBe(false);
+
+        const shortPasswordResult = buildRegisterInput({
+          role: "requester",
+          name: "Mehmet Kaya",
+          email: "mehmet@example.com",
+          password: "123",
+        });
+        expect(shortPasswordResult.success).toBe(false);
+      });
+    });
+
     describe("isValidCalendarDate Takvim Doğrulaması", () => {
       it("geçerli takvim tarihlerini kabul eder", () => {
         expect(isValidCalendarDate("2024-02-29")).toBe(true); // artık yıl
@@ -232,7 +304,7 @@ describe("F12: Bağışçı Kayıt Alanları (Register.test.tsx)", () => {
       expect(result.success).toBe(true);
     });
 
-    it("konum seçilmemişse hata döner", () => {
+    it("konum seçilmemişse donor için hata döner", () => {
       const result = buildRegisterInput({
         ...baseFormData,
         selectedLocation: null,
@@ -245,42 +317,58 @@ describe("F12: Bağışçı Kayıt Alanları (Register.test.tsx)", () => {
     });
   });
 
-  describe("Register Sayfası Render Testleri", () => {
-    it("başlık ve form alanlarını gösterir", () => {
+  describe("Register Sayfası Render ve Rol Seçimi Testleri", () => {
+    it("varsayılan olarak bağışçı rolünü başlatır ve donor alanlarını gösterir", () => {
       const html = renderRegisterPage();
       expect(html).toContain("Gönüllü Bağışçı Kaydı");
+      expect(html).toContain("Bağışçı olmak istiyorum");
+      expect(html).toContain("Kan talep etmek istiyorum");
+
+      expect(html).toContain('id="role-donor"');
+      expect(html).toContain('id="role-requester"');
+
+      // donor alanları render edilir
+      expect(html).toContain('id="bloodType"');
+      expect(html).toContain('id="gender"');
+      expect(html).toContain('id="birthDate"');
+      expect(html).toContain('id="lastDonationDate"');
+      expect(html).toContain('data-testid="location-picker"');
+      expect(html).toContain(
+        "Bu bilgiler yalnızca bağışa uygun olup olmadığınızı hesaplamak için kullanılır.",
+      );
+      expect(html).toContain("Bağışçı Olarak Kaydol");
+    });
+
+    it("URL'de ?role=requester olduğunda requester rolünü başlatır ve donor alanlarını gizler", () => {
+      const html = renderRegisterPage(undefined, ["/register?role=requester"]);
+
+      expect(html).toContain("Kan Talep Eden Kaydı");
+      expect(html).toContain("Acil kan talebinde bulunmak için bilgilerinizi doldurun.");
+      expect(html).toContain("Talep Eden Olarak Kaydol");
+
+      // Ortak alanlar render edilir
       expect(html).toContain('id="name"');
       expect(html).toContain('id="email"');
       expect(html).toContain('id="password"');
       expect(html).toContain('id="phone"');
-      expect(html).toContain('id="bloodType"');
-    });
 
-    it("yeni eklenen cinsiyet, doğum tarihi ve son bağış tarihi alanlarını içerir", () => {
-      const html = renderRegisterPage();
-      expect(html).toContain('id="gender"');
-      expect(html).toContain("Cinsiyet (isteğe bağlı)");
-      expect(html).toContain("Belirtmek istemiyorum");
-      expect(html).toContain("Erkek");
-      expect(html).toContain("Kadın");
-
-      expect(html).toContain('id="birthDate"');
-      expect(html).toContain("Doğum Tarihi (isteğe bağlı)");
-
-      expect(html).toContain('id="lastDonationDate"');
-      expect(html).toContain("Son Bağış Tarihi (isteğe bağlı)");
-    });
-
-    it("isteğe bağlı bağışçı alanlarının altındaki bilgilendirme metnini içerir", () => {
-      const html = renderRegisterPage();
-      expect(html).toContain(
+      // Donor alanları gizlenir
+      expect(html).not.toContain('id="bloodType"');
+      expect(html).not.toContain('id="gender"');
+      expect(html).not.toContain('id="birthDate"');
+      expect(html).not.toContain('id="lastDonationDate"');
+      expect(html).not.toContain('data-testid="location-picker"');
+      expect(html).not.toContain(
         "Bu bilgiler yalnızca bağışa uygun olup olmadığınızı hesaplamak için kullanılır.",
       );
     });
 
-    it("kayıt butonunu içerir", () => {
-      const html = renderRegisterPage();
-      expect(html).toContain("Bağışçı Olarak Kaydol");
+    it("kayıt butonunu rol seçimine göre doğru metinle içerir", () => {
+      const donorHtml = renderRegisterPage(undefined, ["/register"]);
+      expect(donorHtml).toContain("Bağışçı Olarak Kaydol");
+
+      const requesterHtml = renderRegisterPage(undefined, ["/register?role=requester"]);
+      expect(requesterHtml).toContain("Talep Eden Olarak Kaydol");
     });
   });
 });

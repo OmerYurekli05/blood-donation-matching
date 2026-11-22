@@ -6,8 +6,9 @@ export interface RegisterFormData {
   email: string;
   password: string;
   phone?: string;
-  bloodType: BloodType;
-  selectedLocation: Coordinates | null;
+  role?: "donor" | "requester";
+  bloodType?: BloodType;
+  selectedLocation?: Coordinates | null;
   gender?: string; // "" | "male" | "female"
   birthDate?: string; // YYYY-MM-DD or ""
   lastDonationDate?: string; // YYYY-MM-DD or ""
@@ -75,17 +76,51 @@ export function isFutureDate(dateStr: string, referenceDate: Date = new Date()):
 }
 
 /**
- * Bağışçı kayıt formu verilerini doğrular ve registerSchema'ya uygun payload üretir.
- * İsteğe bağlı alanlar boş ise payload'a dahil edilmez (boş string gönderilmez).
+ * Kayıt formu verilerini doğrular ve role göre registerSchema'ya uygun payload üretir.
+ * - requester için: { name, email, password, phone?, role: "requester" } döner, donor alanı içermez.
+ * - donor için: donor nesnesi zorunludur; boş bırakılan isteğe bağlı alanlar hariç tutulur.
  */
 export function buildRegisterInput(
   data: RegisterFormData,
   referenceDate: Date = new Date(),
 ): { success: true; data: RegisterInput } | { success: false; error: string } {
+  const role = data.role ?? "donor";
+  const trimmedPhone = data.phone?.trim();
+
+  if (role === "requester") {
+    const parseResult = registerSchema.safeParse({
+      name: data.name,
+      email: data.email,
+      password: data.password,
+      ...(trimmedPhone ? { phone: trimmedPhone } : {}),
+      role: "requester",
+    });
+
+    if (!parseResult.success) {
+      return {
+        success: false,
+        error: parseResult.error.issues[0]?.message ?? "Bilgileri kontrol edin.",
+      };
+    }
+
+    return {
+      success: true,
+      data: parseResult.data,
+    };
+  }
+
+  // donor rolü doğrulaması
   if (!data.selectedLocation) {
     return {
       success: false,
       error: "Lütfen haritadan konumunuzu seçin.",
+    };
+  }
+
+  if (!data.bloodType) {
+    return {
+      success: false,
+      error: "Lütfen kan grubunuzu seçin.",
     };
   }
 
@@ -146,8 +181,6 @@ export function buildRegisterInput(
   if (trimmedLastDonationDate) {
     donorPayload.lastDonationDate = trimmedLastDonationDate;
   }
-
-  const trimmedPhone = data.phone?.trim();
 
   const parseResult = registerSchema.safeParse({
     name: data.name,

@@ -26,13 +26,13 @@ function renderNavBar(authValue: Partial<AuthContextType>): string {
   );
 }
 
-describe("F3: NavBar Bileşeni (NavBar.test.tsx)", () => {
-  it("oturum kapalıyken Giriş Yap ve Bağışçı Kaydı linklerini gösterir", () => {
+describe("F3 & F13: NavBar Bileşeni (NavBar.test.tsx)", () => {
+  it("oturum kapalıyken Giriş Yap ve Kayıt Ol linklerini gösterir", () => {
     const html = renderNavBar({ isAuthenticated: false, user: null });
 
     expect(html).toContain("Ana Sayfa");
     expect(html).toContain("Giriş Yap");
-    expect(html).toContain("Bağışçı Kaydı");
+    expect(html).toContain("Kayıt Ol");
     expect(html).toContain("Talep Oluştur");
     expect(html).not.toContain("Çıkış Yap");
   });
@@ -55,7 +55,7 @@ describe("F3: NavBar Bileşeni (NavBar.test.tsx)", () => {
     expect(html).toContain("Talep Oluştur");
     expect(html).toContain("Çıkış Yap");
     expect(html).not.toContain("Giriş Yap");
-    expect(html).not.toContain("Bağışçı Kaydı");
+    expect(html).not.toContain("Kayıt Ol");
   });
 
   it("donor oturumu açıkken Talep Oluştur linkini göstermez", () => {
