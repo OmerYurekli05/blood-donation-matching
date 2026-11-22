@@ -27,15 +27,19 @@ const passwordSchema = z
   .min(8, { error: "Şifre en az 8 karakter olmalı." })
   .max(72, { error: "Şifre en fazla 72 karakter olabilir." });
 
+const nameSchema = z
+  .string({ error: "Ad gerekli." })
+  .trim()
+  .min(2, { error: "Ad en az 2 karakter olmalı." })
+  .max(100, { error: "Ad en fazla 100 karakter olabilir." });
+
+const phoneSchema = z.string().trim().max(20, { error: "Telefon en fazla 20 karakter olabilir." });
+
 const userFields = {
-  name: z
-    .string({ error: "Ad gerekli." })
-    .trim()
-    .min(2, { error: "Ad en az 2 karakter olmalı." })
-    .max(100, { error: "Ad en fazla 100 karakter olabilir." }),
+  name: nameSchema,
   email: emailSchema,
   password: passwordSchema,
-  phone: z.string().trim().max(20, { error: "Telefon en fazla 20 karakter olabilir." }).optional(),
+  phone: phoneSchema.optional(),
 };
 
 export const donorProfileSchema = z.strictObject({
@@ -82,3 +86,24 @@ export const createRequestSchema = z.strictObject({
   urgency: urgencySchema,
 });
 export type CreateRequestInput = z.infer<typeof createRequestSchema>;
+
+export const updateDonorProfileSchema = z
+  .strictObject({
+    name: nameSchema.optional(),
+    phone: phoneSchema.nullable().optional(),
+    bloodType: bloodTypeSchema.optional(),
+    latitude: latitudeSchema.optional(),
+    longitude: longitudeSchema.optional(),
+    gender: genderSchema.nullable().optional(),
+    birthDate: dateSchema.nullable().optional(),
+    lastDonationDate: dateSchema.nullable().optional(),
+  })
+  .refine((data) => Object.values(data).some((value) => value !== undefined), {
+    error: "En az bir alan gönderilmelidir.",
+  });
+export type UpdateDonorProfileInput = z.infer<typeof updateDonorProfileSchema>;
+
+export const updateAvailabilitySchema = z.strictObject({
+  isAvailable: z.boolean({ error: "Müsaitlik durumu true ya da false olmalı." }),
+});
+export type UpdateAvailabilityInput = z.infer<typeof updateAvailabilitySchema>;

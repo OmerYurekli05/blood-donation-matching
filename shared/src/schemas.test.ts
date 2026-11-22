@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { createRequestSchema, registerSchema } from "./schemas.ts";
+import {
+  createRequestSchema,
+  registerSchema,
+  updateAvailabilitySchema,
+  updateDonorProfileSchema,
+} from "./schemas.ts";
 
 describe("registerSchema", () => {
   const base = { name: "Ayşe Yılmaz", email: " Ayse@Example.com ", password: "Guclu.Sifre1" };
@@ -53,5 +58,39 @@ describe("createRequestSchema", () => {
 
   it("gösterim biçimindeki kan grubunu ('A+') reddeder", () => {
     expect(createRequestSchema.safeParse({ ...valid, patientBloodType: "A+" }).success).toBe(false);
+  });
+});
+
+describe("updateDonorProfileSchema", () => {
+  it("tek bir geçerli alanı kabul eder", () => {
+    expect(updateDonorProfileSchema.safeParse({ name: "  Yeni Ad  " }).success).toBe(true);
+    expect(updateDonorProfileSchema.safeParse({ bloodType: "O_NEG" }).success).toBe(true);
+    expect(
+      updateDonorProfileSchema.safeParse({ phone: null, lastDonationDate: null }).success,
+    ).toBe(true);
+  });
+
+  it("boş nesneyi reddeder", () => {
+    const r = updateDonorProfileSchema.safeParse({});
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0]?.message).toBe("En az bir alan gönderilmelidir.");
+  });
+
+  it("bilinmeyen alanları (strictObject) reddeder", () => {
+    expect(updateDonorProfileSchema.safeParse({ email: "a@b.com" }).success).toBe(false);
+    expect(updateDonorProfileSchema.safeParse({ isAvailable: false }).success).toBe(false);
+  });
+});
+
+describe("updateAvailabilitySchema", () => {
+  it("boolean isAvailable değerini kabul eder", () => {
+    expect(updateAvailabilitySchema.safeParse({ isAvailable: true }).success).toBe(true);
+    expect(updateAvailabilitySchema.safeParse({ isAvailable: false }).success).toBe(true);
+  });
+
+  it("boolean olmayan veya ek alan içeren gövdeyi reddeder", () => {
+    expect(updateAvailabilitySchema.safeParse({}).success).toBe(false);
+    expect(updateAvailabilitySchema.safeParse({ isAvailable: "true" }).success).toBe(false);
+    expect(updateAvailabilitySchema.safeParse({ isAvailable: true, extra: 1 }).success).toBe(false);
   });
 });
