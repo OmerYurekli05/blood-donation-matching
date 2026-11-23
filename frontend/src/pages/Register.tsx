@@ -34,6 +34,7 @@ export default function Register() {
   const [birthDate, setBirthDate] = useState<string>("");
   const [lastDonationDate, setLastDonationDate] = useState<string>("");
   const [selectedLocation, setSelectedLocation] = useState<Coordinates | null>(null);
+  const [hasConsent, setHasConsent] = useState(false);
   const [validationError, setValidationError] = useState("");
 
   const registerMutation = useMutation({
@@ -54,6 +55,10 @@ export default function Register() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setValidationError("");
+    if (!hasConsent) {
+      setValidationError("Devam etmek için açık rıza onayı gerekli.");
+      return;
+    }
 
     const result = buildRegisterInput({
       role,
@@ -298,7 +303,31 @@ export default function Register() {
             )}
           </>
         )}
-
+        <div className="flex items-start gap-3 rounded-lg border border-border p-4">
+          <input
+            id="kvkk-consent"
+            type="checkbox"
+            checked={hasConsent}
+            onChange={(event) => setHasConsent(event.target.checked)}
+            className="mt-1 h-4 w-4 shrink-0"
+          />
+          <div className="space-y-2 text-sm">
+            <label htmlFor="kvkk-consent" className="cursor-pointer">
+              Kişisel verilerimin (konum, kan grubu ve sağlık bilgileri) kan bağışı eşleştirmesi
+              amacıyla işlenmesine açık rıza veriyorum.
+            </label>
+            <p>
+              <a
+                href="/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-blue-600 underline"
+              >
+                Aydınlatma metni
+              </a>
+            </p>
+          </div>
+        </div>
         {validationError && (
           <p role="alert" className="text-sm text-red-600">
             {validationError}
