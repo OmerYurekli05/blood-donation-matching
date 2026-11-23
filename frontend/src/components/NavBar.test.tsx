@@ -65,6 +65,7 @@ describe("F8: NavBar Bileşeni (NavBar.test.tsx)", () => {
     expect(html).toContain("Çıkış Yap");
     expect(html).not.toContain("Giriş Yap");
     expect(html).not.toContain("Kayıt Ol");
+    expect(html).not.toContain("Kayıt Ol");
   });
 
   it("donor oturumu açıkken Talep Oluştur linkini göstermez", () => {

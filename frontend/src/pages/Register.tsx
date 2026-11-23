@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useNavigate, useSearchParams } from "react-router";
 import { useMutation } from "@tanstack/react-query";
 import {
   BLOOD_TYPES,
@@ -17,6 +18,12 @@ import { buildRegisterInput } from "./registerUtils";
 
 export default function Register() {
   const { loginWithResponse } = useAuth();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  const [role, setRole] = useState<"donor" | "requester">(() =>
+    searchParams.get("role") === "requester" ? "requester" : "donor",
+  );
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -36,6 +43,11 @@ export default function Register() {
     },
     onSuccess: (data) => {
       loginWithResponse(data);
+      if (data.user.role === "requester") {
+        void navigate("/requests/new");
+      } else {
+        void navigate("/donor");
+      }
     },
   });
 
@@ -44,6 +56,7 @@ export default function Register() {
     setValidationError("");
 
     const result = buildRegisterInput({
+      role,
       name,
       email,
       password,
@@ -66,9 +79,13 @@ export default function Register() {
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Gönüllü Bağışçı Kaydı</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Kan bağışçısı olmak için bilgilerinizi doldurun ve haritadan konumunuzu seçin.
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+          {role === "donor" ? "Gönüllü Bağışçı Kaydı" : "Kan Talep Eden Kaydı"}
+        </h1>
+        <p className="mt-1 text-muted-foreground">
+          {role === "donor"
+            ? "Kan bağışçısı olmak için bilgilerinizi doldurun ve haritadan konumunuzu seçin."
+            : "Acil kan talebinde bulunmak için bilgilerinizi doldurun."}
         </p>
       </div>
 
@@ -76,6 +93,49 @@ export default function Register() {
         onSubmit={handleSubmit}
         className="space-y-6 rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm"
       >
+        <fieldset className="space-y-3">
+          <legend className="text-sm font-semibold">Kayıt Türü</legend>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label
+              htmlFor="role-donor"
+              className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-colors ${role === "donor"
+                  ? "border-blue-600 bg-blue-50/50 dark:bg-blue-950/20"
+                  : "border-border hover:bg-muted/50"
+                }`}
+            >
+              <input
+                type="radio"
+                id="role-donor"
+                name="role"
+                value="donor"
+                checked={role === "donor"}
+                onChange={() => setRole("donor")}
+                className="h-4 w-4 text-blue-600 focus:ring-blue-500"
+              />
+              <span className="text-sm font-medium">Bağışçı olmak istiyorum</span>
+            </label>
+
+            <label
+              htmlFor="role-requester"
+              className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-colors ${role === "requester"
+                  ? "border-blue-600 bg-blue-50/50 dark:bg-blue-950/20"
+                  : "border-border hover:bg-muted/50"
+                }`}
+            >
+              <input
+                type="radio"
+                id="role-requester"
+                name="role"
+                value="requester"
+                checked={role === "requester"}
+                onChange={() => setRole("requester")}
+                className="h-4 w-4 text-blue-600 focus:ring-blue-500"
+              />
+              <span className="text-sm font-medium">Kan talep etmek istiyorum</span>
+            </label>
+          </div>
+        </fieldset>
+
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <label htmlFor="name" className="block text-sm font-medium">
@@ -145,88 +205,96 @@ export default function Register() {
             />
           </div>
 
-          <div className="space-y-2">
-            <label htmlFor="bloodType" className="block text-sm font-medium">
-              Kan Grubu *
-            </label>
-            <select
-              id="bloodType"
-              value={bloodType}
-              onChange={(event) => setBloodType(event.target.value as BloodType)}
-              className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
-            >
-              {BLOOD_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {BLOOD_TYPE_LABELS[type]}
-                </option>
-              ))}
-            </select>
-          </div>
+          {role === "donor" && (
+            <>
+              <div className="space-y-2">
+                <label htmlFor="bloodType" className="block text-sm font-medium">
+                  Kan Grubu *
+                </label>
+                <select
+                  id="bloodType"
+                  value={bloodType}
+                  onChange={(event) => setBloodType(event.target.value as BloodType)}
+                  className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
+                >
+                  {BLOOD_TYPES.map((type) => (
+                    <option key={type} value={type}>
+                      {BLOOD_TYPE_LABELS[type]}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-          <div className="space-y-2">
-            <label htmlFor="gender" className="block text-sm font-medium">
-              Cinsiyet (isteğe bağlı)
-            </label>
-            <select
-              id="gender"
-              value={gender}
-              onChange={(event) => setGender(event.target.value)}
-              className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
-            >
-              <option value="">Belirtmek istemiyorum</option>
-              {GENDERS.map((type) => (
-                <option key={type} value={type}>
-                  {GENDER_LABELS[type]}
-                </option>
-              ))}
-            </select>
-          </div>
+              <div className="space-y-2">
+                <label htmlFor="gender" className="block text-sm font-medium">
+                  Cinsiyet (isteğe bağlı)
+                </label>
+                <select
+                  id="gender"
+                  value={gender}
+                  onChange={(event) => setGender(event.target.value)}
+                  className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
+                >
+                  <option value="">Belirtmek istemiyorum</option>
+                  {GENDERS.map((type) => (
+                    <option key={type} value={type}>
+                      {GENDER_LABELS[type]}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-          <div className="space-y-2">
-            <label htmlFor="birthDate" className="block text-sm font-medium">
-              Doğum Tarihi (isteğe bağlı)
-            </label>
-            <input
-              id="birthDate"
-              type="date"
-              value={birthDate}
-              onChange={(event) => setBirthDate(event.target.value)}
-              className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
-            />
-          </div>
+              <div className="space-y-2">
+                <label htmlFor="birthDate" className="block text-sm font-medium">
+                  Doğum Tarihi (isteğe bağlı)
+                </label>
+                <input
+                  id="birthDate"
+                  type="date"
+                  value={birthDate}
+                  onChange={(event) => setBirthDate(event.target.value)}
+                  className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
+                />
+              </div>
 
-          <div className="space-y-2">
-            <label htmlFor="lastDonationDate" className="block text-sm font-medium">
-              Son Bağış Tarihi (isteğe bağlı)
-            </label>
-            <input
-              id="lastDonationDate"
-              type="date"
-              value={lastDonationDate}
-              onChange={(event) => setLastDonationDate(event.target.value)}
-              className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
-            />
-          </div>
+              <div className="space-y-2">
+                <label htmlFor="lastDonationDate" className="block text-sm font-medium">
+                  Son Bağış Tarihi (isteğe bağlı)
+                </label>
+                <input
+                  id="lastDonationDate"
+                  type="date"
+                  value={lastDonationDate}
+                  onChange={(event) => setLastDonationDate(event.target.value)}
+                  className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
+                />
+              </div>
 
-          <p className="text-xs text-muted-foreground sm:col-span-2">
-            Bu bilgiler yalnızca bağışa uygun olup olmadığınızı hesaplamak için kullanılır.
-          </p>
+              <p className="text-xs text-muted-foreground sm:col-span-2">
+                Bu bilgiler yalnızca bağışa uygun olup olmadığınızı hesaplamak için kullanılır.
+              </p>
+            </>
+          )}
         </div>
 
-        <LocationPicker
-          value={selectedLocation}
-          onChange={setSelectedLocation}
-          label="Bağışçı Konumu *"
-          helperText="Bulunduğunuz konumu haritadan seçin."
-          pinColor="#2563eb"
-          height="300px"
-        />
+        {role === "donor" && (
+          <>
+            <LocationPicker
+              value={selectedLocation}
+              onChange={setSelectedLocation}
+              label="Bağışçı Konumu *"
+              helperText="Bulunduğunuz konumu haritadan seçin."
+              pinColor="#2563eb"
+              height="300px"
+            />
 
-        {selectedLocation && (
-          <p className="rounded-lg bg-muted/50 p-3 text-sm">
-            Seçilen koordinatlar: {selectedLocation.latitude.toFixed(6)},{" "}
-            {selectedLocation.longitude.toFixed(6)}
-          </p>
+            {selectedLocation && (
+              <p className="rounded-lg bg-muted/50 p-3 text-sm">
+                Seçilen koordinatlar: {selectedLocation.latitude.toFixed(6)},{" "}
+                {selectedLocation.longitude.toFixed(6)}
+              </p>
+            )}
+          </>
         )}
 
         {validationError && (
@@ -252,7 +320,11 @@ export default function Register() {
           disabled={registerMutation.isPending}
           className="w-full rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-50 min-h-[44px] text-base"
         >
-          {registerMutation.isPending ? "Kaydediliyor..." : "Bağışçı Olarak Kaydol"}
+          {registerMutation.isPending
+            ? "Kaydediliyor..."
+            : role === "donor"
+              ? "Bağışçı Olarak Kaydol"
+              : "Talep Eden Olarak Kaydol"}
         </button>
       </form>
     </div>
