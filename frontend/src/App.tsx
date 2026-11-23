@@ -4,6 +4,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import Home from "@/pages/Home";
 import Login from "@/pages/Login";
 import Register from "@/pages/Register";
+import Privacy from "@/pages/Privacy";
 import CreateRequest from "@/pages/CreateRequest";
 import RequestDetail from "@/pages/RequestDetail";
 import MyRequests from "@/pages/MyRequests";
@@ -16,6 +17,7 @@ const router = createBrowserRouter([
       { path: "/", element: <Home /> },
       { path: "/login", element: <Login /> },
       { path: "/register", element: <Register /> },
+      { path: "/privacy", element: <Privacy /> },
       {
         element: <ProtectedRoute allowedRoles={["requester"]} />,
         children: [
