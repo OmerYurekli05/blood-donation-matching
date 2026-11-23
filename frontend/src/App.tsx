@@ -24,9 +24,7 @@ const router = createBrowserRouter([
       },
       {
         element: <ProtectedRoute allowedRoles={["donor"]} />,
-        children: [
-          { path: "/donor", element: <DonorDashboard /> },
-        ],
+        children: [{ path: "/donor", element: <DonorDashboard /> }],
       },
     ],
   },

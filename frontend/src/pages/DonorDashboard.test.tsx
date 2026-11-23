@@ -5,38 +5,36 @@ import DonorDashboard from "./DonorDashboard";
 import { apiClient } from "@/api/client";
 
 vi.mock("@/components/LocationPicker", () => ({
-    default: () => null,
+  default: () => null,
 }));
 
 vi.mock("@/api/client", () => ({
-    apiClient: {
-        get: vi.fn(),
-        patch: vi.fn(),
-    },
+  apiClient: {
+    get: vi.fn(),
+    patch: vi.fn(),
+  },
 }));
 
 describe("DonorDashboard", () => {
-    beforeEach(() => {
-        vi.clearAllMocks();
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("shows loading message while fetching donor profile", () => {
+    vi.mocked(apiClient.get).mockReturnValue(new Promise(() => {}));
+
+    const queryClient = new QueryClient({
+      defaultOptions: {
+        queries: { retry: false },
+      },
     });
 
-    it("shows loading message while fetching donor profile", () => {
-        vi.mocked(apiClient.get).mockReturnValue(
-            new Promise(() => { }),
-        );
+    const html = renderToStaticMarkup(
+      <QueryClientProvider client={queryClient}>
+        <DonorDashboard />
+      </QueryClientProvider>,
+    );
 
-        const queryClient = new QueryClient({
-            defaultOptions: {
-                queries: { retry: false },
-            },
-        });
-
-        const html = renderToStaticMarkup(
-            <QueryClientProvider client={queryClient}>
-                <DonorDashboard />
-            </QueryClientProvider>,
-        );
-
-        expect(html).toContain("Bağışçı bilgileri yükleniyor...");
-    });
+    expect(html).toContain("Bağışçı bilgileri yükleniyor...");
+  });
 });
