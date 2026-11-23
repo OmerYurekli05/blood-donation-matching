@@ -6,6 +6,7 @@ import Login from "@/pages/Login";
 import Register from "@/pages/Register";
 import CreateRequest from "@/pages/CreateRequest";
 import RequestDetail from "@/pages/RequestDetail";
+import DonorDashboard from "@/pages/DonorDashboard";
 
 const router = createBrowserRouter([
   {
@@ -19,6 +20,12 @@ const router = createBrowserRouter([
         children: [
           { path: "/requests/new", element: <CreateRequest /> },
           { path: "/requests/:id", element: <RequestDetail /> },
+        ],
+      },
+      {
+        element: <ProtectedRoute allowedRoles={["donor"]} />,
+        children: [
+          { path: "/donor", element: <DonorDashboard /> },
         ],
       },
     ],
