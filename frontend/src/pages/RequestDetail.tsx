@@ -84,8 +84,8 @@ export default function RequestDetail() {
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6">
       <div className="space-y-2">
-        <Link to="/" className="text-sm font-medium text-blue-600 hover:underline">
-          ← Ana Sayfaya Dön
+        <Link to="/requests" className="text-sm font-medium text-blue-600 hover:underline">
+          ← Taleplerime dön
         </Link>
 
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Kan Talebi Detayı</h1>
