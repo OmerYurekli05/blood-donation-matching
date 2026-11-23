@@ -98,10 +98,11 @@ export default function Register() {
           <div className="grid gap-3 sm:grid-cols-2">
             <label
               htmlFor="role-donor"
-              className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-colors ${role === "donor"
+              className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-colors ${
+                role === "donor"
                   ? "border-blue-600 bg-blue-50/50 dark:bg-blue-950/20"
                   : "border-border hover:bg-muted/50"
-                }`}
+              }`}
             >
               <input
                 type="radio"
@@ -117,10 +118,11 @@ export default function Register() {
 
             <label
               htmlFor="role-requester"
-              className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-colors ${role === "requester"
+              className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-colors ${
+                role === "requester"
                   ? "border-blue-600 bg-blue-50/50 dark:bg-blue-950/20"
                   : "border-border hover:bg-muted/50"
-                }`}
+              }`}
             >
               <input
                 type="radio"
