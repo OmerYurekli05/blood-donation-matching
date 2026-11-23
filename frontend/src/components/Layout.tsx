@@ -3,11 +3,11 @@ import NavBar from "./NavBar";
 
 export default function Layout() {
   return (
-    <>
+    <div className="flex min-h-screen flex-col">
       <NavBar />
-      <main>
+      <main className="flex-1 overflow-x-hidden">
         <Outlet />
       </main>
-    </>
+    </div>
   );
 }

@@ -44,7 +44,7 @@ export default function RequestDetail() {
 
   if (!id) {
     return (
-      <div className="mx-auto max-w-4xl p-6">
+      <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
         <p role="alert" className="text-red-600">
           Talep kimliği bulunamadı.
         </p>
@@ -54,7 +54,7 @@ export default function RequestDetail() {
 
   if (isPending) {
     return (
-      <div className="mx-auto max-w-4xl p-6">
+      <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
         <p role="status">Talep bilgileri yükleniyor...</p>
       </div>
     );
@@ -62,7 +62,7 @@ export default function RequestDetail() {
 
   if (isError) {
     return (
-      <div className="mx-auto max-w-4xl space-y-4 p-6">
+      <div className="mx-auto max-w-4xl space-y-4 px-4 py-6 sm:px-6">
         <h1 className="text-2xl font-bold">Talep Detayı</h1>
         <p role="alert" className="text-red-600">
           {getApiErrorMessage(error)}
@@ -70,7 +70,7 @@ export default function RequestDetail() {
         <button
           type="button"
           onClick={() => void refetch()}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-white"
+          className="rounded-lg bg-blue-600 px-4 py-2.5 text-white min-h-[44px]"
         >
           Tekrar Dene
         </button>
@@ -82,27 +82,27 @@ export default function RequestDetail() {
   const sortedMatches = matchesData ? [...matchesData.matches].sort((a, b) => a.rank - b.rank) : [];
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6">
+    <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6">
       <div className="space-y-2">
         <Link to="/" className="text-sm font-medium text-blue-600 hover:underline">
           ← Ana Sayfaya Dön
         </Link>
 
-        <h1 className="text-3xl font-bold tracking-tight">Kan Talebi Detayı</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Kan Talebi Detayı</h1>
 
-        <p className="text-muted-foreground">Talep numarası: {request.id}</p>
+        <p className="text-muted-foreground break-all text-sm">Talep numarası: {request.id}</p>
       </div>
 
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-2xl font-bold">{request.hospitalName}</h2>
+          <h2 className="text-xl sm:text-2xl font-bold">{request.hospitalName}</h2>
 
           <span className="rounded-full bg-muted px-4 py-2 text-sm font-semibold">
             {REQUEST_STATUS_LABELS[request.status]}
           </span>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           <DetailItem
             label="İhtiyaç Duyulan Kan Grubu"
             value={BLOOD_TYPE_LABELS[request.patientBloodType]}
@@ -124,29 +124,35 @@ export default function RequestDetail() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-        <h2 className="mb-4 text-xl font-semibold">Hastane Konumu</h2>
+      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
+        <h2 className="mb-4 text-lg sm:text-xl font-semibold">Hastane Konumu</h2>
 
-        <p className="text-sm text-muted-foreground">Enlem: {request.latitude.toFixed(6)}</p>
-
-        <p className="text-sm text-muted-foreground">Boylam: {request.longitude.toFixed(6)}</p>
+        <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+          <span>Enlem: {request.latitude.toFixed(6)}</span>
+          <span>Boylam: {request.longitude.toFixed(6)}</span>
+        </div>
 
         <a
           href={`https://www.google.com/maps/search/?api=1&query=${request.latitude},${request.longitude}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-4 inline-block rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700"
+          className="mt-4 inline-flex items-center rounded-lg bg-blue-600 px-4 py-2.5 font-medium text-white hover:bg-blue-700 min-h-[44px]"
         >
           Konumu Haritada Aç
         </a>
       </div>
 
-      {/* H2: Sonuç Haritası (Talep, Bağışçılar ve Arama Yarıçapı) */}
-      <ResultMap request={request} matches={sortedMatches} />
+      {/* H2: Sonuç Haritası */}
+      <ResultMap
+        request={request}
+        matches={sortedMatches}
+        height="300px"
+        className="[&_.map-wrapper]:md:h-[420px]"
+      />
 
       {/* Eşleşen Bağışçılar */}
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-        <h2 className="mb-1 text-xl font-semibold">Eşleşen Bağışçılar</h2>
+      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
+        <h2 className="mb-1 text-lg sm:text-xl font-semibold">Eşleşen Bağışçılar</h2>
         <p className="mb-4 text-sm text-muted-foreground">
           En yakın adaylar için OSRM ile yol mesafesi ve tahmini süre hesaplanır; diğerleri kuş
           uçuşudur.
@@ -166,7 +172,7 @@ export default function RequestDetail() {
             <button
               type="button"
               onClick={() => void refetchMatches()}
-              className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700"
+              className="rounded-lg bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700 min-h-[44px]"
             >
               Tekrar Dene
             </button>
@@ -185,7 +191,7 @@ export default function RequestDetail() {
               <div key={match.id} className="rounded-xl border border-border bg-muted/30 p-4">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white shrink-0">
                       {match.rank}
                     </span>
                     <span className="font-semibold">{match.donor.name}</span>
@@ -231,9 +237,9 @@ export default function RequestDetail() {
 
 function DetailItem({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-muted/50 p-4">
-      <p className="mb-1 text-sm text-muted-foreground">{label}</p>
-      <p className="text-lg font-semibold">{value}</p>
+    <div className="rounded-xl bg-muted/50 p-3.5">
+      <p className="mb-1 text-xs text-muted-foreground">{label}</p>
+      <p className="text-base font-semibold">{value}</p>
     </div>
   );
 }

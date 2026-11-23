@@ -57,19 +57,19 @@ export default function CreateRequest() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6">
+    <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
           Acil Kan Talebi Oluştur
         </h1>
-        <p className="mt-1 text-muted-foreground">
+        <p className="mt-1 text-sm text-muted-foreground">
           Hasta için acil kan talebi oluşturun ve en yakın uyumlu bağışçıları bulun.
         </p>
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-6 rounded-2xl border border-border bg-card p-6 shadow-sm"
+        className="space-y-6 rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm"
       >
         <div className="grid gap-4 sm:grid-cols-2">
           {/* Hasta Kan Grubu */}
@@ -81,7 +81,7 @@ export default function CreateRequest() {
               id="patientBloodType"
               value={patientBloodType}
               onChange={(event) => setPatientBloodType(event.target.value as BloodType)}
-              className="w-full rounded-lg border border-input bg-background p-3"
+              className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
             >
               {BLOOD_TYPES.map((type) => (
                 <option key={type} value={type}>
@@ -104,7 +104,7 @@ export default function CreateRequest() {
               value={unitsNeeded}
               onChange={(event) => setUnitsNeeded(event.target.value)}
               required
-              className="w-full rounded-lg border border-input bg-background p-3"
+              className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
               placeholder="1"
             />
           </div>
@@ -122,7 +122,7 @@ export default function CreateRequest() {
               required
               minLength={2}
               maxLength={150}
-              className="w-full rounded-lg border border-input bg-background p-3"
+              className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
               placeholder="Örn: Balcalı Hastanesi"
             />
           </div>
@@ -136,7 +136,7 @@ export default function CreateRequest() {
               id="urgency"
               value={urgency}
               onChange={(event) => setUrgency(event.target.value as Urgency)}
-              className="w-full rounded-lg border border-input bg-background p-3"
+              className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
             >
               {URGENCIES.map((u) => (
                 <option key={u} value={u}>
@@ -154,12 +154,14 @@ export default function CreateRequest() {
           label="Hastane / Talep Konumu *"
           helperText="Kanın ulaştırılacağı hastanenin veya kliniğin konumunu haritadan seçin."
           pinColor="#dc2626"
+          height="300px"
+          className="[&_[data-testid=map-container]]:md:!h-[400px]"
         />
 
         {hospitalLocation && (
-          <div className="mt-4 p-3 bg-muted/50 rounded-lg text-sm flex items-center justify-between">
+          <div className="mt-4 p-3 bg-muted/50 rounded-lg text-sm flex flex-wrap items-center justify-between gap-2">
             <span className="text-muted-foreground">Seçilen Hastane Konumu:</span>
-            <span className="font-mono font-medium text-foreground">
+            <span className="font-mono font-medium text-foreground break-all">
               {hospitalLocation.latitude.toFixed(6)}, {hospitalLocation.longitude.toFixed(6)}
             </span>
           </div>
@@ -182,7 +184,7 @@ export default function CreateRequest() {
         <button
           type="submit"
           disabled={createMutation.isPending}
-          className="w-full rounded-lg bg-red-600 px-5 py-3 font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+          className="w-full rounded-lg bg-red-600 px-5 py-3 font-semibold text-white hover:bg-red-700 disabled:opacity-50 min-h-[44px] text-base"
         >
           {createMutation.isPending ? "Oluşturuluyor..." : "Talep Oluştur"}
         </button>

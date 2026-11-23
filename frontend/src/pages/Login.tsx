@@ -1,9 +1,10 @@
-import { useState, useEffect, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { loginSchema } from "@bdm/shared";
 import { useAuth } from "@/context/AuthContext";
 import { getApiErrorMessage } from "@/api/errors";
 import { getSafeRedirectPath } from "./loginUtils";
+import { useEffect } from "react";
 
 export default function Login() {
   const [searchParams] = useSearchParams();
@@ -48,15 +49,17 @@ export default function Login() {
   }
 
   return (
-    <div className="mx-auto max-w-md space-y-6 p-6">
+    <div className="mx-auto max-w-md space-y-6 px-4 py-8 sm:px-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Giriş Yap</h1>
-        <p className="mt-1 text-muted-foreground">Hesabınıza erişmek için bilgilerinizi girin.</p>
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Giriş Yap</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Hesabınıza erişmek için bilgilerinizi girin.
+        </p>
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-6 rounded-2xl border border-border bg-card p-6 shadow-sm"
+        className="space-y-5 rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm"
       >
         <div className="space-y-4">
           <div className="space-y-2">
@@ -70,7 +73,7 @@ export default function Login() {
               onChange={(e) => setEmail(e.target.value)}
               required
               autoComplete="email"
-              className="w-full rounded-lg border border-input bg-background p-3"
+              className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
               placeholder="ornek@email.com"
             />
           </div>
@@ -86,7 +89,7 @@ export default function Login() {
               onChange={(e) => setPassword(e.target.value)}
               required
               autoComplete="current-password"
-              className="w-full rounded-lg border border-input bg-background p-3"
+              className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
               placeholder="Şifreniz"
             />
           </div>
@@ -107,7 +110,7 @@ export default function Login() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+          className="w-full rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-50 min-h-[44px] text-base"
         >
           {isSubmitting ? "Giriş yapılıyor..." : "Giriş Yap"}
         </button>

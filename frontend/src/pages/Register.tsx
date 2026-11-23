@@ -77,9 +77,9 @@ export default function Register() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6">
+    <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
           {role === "donor" ? "Gönüllü Bağışçı Kaydı" : "Kan Talep Eden Kaydı"}
         </h1>
         <p className="mt-1 text-muted-foreground">
@@ -91,7 +91,7 @@ export default function Register() {
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-6 rounded-2xl border border-border bg-card p-6 shadow-sm"
+        className="space-y-6 rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm"
       >
         <fieldset className="space-y-3">
           <legend className="text-sm font-semibold">Kayıt Türü</legend>
@@ -152,7 +152,7 @@ export default function Register() {
               minLength={2}
               maxLength={100}
               autoComplete="name"
-              className="w-full rounded-lg border border-input bg-background p-3"
+              className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
               placeholder="Adınız ve soyadınız"
             />
           </div>
@@ -168,7 +168,7 @@ export default function Register() {
               onChange={(event) => setEmail(event.target.value)}
               required
               autoComplete="email"
-              className="w-full rounded-lg border border-input bg-background p-3"
+              className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
               placeholder="ornek@email.com"
             />
           </div>
@@ -186,7 +186,7 @@ export default function Register() {
               minLength={8}
               maxLength={72}
               autoComplete="new-password"
-              className="w-full rounded-lg border border-input bg-background p-3"
+              className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
               placeholder="En az 8 karakter"
             />
           </div>
@@ -202,7 +202,7 @@ export default function Register() {
               onChange={(event) => setPhone(event.target.value)}
               maxLength={20}
               autoComplete="tel"
-              className="w-full rounded-lg border border-input bg-background p-3"
+              className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
               placeholder="05XXXXXXXXX"
             />
           </div>
@@ -217,7 +217,7 @@ export default function Register() {
                   id="bloodType"
                   value={bloodType}
                   onChange={(event) => setBloodType(event.target.value as BloodType)}
-                  className="w-full rounded-lg border border-input bg-background p-3"
+                  className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
                 >
                   {BLOOD_TYPES.map((type) => (
                     <option key={type} value={type}>
@@ -235,7 +235,7 @@ export default function Register() {
                   id="gender"
                   value={gender}
                   onChange={(event) => setGender(event.target.value)}
-                  className="w-full rounded-lg border border-input bg-background p-3"
+                  className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
                 >
                   <option value="">Belirtmek istemiyorum</option>
                   {GENDERS.map((type) => (
@@ -255,7 +255,7 @@ export default function Register() {
                   type="date"
                   value={birthDate}
                   onChange={(event) => setBirthDate(event.target.value)}
-                  className="w-full rounded-lg border border-input bg-background p-3"
+                  className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
                 />
               </div>
 
@@ -268,7 +268,7 @@ export default function Register() {
                   type="date"
                   value={lastDonationDate}
                   onChange={(event) => setLastDonationDate(event.target.value)}
-                  className="w-full rounded-lg border border-input bg-background p-3"
+                  className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
                 />
               </div>
 
@@ -287,6 +287,7 @@ export default function Register() {
               label="Bağışçı Konumu *"
               helperText="Bulunduğunuz konumu haritadan seçin."
               pinColor="#2563eb"
+              height="300px"
             />
 
             {selectedLocation && (
@@ -319,7 +320,7 @@ export default function Register() {
         <button
           type="submit"
           disabled={registerMutation.isPending}
-          className="w-full rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+          className="w-full rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-50 min-h-[44px] text-base"
         >
           {registerMutation.isPending
             ? "Kaydediliyor..."

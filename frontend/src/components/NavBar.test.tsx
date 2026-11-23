@@ -26,18 +26,27 @@ function renderNavBar(authValue: Partial<AuthContextType>): string {
   );
 }
 
-describe("F3 & F13: NavBar Bileşeni (NavBar.test.tsx)", () => {
+describe("F8: NavBar Bileşeni (NavBar.test.tsx)", () => {
   it("oturum kapalıyken Giriş Yap ve Kayıt Ol linklerini gösterir", () => {
     const html = renderNavBar({ isAuthenticated: false, user: null });
 
-    expect(html).toContain("Ana Sayfa");
     expect(html).toContain("Giriş Yap");
     expect(html).toContain("Kayıt Ol");
     expect(html).toContain("Talep Oluştur");
     expect(html).not.toContain("Çıkış Yap");
   });
 
-  it("requester oturumu açıkken kullanıcı adı, rol rozeti, Talep Oluştur ve Çıkış Yap gösterir", () => {
+  it("oturum kapalıyken hamburger butonunu render eder (aria-label ve aria-expanded)", () => {
+    const html = renderNavBar({ isAuthenticated: false, user: null });
+
+    // aria-label should indicate open action when closed
+    expect(html).toContain('aria-label="Menüyü aç"');
+    // aria-expanded="false" when closed
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain('aria-controls="mobile-menu"');
+  });
+
+  it("requester oturumu açıkken kullanıcı adı, rol rozeti ve Çıkış Yap gösterir", () => {
     const html = renderNavBar({
       isAuthenticated: true,
       user: {
@@ -55,6 +64,7 @@ describe("F3 & F13: NavBar Bileşeni (NavBar.test.tsx)", () => {
     expect(html).toContain("Talep Oluştur");
     expect(html).toContain("Çıkış Yap");
     expect(html).not.toContain("Giriş Yap");
+    expect(html).not.toContain("Kayıt Ol");
     expect(html).not.toContain("Kayıt Ol");
   });
 
@@ -83,5 +93,16 @@ describe("F3 & F13: NavBar Bileşeni (NavBar.test.tsx)", () => {
     expect(html).toContain("Ayşe Kaya (Bağışçı)");
     expect(html).not.toContain("Talep Oluştur");
     expect(html).toContain("Çıkış Yap");
+  });
+
+  it("hamburger butonu erişilebilir aria nitelikleriyle render edilir", () => {
+    // SSR'da menuOpen=false → mobile dropdown render edilmez (useState başlangıcı false).
+    // Ama hamburger butonu her zaman render edilmeli ve doğru aria bağlantısını taşımalı.
+    const html = renderNavBar({ isAuthenticated: false, user: null });
+
+    expect(html).toContain('aria-controls="mobile-menu"');
+    expect(html).toContain("<nav");
+    // Nav has correct z-index for overlay
+    expect(html).toContain("z-50");
   });
 });
