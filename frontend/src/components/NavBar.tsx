@@ -43,7 +43,7 @@ export default function NavBar() {
               Giriş Yap
             </Link>
             <Link to="/register" className="hover:underline">
-              Bağışçı Kaydı
+              Kayıt Ol
             </Link>
           </>
         )}
