@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Circle, MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 import L from "leaflet";
 import { BLOOD_TYPE_LABELS, URGENCY_LABELS, type BloodType, type Urgency } from "@bdm/shared";
@@ -15,6 +15,7 @@ export interface ResultMapDonor {
 export interface ResultMapMatch {
   id: string;
   rank: number;
+  status: string;
   distanceKm: number;
   roadDistanceKm: number | null;
   roadDurationMin: number | null;
@@ -23,6 +24,7 @@ export interface ResultMapMatch {
 }
 
 export interface ResultMapRequest {
+  id: string;
   latitude: number;
   longitude: number;
   hospitalName: string;
@@ -63,16 +65,19 @@ function createRequestPin() {
 /**
  * Bağışçı için mavi raptiye ikonu (içinde sıra numarasıyla)
  */
-function createDonorPin(rank: number) {
+function createDonorPin(rank: number, status: string) {
+  const isAccepted = status === "accepted" || status === "donated";
+  const color = isAccepted ? "#16A34A" : "#2563EB";
+
   return L.divIcon({
     className: "bdm-donor-pin",
     html: `
       <div style="position: relative; width: 32px; height: 40px; display: flex; flex-direction: column; align-items: center; cursor: pointer;">
-        <svg width="32" height="40" viewBox="0 0 34 42" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0px 3px 5px rgba(37,99,235,0.45));">
-          <path d="M17 0C7.61116 0 0 7.61116 0 17C0 27.25 14.875 40.5417 15.5417 41.125C16.375 41.875 17.625 41.875 18.4583 41.125C19.125 40.5417 34 27.25 34 17C34 7.61116 26.3888 0 17 0Z" fill="#2563EB"/>
+        <svg width="32" height="40" viewBox="0 0 34 42" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0px 3px 5px ${color}73);">
+          <path d="M17 0C7.61116 0 0 7.61116 0 17C0 27.25 14.875 40.5417 15.5417 41.125C16.375 41.875 17.625 41.875 18.4583 41.125C19.125 40.5417 34 27.25 34 17C34 7.61116 26.3888 0 17 0Z" fill="${color}"/>
           <circle cx="17" cy="16" r="7.5" fill="#FFFFFF"/>
         </svg>
-        <span style="position: absolute; top: 7px; left: 0; right: 0; text-align: center; font-size: 11px; font-weight: 800; color: #2563EB;">${rank}</span>
+        <span style="position: absolute; top: 7px; left: 0; right: 0; text-align: center; font-size: 11px; font-weight: 800; color: ${color};">${rank}</span>
       </div>
     `,
     iconSize: [32, 40],
@@ -92,8 +97,13 @@ function MapBoundsController({
   matches: readonly ResultMapMatch[];
 }) {
   const map = useMap();
+  const lastFittedRequestId = useRef<string | null>(null);
 
   useEffect(() => {
+    if (lastFittedRequestId.current === request.id) {
+      return;
+    }
+
     const points: [number, number][] = [
       [request.latitude, request.longitude],
       ...matches.map((m) => [m.donor.latitude, m.donor.longitude] as [number, number]),
@@ -105,6 +115,8 @@ function MapBoundsController({
       const bounds = L.latLngBounds(points);
       map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
     }
+
+    lastFittedRequestId.current = request.id;
   }, [map, request, matches]);
 
   return null;
@@ -143,30 +155,10 @@ export default function ResultMap({
     <div
       className={`overflow-hidden rounded-2xl border border-border bg-card shadow-sm ${className}`}
     >
-      {/* Harita Başlığı ve Lejant */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted/40 px-5 py-3">
-        <div className="flex items-center gap-2">
-          <MapPin className="h-5 w-5 text-red-600" />
-          <h3 className="font-semibold text-foreground">Eşleştirme Sonuç Haritası</h3>
-        </div>
-
-        {/* Görsel Açıklama (Lejant) */}
-        <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-muted-foreground">
-          <div className="flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-full bg-red-600 ring-2 ring-red-200" />
-            <span>Talep ({request.hospitalName})</span>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-full bg-blue-600 ring-2 ring-blue-200" />
-            <span>Bağışçılar ({matches.length})</span>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <span className="inline-block h-3 w-3 rounded-full border border-dashed border-red-500 bg-red-500/20" />
-            <span>Yarıçap ({request.searchRadiusKm} km)</span>
-          </div>
-        </div>
+      {/* Harita Başlığı */}
+      <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-5 py-3">
+        <MapPin className="h-5 w-5 text-red-600" />
+        <h3 className="font-semibold text-foreground">Eşleştirme Sonuç Haritası</h3>
       </div>
 
       {/* Harita Kapsayıcısı */}
@@ -227,7 +219,7 @@ export default function ResultMap({
             <Marker
               key={match.id}
               position={[match.donor.latitude, match.donor.longitude]}
-              icon={createDonorPin(match.rank)}
+              icon={createDonorPin(match.rank, match.status)}
             >
               <Popup>
                 <div className="space-y-1 p-1 text-xs">
@@ -241,19 +233,26 @@ export default function ResultMap({
                     <strong>Kan Grubu:</strong>{" "}
                     {BLOOD_TYPE_LABELS[match.donor.bloodType as BloodType] ?? match.donor.bloodType}
                   </p>
-                  <p>
-                    <strong>Kuş Uçuşu:</strong>{" "}
-                    {match.distanceKm.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} km
-                  </p>
-                  {match.roadDistanceKm !== null && (
+
+                  {match.roadDistanceKm !== null ? (
                     <p className="flex items-center gap-1 font-semibold text-emerald-700">
                       <Navigation className="h-3 w-3" />
                       <span>
                         Yol:{" "}
-                        {match.roadDistanceKm.toLocaleString("tr-TR", { maximumFractionDigits: 1 })}{" "}
+                        {match.roadDistanceKm.toLocaleString("tr-TR", {
+                          maximumFractionDigits: 1,
+                        })}{" "}
                         km
                         {match.roadDurationMin !== null ? ` (~${match.roadDurationMin} dk)` : ""}
                       </span>
+                    </p>
+                  ) : (
+                    <p>
+                      <strong>Kuş Uçuşu:</strong>{" "}
+                      {match.distanceKm.toLocaleString("tr-TR", {
+                        maximumFractionDigits: 1,
+                      })}{" "}
+                      km
                     </p>
                   )}
                 </div>
@@ -261,6 +260,29 @@ export default function ResultMap({
             </Marker>
           ))}
         </MapContainer>
+      </div>
+
+      {/* Harita Lejantı */}
+      <div className="flex flex-wrap items-center gap-4 border-t border-border bg-muted/40 px-5 py-3 text-xs font-medium text-muted-foreground">
+        <div className="flex items-center gap-1.5">
+          <span className="h-3 w-3 rounded-full bg-red-600 ring-2 ring-red-200" />
+          <span>Talep ({request.hospitalName})</span>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <span className="h-3 w-3 rounded-full bg-blue-600 ring-2 ring-blue-200" />
+          <span>Bağışçılar ({matches.length})</span>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <span className="h-3 w-3 rounded-full bg-green-600 ring-2 ring-green-200" />
+          <span>Kabul etti</span>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <span className="inline-block h-3 w-3 rounded-full border border-dashed border-red-500 bg-red-500/20" />
+          <span>Yarıçap ({request.searchRadiusKm} km)</span>
+        </div>
       </div>
     </div>
   );
