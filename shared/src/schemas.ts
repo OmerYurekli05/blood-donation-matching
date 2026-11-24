@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { bloodTypeSchema, genderSchema, urgencySchema } from "./enums.ts";
+import {
+  bloodTypeSchema,
+  genderSchema,
+  requestStatusSchema,
+  roleSchema,
+  urgencySchema,
+} from "./enums.ts";
 
 // İstek gövdeleri. Frontend formları ve backend doğrulaması aynı şemayı kullanır.
 // Kaynak: docs/API.md.
@@ -107,3 +113,37 @@ export const updateAvailabilitySchema = z.strictObject({
   isAvailable: z.boolean({ error: "Müsaitlik durumu true ya da false olmalı." }),
 });
 export type UpdateAvailabilityInput = z.infer<typeof updateAvailabilitySchema>;
+
+// --- Admin paneli (B13): liste sorgu parametreleri ---
+// Sorgu metni (?page=2) sayıya çevrilir. Verilmeyen değerler varsayılana düşer.
+
+export const ADMIN_PAGE_SIZE_DEFAULT = 20;
+export const ADMIN_PAGE_SIZE_MAX = 50;
+
+const paginationFields = {
+  page: z.coerce
+    .number({ error: "Sayfa bir sayı olmalı." })
+    .int({ error: "Sayfa tam sayı olmalı." })
+    .min(1, { error: "Sayfa en az 1 olmalı." })
+    .default(1),
+  limit: z.coerce
+    .number({ error: "Sayfa boyutu bir sayı olmalı." })
+    .int({ error: "Sayfa boyutu tam sayı olmalı." })
+    .min(1, { error: "Sayfa boyutu en az 1 olmalı." })
+    .max(ADMIN_PAGE_SIZE_MAX, {
+      error: `Sayfa boyutu en fazla ${ADMIN_PAGE_SIZE_MAX} olabilir.`,
+    })
+    .default(ADMIN_PAGE_SIZE_DEFAULT),
+};
+
+export const adminUsersQuerySchema = z.strictObject({
+  ...paginationFields,
+  role: roleSchema.optional(),
+});
+export type AdminUsersQuery = z.infer<typeof adminUsersQuerySchema>;
+
+export const adminRequestsQuerySchema = z.strictObject({
+  ...paginationFields,
+  status: requestStatusSchema.optional(),
+});
+export type AdminRequestsQuery = z.infer<typeof adminRequestsQuerySchema>;

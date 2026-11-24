@@ -110,6 +110,45 @@ export interface DonorMatchesResponse {
   matches: DonorMatchDto[];
 }
 
+// --- Admin paneli (B13) ---
+
+// Sayfalı liste yanıtı. pages, toplam sayfa sayısıdır (liste boşsa 0).
+export interface PaginatedResponse<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pages: number;
+}
+
+export interface AdminUserDto {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  role: Role;
+  createdAt: string;
+  // Yalnızca bağışçılarda dolu; talep eden ve admin için null.
+  donor: { bloodType: BloodType; isAvailable: boolean } | null;
+}
+
+export interface AdminRequestDto extends BloodRequestDto {
+  requester: { id: string; name: string; email: string };
+}
+
+export interface AdminStatsDto {
+  usersByRole: Record<Role, number>;
+  donorsByBloodType: Record<BloodType, number>;
+  availableDonors: number;
+  requestsByStatus: Record<RequestStatus, number>;
+  matchesByStatus: Record<MatchStatus, number>;
+  // (kabul eden + bağış yapan) / bildirimi gitmiş eşleşmeler; 0 ile 1 arası. Bildirim yoksa null.
+  acceptanceRate: number | null;
+  // Gönderilen e-posta / (gönderilen + başarısız); 0 ile 1 arası. Hiç gönderim yoksa null.
+  emailSuccessRate: number | null;
+  // Eşleşmelerin ortalama kuş uçuşu mesafesi (km, 1 basamak). Eşleşme yoksa null.
+  averageMatchDistanceKm: number | null;
+}
+
 export interface HealthResponse {
   status: "ok";
   time: string;

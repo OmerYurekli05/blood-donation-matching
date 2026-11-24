@@ -343,7 +343,7 @@ Aşağıdaki tablo final kapsamında eklenen ve eklenecek uçları özetler. Uyg
 | `PATCH /api/donors/me/availability` | Müsaitlik anahtarı (B5) | `donor` |
 | `GET /api/donors/me/matches` | Bağışçıya gelen talepler (B5) | `donor` |
 | `GET /api/matches/respond?token=...&answer=accept\|decline` | E-postadaki butondan kabul / ret (imzalı token, giriş gerekmez) | Herkes (token ile) |
-| `GET /api/admin/users`, `GET /api/admin/requests`, `DELETE /api/admin/requests/:id`, `GET /api/admin/stats` | Yönetim | `admin` |
+| `GET /api/admin/users`, `GET /api/admin/requests`, `DELETE /api/admin/requests/:id`, `GET /api/admin/stats` | Yönetim (B13) | `admin` |
 
 ---
 
@@ -472,6 +472,124 @@ Korumalı, yalnızca `donor`. Bağışçıya bildirim gitmiş (`notified`, `acce
 
 ---
 
+### Admin uçları (B13): ortak kurallar
+
+- Hepsi korumalı, yalnızca `admin`. Token yoksa `401 UNAUTHORIZED`, başka rolde `403 FORBIDDEN`.
+- Admin hesabı kayıt formundan açılamaz; seed oluşturur (`admin@seed.test`, şifre README'de).
+- Listeler sayfalıdır. Sorgu parametreleri: `page` (varsayılan 1, en az 1), `limit` (varsayılan 20, 1–50). Hatalı ya da bilinmeyen parametre `400 VALIDATION_ERROR` döner, `details[].path` parametrenin adıdır.
+- Sayfalı yanıt biçimi: `{ "items": [...], "total": 42, "page": 1, "pages": 3 }`. `total` süzgece uyan bütün kayıtların sayısı, `pages` = ⌈total / limit⌉ (liste boşsa 0). Son sayfadan sonrası hata değil, boş `items` döner.
+- Sıralama: en yeni kayıt önce (`createdAt` azalan).
+
+---
+
+### `GET /api/admin/users`
+
+Sorgu: `?page=&limit=&role=` (`role`: `donor` | `requester` | `admin`, isteğe bağlı).
+
+**200**
+
+```json
+{
+  "items": [
+    {
+      "id": "cm4k2x9v00003ld8a1b2c3d4",
+      "name": "Ayşe Yılmaz",
+      "email": "ayse@example.com",
+      "phone": "+905551112233",
+      "role": "donor",
+      "createdAt": "2026-10-25T14:00:00.000Z",
+      "donor": { "bloodType": "O_NEG", "isAvailable": true }
+    }
+  ],
+  "total": 22,
+  "page": 1,
+  "pages": 2
+}
+```
+
+`donor` yalnızca bağışçılarda dolu, diğer rollerde `null`. Şifre özeti hiçbir yanıtta yer almaz.
+
+**Hatalar:** `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`
+
+---
+
+### `GET /api/admin/requests`
+
+Sorgu: `?page=&limit=&status=` (`status`: `RequestStatus`, isteğe bağlı).
+
+**200**: `items` içindeki her öğe `BloodRequestDto` biçimindedir (bkz. `POST /api/requests`), ek olarak talep edeni içerir:
+
+```json
+{
+  "items": [
+    {
+      "id": "cm4k3a1b20007ld8e5f6g7h8",
+      "patientBloodType": "A_POS",
+      "unitsNeeded": 2,
+      "hospitalName": "Balcalı Hastanesi",
+      "latitude": 37.0602,
+      "longitude": 35.3597,
+      "urgency": "critical",
+      "status": "open",
+      "searchRadiusKm": 10,
+      "matchCount": 6,
+      "createdAt": "2026-10-25T14:30:00.000Z",
+      "expiresAt": "2026-10-27T14:30:00.000Z",
+      "requester": { "id": "cm4k2x...", "name": "Demo Talep Eden", "email": "demo.talep@seed.test" }
+    }
+  ],
+  "total": 1,
+  "page": 1,
+  "pages": 1
+}
+```
+
+**Hatalar:** `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`
+
+---
+
+### `DELETE /api/admin/requests/:id`
+
+Sahte ya da kötüye kullanılan talebi siler. Eşleşmeleri de silinir (cascade). Gönderilmiş e-postaların kayıtları (`notifications`) kalır, eşleşme bağlantıları boşalır.
+
+**204**: Gövde yok.
+
+**Hatalar:** `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND` (talep yok ya da zaten silinmiş)
+
+---
+
+### `GET /api/admin/stats`
+
+Bütün sistemin anlık durumu. Sayımlarda her enum değeri (0 olsa da) yer alır.
+
+**200**
+
+```json
+{
+  "usersByRole": { "donor": 20, "requester": 1, "admin": 1 },
+  "donorsByBloodType": { "A_POS": 4, "A_NEG": 2, "B_POS": 2, "B_NEG": 2, "AB_POS": 2, "AB_NEG": 2, "O_POS": 4, "O_NEG": 2 },
+  "availableDonors": 18,
+  "requestsByStatus": { "open": 3, "fulfilled": 1, "cancelled": 0, "expired": 2 },
+  "matchesByStatus": { "pending": 6, "notified": 9, "accepted": 2, "declined": 1, "expired": 4, "donated": 1 },
+  "acceptanceRate": 0.25,
+  "emailSuccessRate": 0.92,
+  "averageMatchDistanceKm": 6.4
+}
+```
+
+| Alan | Hesap |
+| --- | --- |
+| `availableDonors` | `isAvailable = true` bağışçılar |
+| `acceptanceRate` | (`accepted` + `donated` eşleşmeler) / bildirimi gitmiş (`notifiedAt` dolu) eşleşmeler. 0–1 arası; bildirim yoksa `null` |
+| `emailSuccessRate` | `notifications` içinde `sent` / (`sent` + `failed`). 0–1 arası; gönderim yoksa `null` |
+| `averageMatchDistanceKm` | Bütün eşleşmelerin kuş uçuşu mesafe (`distanceKm`) ortalaması, 1 basamak; eşleşme yoksa `null` |
+
+Oranlar 0–1 arasıdır; yüzdeye arayüz çevirir.
+
+**Hatalar:** `401 UNAUTHORIZED`, `403 FORBIDDEN`
+
+---
+
 ## `shared/` paketindeki karşılıklar
 
 Bu belgedeki gövdeler `shared/src/` içinde şu adlarla tanımlanır; frontend formları ve backend doğrulaması aynı şemayı kullanır.
@@ -484,7 +602,8 @@ Bu belgedeki gövdeler `shared/src/` içinde şu adlarla tanımlanır; frontend 
 | `createRequestSchema` | `POST /api/requests`, talep oluştur formu (F6) |
 | `updateDonorProfileSchema` | `PUT /api/donors/me`, bağışçı profili (B5, F5) |
 | `updateAvailabilitySchema` | `PATCH /api/donors/me/availability`, müsaitlik anahtarı (B5, F5) |
-| `AuthResponse`, `MeResponse`, `UserDto`, `BloodRequestDto`, `MatchDto`, `MatchesResponse`, `DonorMatchDto`, `DonorMatchesResponse`, `ApiError` tipleri | Yanıt tipleri; frontend'in API istemcisi (F2) bunları kullanır |
+| `adminUsersQuerySchema`, `adminRequestsQuerySchema` | `GET /api/admin/users`, `GET /api/admin/requests` sorgu parametreleri (B13, F11) |
+| `AuthResponse`, `MeResponse`, `UserDto`, `BloodRequestDto`, `MatchDto`, `MatchesResponse`, `DonorMatchDto`, `DonorMatchesResponse`, `PaginatedResponse`, `AdminUserDto`, `AdminRequestDto`, `AdminStatsDto`, `ApiError` tipleri | Yanıt tipleri; frontend'in API istemcisi (F2) bunları kullanır |
 
 ## Veritabanına yansıyan eklemeler
 
