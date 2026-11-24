@@ -1,3 +1,7 @@
+# Bütün sistem tek komutla (D1): docker compose up --build
+#   http://localhost:5173 arayüz, http://localhost:4000/api/health API, localhost:5432 PostgreSQL.
+#   İlk açılışta örnek veri: docker compose run --rm api npm run db:seed -w @bdm/backend
+# Günlük geliştirmede yalnızca veritabanı: docker compose up -d db  (sonra npm run dev)
 services:
   db:
     image: postgres:16
@@ -11,6 +15,45 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d blood_donation"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/blood_donation
+      # Yalnızca yerel deneme için. Gerçek ortamda JWT_SECRET dışarıdan verilir.
+      JWT_SECRET: ${JWT_SECRET:-change-me-docker}
+      CORS_ORIGIN: http://localhost:5173
+      PORT: 4000
+    ports:
+      - "4000:4000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:4000/api/health || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      VITE_API_PROXY_TARGET: http://api:4000
+    ports:
+      - "5173:5173"
 
 volumes:
   pgdata:

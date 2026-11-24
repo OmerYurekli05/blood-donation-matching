@@ -168,10 +168,12 @@ Repoda projenin ihtiyaç duyduğu eklentilerin listesi var (`.vscode/extensions.
 Docker Desktop açıkken, proje klasöründeki terminalde:
 
 ```powershell
-docker compose up -d
+docker compose up -d db
 ```
 
-İlk seferde PostgreSQL indirilir (~150 MB). Kontrol için `docker ps` çalıştır, listede `blood-donation-db` görünmeli. Bilgisayarı her açtığında önce Docker Desktop'ı aç; veritabanı onunla birlikte kendiliğinden başlar (`restart: unless-stopped`). Başlamadıysa `docker compose up -d` komutunu tekrar çalıştır.
+İlk seferde PostgreSQL indirilir (~150 MB). Kontrol için `docker ps` çalıştır, listede `blood-donation-db` görünmeli. Bilgisayarı her açtığında önce Docker Desktop'ı aç; veritabanı onunla birlikte kendiliğinden başlar (`restart: unless-stopped`). Başlamadıysa `docker compose up -d db` komutunu tekrar çalıştır.
+
+> **Not (D1):** `docker-compose.yml` artık API (`api`) ve arayüzü (`web`) de içerir. Komutun sonundaki `db` yalnızca veritabanını açar; geliştirmede API ve arayüz `npm run dev` ile çalışır. `db` olmadan `docker compose up -d` yazarsan API ve arayüz de Docker'da açılır ve `npm run dev` "port already in use" hatası verir; o durumda `docker compose stop api web`. Bütün sistemi Node kurmadan tek komutla denemek için README'deki "Docker ile tek komutla çalıştırma" bölümüne bak.
 
 ### Paketleri kur ve uygulamayı başlat
 
@@ -264,8 +266,9 @@ Commit mesajları: `feat:` yeni özellik, `fix:` hata düzeltme, `docs:` doküma
 | `npm` "running scripts is disabled on this system" diyor | 4. adımdaki `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` komutunu çalıştır, terminali yeniden aç. |
 | `docker` ya da `node` komutu tanınmıyor | Kurulumdan önce açılmış terminaller yeni programları görmez. Terminali (gerekirse Antigravity'yi) kapatıp yeniden aç. |
 | Docker "Virtualization not enabled" / "WSL2 is unable to start" diyor | 5. adımdaki nottaki sırayı izle: yeniden başlat → `bcdedit` → BIOS. Olmazsa Neon'a geç. |
-| `docker compose up -d` "cannot connect to the Docker daemon" diyor | Docker Desktop açık değil. Aç ve "Engine running" yazısını bekle. |
-| `docker compose up -d` "port 5432 is already allocated" diyor | Bilgisayarda başka bir PostgreSQL çalışıyor. Onu kapat ya da gruba yaz. |
+| `docker compose up -d db` "cannot connect to the Docker daemon" diyor | Docker Desktop açık değil. Aç ve "Engine running" yazısını bekle. |
+| `docker compose up -d db` "port 5432 is already allocated" diyor | Bilgisayarda başka bir PostgreSQL çalışıyor. Onu kapat ya da gruba yaz. |
+| `npm run dev` "port 4000 / 5173 already in use" diyor | Docker'da `api` ya da `web` açık kalmış: `docker compose stop api web`. |
 
 ---
 

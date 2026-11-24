@@ -1,0 +1,14 @@
+# Docker build bağlamı kök dizindir (D1). Bunlar imaja girmez.
+**/node_modules
+**/dist
+**/coverage
+**/.env
+**/.env.*
+!**/.env.example
+backend/src/generated
+.git
+.github
+.claude
+.vscode
+docs
+*.log

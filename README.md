@@ -37,6 +37,30 @@ frontend/   React uygulaması
 docs/       Mimari diyagramı, rapor taslakları
 ```
 
+## Docker ile tek komutla çalıştırma
+
+Node.js kurmadan bütün sistemi (veritabanı, API ve arayüz) denemek için yalnızca Docker Desktop yeterli. Proje klasöründe:
+
+```bash
+docker compose up --build
+```
+
+İlk derleme birkaç dakika sürer. API açılışta veritabanı tablolarını (migration) kendisi kurar. İlk seferde örnek verileri yüklemek için ikinci bir terminalde:
+
+```bash
+docker compose run --rm api npm run db:seed -w @bdm/backend
+```
+
+| Adres | Ne |
+| --- | --- |
+| http://localhost:5173 | Arayüz (giriş için aşağıdaki seed hesapları) |
+| http://localhost:4000/api/health | API |
+| `localhost:5432` | PostgreSQL (`postgres` / `postgres`, veritabanı `blood_donation`) |
+
+`.env` dosyası gerekmez; değerler `docker-compose.yml` içindedir ve yalnızca yerel deneme içindir. E-postalar Ethereal deneme kutusuna gider, önizleme bağlantıları `docker compose logs api` çıktısında görünür. Durdurmak için `Ctrl+C` ya da `docker compose down` (veriler `pgdata` biriminde kalır).
+
+> Günlük geliştirmede API ve arayüzü `npm run dev` ile çalıştırırken Docker'da **yalnızca veritabanı** açık olmalı: `docker compose up -d db`. Docker'daki `api` ve `web` açıksa 4000 / 5173 portları çakışır; kapatmak için `docker compose stop api web`.
+
 ## Yerel geliştirme
 
 Gerekenler: Node.js 24 LTS, Docker Desktop (ayrıntılar: [docs/KURULUM.md](docs/KURULUM.md)). Docker çalışmazsa ücretsiz bir [Neon](https://neon.tech) veritabanı açıp adresini `backend/.env` içindeki `DATABASE_URL`'e yazmak yeterli; Neon veritabanı kişiseldir, paylaşılmaz.
@@ -54,7 +78,7 @@ copy backend\.env.example backend\.env
 `backend/.env` içindeki `JWT_SECRET` değerini uzun, rastgele bir metinle değiştir. Sonra Docker açıkken veritabanı tablolarını kur:
 
 ```bash
-docker compose up -d
+docker compose up -d db
 ```
 
 ```bash
@@ -74,10 +98,10 @@ Seed hesaplarıyla giriş denemek için (`POST /api/auth/login`; şifre yalnızc
 | Demo talep eden (`requester`) | `demo.talep@seed.test` | `Demo.Sifre1` |
 | Bağışçılar (`donor`), örn. Ayşe Yılmaz | `ayse.yilmaz@seed.test` | `Demo.Sifre1` |
 
-Her çalışmada:
+Her çalışmada (yalnızca veritabanı Docker'da, API ve arayüz `npm run dev` ile):
 
 ```bash
-docker compose up -d
+docker compose up -d db
 ```
 
 ```bash
