@@ -85,7 +85,7 @@ docker compose up -d db
 npm run db:setup
 ```
 
-Ardından örnek verileri (Adana çevresinde 20 bağışçı + 1 demo talep eden hesabı) yükle:
+Ardından örnek verileri (Adana çevresinde 20 bağışçı, 1 demo talep eden ve 1 yönetici hesabı) yükle:
 
 ```bash
 npm run db:seed
@@ -97,6 +97,7 @@ Seed hesaplarıyla giriş denemek için (`POST /api/auth/login`; şifre yalnızc
 | --- | --- | --- |
 | Demo talep eden (`requester`) | `demo.talep@seed.test` | `Demo.Sifre1` |
 | Bağışçılar (`donor`), örn. Ayşe Yılmaz | `ayse.yilmaz@seed.test` | `Demo.Sifre1` |
+| Yönetici (`admin`, admin paneli) | `admin@seed.test` | `Demo.Sifre1` |
 
 Her çalışmada (yalnızca veritabanı Docker'da, API ve arayüz `npm run dev` ile):
 

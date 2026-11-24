@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BLOOD_TYPES, registerSchema } from "@bdm/shared";
 import {
+  ADMIN_USER,
   DEMO_REQUESTER,
   SEED_CENTER,
   SEED_DONORS,
@@ -77,5 +78,12 @@ describe("seed verisi (M6)", () => {
   it("uygunluk süzgecini denemek için müsait olmayan bağışçı da var", () => {
     expect(SEED_DONORS.some((d) => !d.isAvailable)).toBe(true);
     expect(SEED_DONORS.filter((d) => d.isAvailable).length).toBeGreaterThanOrEqual(18);
+  });
+
+  it("admin hesabı seed alan adında (B13); kayıt formundan admin açılamaz", () => {
+    expect(ADMIN_USER.email).toBe(`admin@${SEED_EMAIL_DOMAIN}`);
+    expect(
+      registerSchema.safeParse({ ...ADMIN_USER, password: SEED_PASSWORD, role: "admin" }).success,
+    ).toBe(false);
   });
 });

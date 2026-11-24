@@ -17,6 +17,13 @@ export const DEMO_REQUESTER = {
   phone: "+905550000000",
 };
 
+// Admin paneli (B13) için yönetici hesabı. Kayıt formundan admin açılamaz; yalnızca seed oluşturur.
+export const ADMIN_USER = {
+  name: "Sistem Yöneticisi",
+  email: `admin@${SEED_EMAIL_DOMAIN}`,
+  phone: "+905550000001",
+};
+
 export interface SeedDonor extends DonorProfileInput {
   name: string;
   email: string;
