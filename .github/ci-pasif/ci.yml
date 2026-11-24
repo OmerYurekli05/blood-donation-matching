@@ -1,0 +1,74 @@
+# PASİF (C1, #67): Bu dosya .github/workflows/ dışında olduğu için GitHub Actions ÇALIŞTIRMAZ,
+# kota harcanmaz. Açmak için dosyayı .github/workflows/ci.yml yoluna taşıyıp PR açın
+# (push eden kişinin gh token'ında "workflow" yetkisi olmalı: gh auth refresh -h github.com -s workflow).
+# Açınca README'ye rozet de eklenebilir (bkz. .github/ci-pasif/README.md).
+#
+# C1: Her PR'da ve main'e her birleştirmede typecheck, lint, biçim kontrolü, testler ve frontend derlemesi.
+# Testler gerçek PostgreSQL ister; iş akışı postgres:16 servisi açar. Gizli bilgi yok, değerler yalnızca CI içindir.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: blood_donation
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/blood_donation
+      JWT_SECRET: ci-secret
+      NODE_ENV: test
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+
+      - name: Veritabanı (migration ve seed)
+        run: |
+          npm run db:setup
+          npm run db:seed
+
+      - name: Tip kontrolü
+        run: npm run typecheck
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Prettier biçim kontrolü
+        run: npm run format:check
+
+      - name: Testler
+        run: npm test
+
+      - name: Frontend derlemesi
+        run: npm run build -w @bdm/frontend
