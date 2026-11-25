@@ -76,7 +76,7 @@ describe("F12 & F13: Kayıt Sayfası ve Rol Seçimi (Register.test.tsx)", () => 
           expect("donor" in result.data).toBe(false);
           expect(result.data.name).toBe("Mehmet Kaya");
           expect(result.data.email).toBe("mehmet@example.com");
-          expect(result.data.phone).toBe("05551112233");
+          expect(result.data.phone).toBe("+905551112233");
         }
       });
 
