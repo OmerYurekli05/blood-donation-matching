@@ -426,6 +426,11 @@ describe("POST /api/matches/:id/respond (panelden yanıt)", () => {
 });
 
 describe("Uçtan uca bildirim e-postası yanıt linkleri (N3 + N4)", () => {
+  // B16: önceki testlerin talepleri saatlik talep sınırını doldurmasın
+  beforeAll(async () => {
+    await prisma.bloodRequest.deleteMany({ where: { requesterId } });
+  });
+
   it("talep oluşturulunca e-postaya geçerli acceptUrl/declineUrl konur ve tıklanınca eşleşme accepted olur", async () => {
     const res = await fetch(`${baseUrl}/requests`, {
       method: "POST",
