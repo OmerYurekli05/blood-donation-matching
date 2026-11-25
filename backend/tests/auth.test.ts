@@ -94,13 +94,48 @@ describe("POST /api/auth/register", () => {
       name: "Ali Demir",
       email: email("ali"),
       password: "Guclu.Sifre1",
+      phone: "0555 111 22 33",
       role: "donor",
       donor: { bloodType: "A_POS", latitude: 37, longitude: 35.3 },
     });
     expect(res.status).toBe(201);
     const { user } = (await res.json()) as AuthResponse;
-    expect(user.phone).toBeNull();
+    expect(user.phone).toBe("+905551112233");
     expect(user.donor).toMatchObject({ gender: null, birthDate: null, lastDonationDate: null });
+  });
+
+  it("telefonsuz veya geçersiz telefonlu bağışçı kaydı 400 VALIDATION_ERROR döner (B18)", async () => {
+    const { phone: _phone, ...withoutPhone } = donorBody(email("telefonsuz"));
+    const resMissing = await postRegister(withoutPhone);
+    expect(resMissing.status).toBe(400);
+    const missingBody = (await resMissing.json()) as ApiError;
+    expect(missingBody.error.code).toBe("VALIDATION_ERROR");
+    expect(missingBody.error.details?.some((d) => d.path === "phone")).toBe(true);
+
+    const resInvalid = await postRegister({
+      ...donorBody(email("hatali-tel")),
+      phone: "0212 111 22 33",
+    });
+    expect(resInvalid.status).toBe(400);
+    const invalidBody = (await resInvalid.json()) as ApiError;
+    expect(invalidBody.error.code).toBe("VALIDATION_ERROR");
+    expect(invalidBody.error.details?.find((d) => d.path === "phone")?.message).toBe(
+      "Telefon numarası 05XX XXX XX XX biçiminde olmalı.",
+    );
+  });
+
+  it("talep eden telefonsuz kaydolabilir (B18)", async () => {
+    const res = await postRegister({
+      name: "Mehmet Talep",
+      email: email("talep-telefonsuz"),
+      password: "Guclu.Sifre1",
+      role: "requester",
+    });
+    expect(res.status).toBe(201);
+    const { user } = (await res.json()) as AuthResponse;
+    expect(user.role).toBe("requester");
+    expect(user.phone).toBeNull();
+    expect(user.donor).toBeNull();
   });
 
   it("e-postayı küçük harfe çevirip saklar", async () => {

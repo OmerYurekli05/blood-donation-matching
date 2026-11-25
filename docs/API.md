@@ -66,6 +66,7 @@ Başarısız her yanıt aynı biçimdedir:
 | 403 | `FORBIDDEN` | Giriş yapılmış ama rol yetmiyor (örn. bağışçı talep oluşturmaya çalışıyor) |
 | 404 | `NOT_FOUND` | Kayıt yok **ya da kullanıcıya ait değil** (başkasının talebinin var olduğu da gizlenir) |
 | 409 | `EMAIL_TAKEN` | Bu e-posta ile kayıtlı kullanıcı var |
+| 409 | `INVALID_STATUS` | Kayıt bu işlem için uygun durumda değil (örn. eşleşmeye zaten yanıt verilmiş ya da talep artık açık değil) |
 | 429 | `RATE_LIMITED` | İstek sınırı aşıldı (talep eden başına saatte en fazla 5 talep; kayıt ve giriş için IP başına 15 dakikada 20 istek) |
 | 500 | `INTERNAL_ERROR` | Beklenmeyen hata. Ayrıntı yalnızca sunucu günlüğüne yazılır, kullanıcıya gösterilmez |
 
@@ -135,7 +136,7 @@ Korumasız. Başarılı kayıttan sonra kullanıcı **giriş yapmış sayılır*
 | `name` | metin | Zorunlu, 2–100 karakter |
 | `email` | metin | Zorunlu, geçerli e-posta, küçük harfe çevrilip saklanır, benzersiz |
 | `password` | metin | Zorunlu, 8–72 karakter |
-| `phone` | metin | İsteğe bağlı |
+| `phone` | metin | `role` = `donor` ise **zorunlu**, `requester` ise isteğe bağlı (B18). Boşluk, tire, nokta ve parantezler temizlenir; `05XXXXXXXXX`, `5XXXXXXXXX`, `905XXXXXXXXX`, `+905XXXXXXXXX` biçimleri kabul edilip `+905XXXXXXXXX` olarak saklanır |
 | `role` | `donor` \| `requester` | Zorunlu. `admin` kayıtla alınamaz (seed ile oluşturulur) |
 | `donor` | nesne | `role` = `donor` ise **zorunlu**, `requester` ise **gönderilmez** |
 | `donor.bloodType` | `BloodType` | Zorunlu |
@@ -343,7 +344,8 @@ Aşağıdaki tablo final kapsamında eklenen ve eklenecek uçları özetler. Uyg
 | `GET /api/donors/me`, `PUT /api/donors/me` | Bağışçı profili (B5) | `donor` |
 | `PATCH /api/donors/me/availability` | Müsaitlik anahtarı (B5) | `donor` |
 | `GET /api/donors/me/matches` | Bağışçıya gelen talepler (B5) | `donor` |
-| `GET /api/matches/respond?token=...&answer=accept\|decline` | E-postadaki butondan kabul / ret (imzalı token, giriş gerekmez) | Herkes (token ile) |
+| `GET /api/matches/respond?token=...&answer=accept\|decline` | E-postadaki butondan kabul / ret (imzalı token, giriş gerekmez, N4+N5) | Herkes (token ile) |
+| `POST /api/matches/:id/respond` | Panelden kabul / ret (N4+N5) | `donor` (sahibi) |
 | `GET /api/admin/users`, `GET /api/admin/requests`, `DELETE /api/admin/requests/:id`, `GET /api/admin/stats` | Yönetim (B13) | `admin` |
 
 ---
@@ -402,7 +404,7 @@ Korumalı, yalnızca `donor`. Bağışçının profil alanlarını kısmi olarak
 | Alan | Tip | Kural |
 | --- | --- | --- |
 | `name` | metin | İsteğe bağlı, 2–100 karakter |
-| `phone` | metin \| `null` | İsteğe bağlı, en fazla 20 karakter (`null` veya boş metin alanı temizler) |
+| `phone` | metin | İsteğe bağlı; gönderildiğinde geçerli Türkiye cep telefonu olmalı ve `+905XXXXXXXXX` biçimine dönüştürülür (B18) |
 | `bloodType` | `BloodType` | İsteğe bağlı |
 | `latitude` | sayı | İsteğe bağlı, −90…90 |
 | `longitude` | sayı | İsteğe bağlı, −180…180 |
@@ -470,6 +472,70 @@ Korumalı, yalnızca `donor`. Bağışçıya bildirim gitmiş (`notified`, `acce
 ```
 
 **Hatalar:** `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND`
+
+---
+
+### `GET /api/matches/respond`
+
+Korumasız (e-postadaki imzalı tek eşleşme token'ı ile çalışır, N4+N5). Bağışçı e-postadaki "Bağış yapabilirim" (`accept`) veya "Bu sefer yapamam" (`decline`) butonuna tıkladığında çağrılır.
+
+**Sorgu parametreleri**
+
+| Parametre | Tip | Kural |
+| --- | --- | --- |
+| `token` | metin | Zorunlu, eşleşmeye özel imzalı JWT (`purpose: "match-response"`, süresi talebin `expiresAt` zamanına kadar). Giriş token'ı olarak kullanılamaz |
+| `answer` | `accept` \| `decline` | Zorunlu |
+
+**302 Yönlendirme**
+
+Sonuç her durumda frontend `/respond` sayfasına `302 Found` ile yönlendirilir (`APP_URL/respond?result=...`):
+
+| `result` | Ne zaman | Ek parametre |
+| --- | --- | --- |
+| `accepted` | Eşleşme `notified` → `accepted` oldu, `respondedAt` doldu | `hospital` (hastane adı) |
+| `declined` | Eşleşme `notified` → `declined` oldu, `respondedAt` doldu | – |
+| `already` | Eşleşmeye daha önce yanıt verilmiş (durum değiştirilmez) | – |
+| `expired` | Token süresi dolmuş, talep `open` değil ya da talebin süresi dolmuş | – |
+| `invalid` | Token/parametre eksik, imzası geçersiz, `purpose` uyumsuz ya da eşleşme bulunamadı | – |
+
+---
+
+### `POST /api/matches/:id/respond`
+
+Korumalı, yalnızca eşleşmenin sahibi olan `donor` (N4+N5). Bağışçı panelindeki butonlardan kabul / ret yanıtı göndermek için kullanılır. Yalnızca `notified` durumdaki eşleşmelere ve açık/süresi dolmamış taleplere yanıt verilebilir. Kabul sayısı `unitsNeeded`'a ulaşsa bile talep burada kapatılmaz (bağış tamamlanınca M8 kapatır).
+
+**İstek**
+
+```json
+{ "answer": "accept" }
+```
+
+| Alan | Tip | Kural |
+| --- | --- | --- |
+| `answer` | `accept` \| `decline` | Zorunlu |
+
+**200**
+
+```json
+{
+  "match": {
+    "id": "cm4k3a1c90009ld8i9j0k1l2",
+    "status": "accepted",
+    "respondedAt": "2026-10-25T14:35:00.000Z"
+  },
+  "request": {
+    "id": "cm4k3a1b20007ld8e5f6g7h8",
+    "hospitalName": "Balcalı Hastanesi",
+    "patientBloodType": "A_POS",
+    "unitsNeeded": 2,
+    "urgency": "critical",
+    "status": "open",
+    "expiresAt": "2026-10-27T14:30:00.000Z"
+  }
+}
+```
+
+**Hatalar:** `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND` (eşleşme yok ya da başka bağışçıya ait), `409 INVALID_STATUS` (zaten yanıtlanmış ya da talep artık geçerli değil)
 
 ---
 
@@ -603,8 +669,9 @@ Bu belgedeki gövdeler `shared/src/` içinde şu adlarla tanımlanır; frontend 
 | `createRequestSchema` | `POST /api/requests`, talep oluştur formu (F6) |
 | `updateDonorProfileSchema` | `PUT /api/donors/me`, bağışçı profili (B5, F5) |
 | `updateAvailabilitySchema` | `PATCH /api/donors/me/availability`, müsaitlik anahtarı (B5, F5) |
+| `respondMatchSchema`, `respondMatchQuerySchema` | `POST /api/matches/:id/respond` ve `GET /api/matches/respond` (N4+N5, F9) |
 | `adminUsersQuerySchema`, `adminRequestsQuerySchema` | `GET /api/admin/users`, `GET /api/admin/requests` sorgu parametreleri (B13, F11) |
-| `AuthResponse`, `MeResponse`, `UserDto`, `BloodRequestDto`, `MatchDto`, `MatchesResponse`, `DonorMatchDto`, `DonorMatchesResponse`, `PaginatedResponse`, `AdminUserDto`, `AdminRequestDto`, `AdminStatsDto`, `ApiError` tipleri | Yanıt tipleri; frontend'in API istemcisi (F2) bunları kullanır |
+| `AuthResponse`, `MeResponse`, `UserDto`, `BloodRequestDto`, `MatchDto`, `MatchesResponse`, `DonorMatchDto`, `DonorMatchesResponse`, `RespondMatchResponse`, `PaginatedResponse`, `AdminUserDto`, `AdminRequestDto`, `AdminStatsDto`, `ApiError` tipleri | Yanıt tipleri; frontend'in API istemcisi (F2) bunları kullanır |
 
 ## Veritabanına yansıyan eklemeler
 

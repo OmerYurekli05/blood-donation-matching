@@ -1,25 +1,76 @@
 import { describe, expect, it } from "vitest";
 import {
   createRequestSchema,
+  phoneSchema,
   registerSchema,
+  respondMatchQuerySchema,
+  respondMatchSchema,
   updateAvailabilitySchema,
   updateDonorProfileSchema,
 } from "./schemas.ts";
 
+describe("phoneSchema (B18)", () => {
+  it.each([
+    ["05551112233", "+905551112233"],
+    ["0555 111 22 33", "+905551112233"],
+    ["5551112233", "+905551112233"],
+    ["555-111.22.33", "+905551112233"],
+    ["905551112233", "+905551112233"],
+    ["+905551112233", "+905551112233"],
+    ["+90 (555) 111-22 33", "+905551112233"],
+    ["0(532) 444 55 66", "+905324445566"],
+  ])("'%s' biçimini '%s' olarak dönüştürür", (input, expected) => {
+    expect(phoneSchema.parse(input)).toBe(expected);
+  });
+
+  it.each([
+    "",
+    "   ",
+    "0212 111 22 33",
+    "0555 111 22 3",
+    "0555 111 22 333",
+    "+05551112233",
+    "+15551112233",
+    "0555abc2233",
+  ])("geçersiz telefon '%s' için Türkçe hata döner", (invalid) => {
+    const r = phoneSchema.safeParse(invalid);
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0]?.message).toBe("Telefon numarası 05XX XXX XX XX biçiminde olmalı.");
+  });
+});
+
 describe("registerSchema", () => {
   const base = { name: "Ayşe Yılmaz", email: " Ayse@Example.com ", password: "Guclu.Sifre1" };
 
-  it("bağışçıyı donor nesnesiyle kabul eder ve e-postayı küçültür", () => {
+  it("bağışçıyı telefon ve donor nesnesiyle kabul eder, e-postayı küçültüp telefonu +90 biçimine çevirir", () => {
     const r = registerSchema.parse({
       ...base,
+      phone: "0555 111 22 33",
       role: "donor",
       donor: { bloodType: "O_NEG", latitude: 37.0017, longitude: 35.3289 },
     });
     expect(r.email).toBe("ayse@example.com");
+    expect(r.phone).toBe("+905551112233");
+  });
+
+  it("bağışçı telefon olmadan reddedilir (B18)", () => {
+    const r = registerSchema.safeParse({
+      ...base,
+      role: "donor",
+      donor: { bloodType: "O_NEG", latitude: 37.0017, longitude: 35.3289 },
+    });
+    expect(r.success).toBe(false);
+  });
+
+  it("talep eden telefon olmadan kabul edilir (B18)", () => {
+    const r = registerSchema.safeParse({ ...base, role: "requester" });
+    expect(r.success).toBe(true);
   });
 
   it("bağışçı donor nesnesi olmadan reddedilir", () => {
-    expect(registerSchema.safeParse({ ...base, role: "donor" }).success).toBe(false);
+    expect(registerSchema.safeParse({ ...base, phone: "05551112233", role: "donor" }).success).toBe(
+      false,
+    );
   });
 
   it("talep eden donor nesnesi gönderemez", () => {
@@ -62,12 +113,17 @@ describe("createRequestSchema", () => {
 });
 
 describe("updateDonorProfileSchema", () => {
-  it("tek bir geçerli alanı kabul eder", () => {
+  it("tek bir geçerli alanı kabul eder ve telefonu +90 biçimine çevirir", () => {
     expect(updateDonorProfileSchema.safeParse({ name: "  Yeni Ad  " }).success).toBe(true);
     expect(updateDonorProfileSchema.safeParse({ bloodType: "O_NEG" }).success).toBe(true);
-    expect(
-      updateDonorProfileSchema.safeParse({ phone: null, lastDonationDate: null }).success,
-    ).toBe(true);
+    expect(updateDonorProfileSchema.safeParse({ lastDonationDate: null }).success).toBe(true);
+    const parsed = updateDonorProfileSchema.parse({ phone: "0555 222 33 44" });
+    expect(parsed.phone).toBe("+905552223344");
+  });
+
+  it("bağışçı profilinde geçersiz telefonu veya null telefonu reddeder (B18)", () => {
+    expect(updateDonorProfileSchema.safeParse({ phone: null }).success).toBe(false);
+    expect(updateDonorProfileSchema.safeParse({ phone: "0212 111 22 33" }).success).toBe(false);
   });
 
   it("boş nesneyi reddeder", () => {
@@ -92,5 +148,24 @@ describe("updateAvailabilitySchema", () => {
     expect(updateAvailabilitySchema.safeParse({}).success).toBe(false);
     expect(updateAvailabilitySchema.safeParse({ isAvailable: "true" }).success).toBe(false);
     expect(updateAvailabilitySchema.safeParse({ isAvailable: true, extra: 1 }).success).toBe(false);
+  });
+});
+
+describe("respondMatchSchema ve respondMatchQuerySchema", () => {
+  it("accept ve decline yanıtlarını kabul eder", () => {
+    expect(respondMatchSchema.safeParse({ answer: "accept" }).success).toBe(true);
+    expect(respondMatchSchema.safeParse({ answer: "decline" }).success).toBe(true);
+    expect(
+      respondMatchQuerySchema.safeParse({ token: "imzali.jwt.token", answer: "accept" }).success,
+    ).toBe(true);
+  });
+
+  it("geçersiz answer, eksik token veya ek alanları reddeder", () => {
+    expect(respondMatchSchema.safeParse({ answer: "maybe" }).success).toBe(false);
+    expect(respondMatchSchema.safeParse({ answer: "accept", extra: true }).success).toBe(false);
+    expect(respondMatchQuerySchema.safeParse({ token: "", answer: "accept" }).success).toBe(false);
+    expect(respondMatchQuerySchema.safeParse({ token: "abc", answer: "invalid" }).success).toBe(
+      false,
+    );
   });
 });
