@@ -102,6 +102,8 @@ beforeAll(async () => {
   });
   demoRequesterId = demo.id;
   requesterToken = signToken({ id: demo.id, role: "requester" });
+  // Önceki test/demo koşularından kalan demo taleplerini temizle (saatlik 5 talep sınırını etkilemesin)
+  await prisma.bloodRequest.deleteMany({ where: { requesterId: demoRequesterId } });
 
   server = createApp({ corsOrigin: "http://localhost:5173" }).listen(0);
   await new Promise((resolve) => server.once("listening", resolve));
@@ -209,6 +211,10 @@ describe("POST /api/requests", () => {
 });
 
 describe("GET /api/requests/:id", () => {
+  beforeAll(async () => {
+    await prisma.bloodRequest.deleteMany({ where: { requesterId: demoRequesterId } });
+  });
+
   it("oluşturulan talebi POST yanıtıyla aynı biçimde döner", async () => {
     const created = (await (await postRequest(validBody)).json()) as BloodRequestResponse;
 
@@ -231,6 +237,7 @@ describe("Eşleştirme (B7): POST /api/requests ve GET /api/requests/:id/matches
   const ids: Record<string, string> = {};
 
   beforeAll(async () => {
+    await prisma.bloodRequest.deleteMany({ where: { requesterId: demoRequesterId } });
     ids.oNeg1 = await createTestDonor("oneg-1km", "O_NEG", 1); // uyumlu
     ids.bPos2 = await createTestDonor("bpos-2km", "B_POS", 2); // A_POS'a uyumsuz
     ids.aPos3 = await createTestDonor("apos-3km", "A_POS", 3); // uyumlu
@@ -334,6 +341,10 @@ describe("Eşleştirme (B7): POST /api/requests ve GET /api/requests/:id/matches
 
 describe("Otomatik Bildirim (N3): Eşleşen bağışçılara e-posta bildirimi", () => {
   const matchBody = { ...validBody, ...MATCH_SPOT, unitsNeeded: 1 };
+
+  beforeAll(async () => {
+    await prisma.bloodRequest.deleteMany({ where: { requesterId: demoRequesterId } });
+  });
 
   it("talep oluşunca ilk K eşleşmenin bağışçısına rank sırasıyla e-posta gönderir ve notifications tablosuna sent yazar", async () => {
     const res = await postRequest(matchBody);
@@ -500,6 +511,10 @@ describe("Otomatik Bildirim (N3): Eşleşen bağışçılara e-posta bildirimi",
 describe("OSRM Yol Mesafesi (M5): POST /api/requests ile yol mesafesi ve yeniden sıralama", () => {
   const matchBody = { ...validBody, ...MATCH_SPOT, unitsNeeded: 1 };
 
+  beforeAll(async () => {
+    await prisma.bloodRequest.deleteMany({ where: { requesterId: demoRequesterId } });
+  });
+
   it("sahte OSRM sonuçlarıyla yol mesafesini kaydeder, sırayı yol mesafesine göre yeniler ve distanceSource 'osrm' olur", async () => {
     // MATCH_SPOT adayları:
     // 1. oneg-1km (kuş uçuşu 1 km) -> OSRM yolu: 2.0 km, 3 dk
@@ -605,6 +620,7 @@ describe("Kimlik doğrulama ve rol kontrolü (B4): talep uçları", () => {
   let existingId: string;
 
   beforeAll(async () => {
+    await prisma.bloodRequest.deleteMany({ where: { requesterId: demoRequesterId } });
     // Müsait değil: EMPTY_SPOT çevresinde eşleşebilecek bağışçı olmaması gereken diğer testleri bozmaz.
     const donorId = await createTestDonor("auth-donor", "A_POS", 0, false, EMPTY_SPOT);
     donorToken = signToken({ id: donorId, role: "donor" });
@@ -731,5 +747,75 @@ describe("Talep sahipliği ve başkasının talebinde 404 (B10)", () => {
     expect(await matchRes.json()).toEqual({
       error: { code: "NOT_FOUND", message: "Talep bulunamadı." },
     });
+  });
+});
+
+describe("İstek sınırı (B16): talep eden başına saatte en fazla 5 talep", () => {
+  let limitedRequesterId: string;
+  let limitedToken: string;
+  let independentToken: string;
+
+  beforeAll(async () => {
+    const limited = await prisma.user.create({
+      data: {
+        name: "Sınırlı Talep Eden",
+        email: "b16-limited@requests.test",
+        passwordHash: "test",
+        role: "requester",
+      },
+    });
+    limitedRequesterId = limited.id;
+    limitedToken = signToken({ id: limited.id, role: "requester" });
+
+    const independent = await prisma.user.create({
+      data: {
+        name: "Bağımsız Talep Eden",
+        email: "b16-independent@requests.test",
+        passwordHash: "test",
+        role: "requester",
+      },
+    });
+    independentToken = signToken({ id: independent.id, role: "requester" });
+  });
+
+  it("aynı kullanıcı 1 saatte 6. talebi açmaya çalışınca 429 RATE_LIMITED döner; başka kullanıcı etkilenmez", async () => {
+    // 1 saatten eski bir talep sınırı etkilememeli
+    const oldReq = await prisma.bloodRequest.create({
+      data: {
+        requesterId: limitedRequesterId,
+        patientBloodType: "A_POS",
+        unitsNeeded: 1,
+        hospitalName: "Eski Hastane",
+        ...EMPTY_SPOT,
+        urgency: "normal",
+        createdAt: new Date(Date.now() - 61 * 60 * 1000),
+        expiresAt: new Date(Date.now() + 47 * 60 * 60 * 1000),
+      },
+    });
+    createdIds.push(oldReq.id);
+
+    for (let i = 0; i < 5; i++) {
+      const res = await postRequest(validBody, authHeader(limitedToken));
+      expect(res.status, `talep #${i + 1}`).toBe(201);
+    }
+
+    const beforeCount = await prisma.bloodRequest.count({
+      where: { requesterId: limitedRequesterId },
+    });
+    const sixth = await postRequest(validBody, authHeader(limitedToken));
+    expect(sixth.status).toBe(429);
+    expect(await sixth.json()).toEqual({
+      error: {
+        code: "RATE_LIMITED",
+        message: "Çok fazla talep oluşturdunuz. Lütfen daha sonra tekrar deneyin.",
+      },
+    });
+    expect(await prisma.bloodRequest.count({ where: { requesterId: limitedRequesterId } })).toBe(
+      beforeCount,
+    );
+
+    // Başka kullanıcı etkilenmez ve 201 ile talep oluşturabilir
+    const otherRes = await postRequest(validBody, authHeader(independentToken));
+    expect(otherRes.status).toBe(201);
   });
 });

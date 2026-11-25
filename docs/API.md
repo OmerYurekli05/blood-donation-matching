@@ -66,6 +66,7 @@ Başarısız her yanıt aynı biçimdedir:
 | 403 | `FORBIDDEN` | Giriş yapılmış ama rol yetmiyor (örn. bağışçı talep oluşturmaya çalışıyor) |
 | 404 | `NOT_FOUND` | Kayıt yok **ya da kullanıcıya ait değil** (başkasının talebinin var olduğu da gizlenir) |
 | 409 | `EMAIL_TAKEN` | Bu e-posta ile kayıtlı kullanıcı var |
+| 429 | `RATE_LIMITED` | İstek sınırı aşıldı (talep eden başına saatte en fazla 5 talep; kayıt ve giriş için IP başına 15 dakikada 20 istek) |
 | 500 | `INTERNAL_ERROR` | Beklenmeyen hata. Ayrıntı yalnızca sunucu günlüğüne yazılır, kullanıcıya gösterilmez |
 
 ---
@@ -173,7 +174,7 @@ Bağışçı kaydında `isAvailable` otomatik olarak `true` başlar (müsaitlik 
 
 Talep eden için `user.donor` alanı `null` döner. Şifre ya da şifre özeti hiçbir yanıtta yer almaz.
 
-**Hatalar:** `400 VALIDATION_ERROR`, `409 EMAIL_TAKEN`
+**Hatalar:** `400 VALIDATION_ERROR`, `409 EMAIL_TAKEN`, `429 RATE_LIMITED`
 
 ---
 
@@ -189,7 +190,7 @@ Korumasız.
 
 **200**: Kayıtla aynı biçimde `{ "token": "...", "user": { ... } }`.
 
-**Hatalar:** `400 VALIDATION_ERROR`, `401 INVALID_CREDENTIALS`
+**Hatalar:** `400 VALIDATION_ERROR`, `401 INVALID_CREDENTIALS`, `429 RATE_LIMITED`
 
 ---
 
@@ -263,7 +264,7 @@ Sunucu bu istekte **sırayla** şunları yapar:
 - `searchRadiusKm`: Eşleştirmenin vardığı son yarıçap (5, 10, 25 ya da 50). Haritadaki daire bu değerle çizilir.
 - `matchCount`: Bulunan bağışçı sayısı. **0 olabilir**; bu bir hata değildir, frontend "50 km içinde uyumlu bağışçı bulunamadı" mesajı gösterir.
 
-**Hatalar:** `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`
+**Hatalar:** `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `429 RATE_LIMITED`
 
 ---
 

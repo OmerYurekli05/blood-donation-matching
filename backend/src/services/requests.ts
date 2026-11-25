@@ -16,6 +16,10 @@ import { notifyMatchedDonors } from "./notification.ts";
 // Talep, oluşturulduktan 48 saat sonra süresi dolmuş sayılır (docs/API.md).
 const REQUEST_TTL_MS = 48 * 60 * 60 * 1000;
 
+// Talep eden başına saatlik talep sınırı (B16).
+export const MAX_REQUESTS_PER_HOUR = 5;
+export const REQUEST_RATE_WINDOW_MS = 60 * 60 * 1000;
+
 // Eşleşme sayısı her yanıtta matches tablosundan sayılır.
 const withMatchCount = { _count: { select: { matches: true } } } as const;
 
@@ -65,6 +69,21 @@ export async function createRequest(
 ): Promise<BloodRequestDto> {
   const finalRequesterId = requesterId ?? (await getDemoRequesterId());
   const createdAt = new Date();
+
+  // 0. İstek sınırı: son 1 saatte aynı talep eden en fazla MAX_REQUESTS_PER_HOUR talep açabilir (B16).
+  const recentRequestCount = await prisma.bloodRequest.count({
+    where: {
+      requesterId: finalRequesterId,
+      createdAt: { gte: new Date(createdAt.getTime() - REQUEST_RATE_WINDOW_MS) },
+    },
+  });
+  if (recentRequestCount >= MAX_REQUESTS_PER_HOUR) {
+    throw new HttpError(
+      429,
+      "RATE_LIMITED",
+      "Çok fazla talep oluşturdunuz. Lütfen daha sonra tekrar deneyin.",
+    );
+  }
 
   // 1. Müsait ve uyumlu bağışçıları oku ve findMatches çağır (veritabanı işleminin dışında)
   const donors = await prisma.donor.findMany({
