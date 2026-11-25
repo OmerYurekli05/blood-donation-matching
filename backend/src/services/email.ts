@@ -13,6 +13,8 @@ export interface EmergencyEmailPayload {
   distanceKm?: number;
   requestId?: string;
   detailsUrl?: string;
+  acceptUrl?: string;
+  declineUrl?: string;
 }
 
 export interface SendEmailResult {
@@ -85,6 +87,10 @@ export function renderEmergencyEmailText(payload: EmergencyEmailPayload): string
     typeof payload.distanceKm === "number"
       ? `Mesafe: Yaklaşık ${payload.distanceKm.toFixed(1)} km\n`
       : "";
+  const responseLinks =
+    payload.acceptUrl || payload.declineUrl
+      ? `\nYanıtınız:\n${payload.acceptUrl ? `Bağış yapabilirim: ${payload.acceptUrl}\n` : ""}${payload.declineUrl ? `Bu sefer yapamam: ${payload.declineUrl}\n` : ""}`
+      : "";
 
   return `
 ACİL KAN BAĞIŞI TALEBİ
@@ -100,7 +106,7 @@ Gereken Ünite: ${payload.unitsNeeded} Ünite
 Hastane: ${payload.hospitalName}
 Aciliyet Derecesi: ${urgencyLabel.toLocaleUpperCase("tr-TR")}
 ${distanceInfo}----------------------------------------
-
+${responseLinks}
 Lütfen en kısa sürede hastaneye veya ilgili kan merkezine başvurarak bağışta bulunmayı değerlendirin.
 Bir hayat kurtarmak sizin elinizde.
 
@@ -128,6 +134,31 @@ export function renderEmergencyEmailHtml(payload: EmergencyEmailPayload): string
   const distanceHtml =
     typeof payload.distanceKm === "number"
       ? `<p style="margin: 6px 0; color: #475569;">📍 <strong>Mesafe:</strong> Yaklaşık ${payload.distanceKm.toFixed(1)} km</p>`
+      : "";
+
+  const safeAcceptUrl = payload.acceptUrl ? escapeHtml(payload.acceptUrl) : undefined;
+  const safeDeclineUrl = payload.declineUrl ? escapeHtml(payload.declineUrl) : undefined;
+  const responseButtonsHtml =
+    safeAcceptUrl || safeDeclineUrl
+      ? `
+      <!-- Yanıt Butonları (N4+N5) -->
+      <div style="text-align: center; margin: 24px 0;">
+        <p style="font-size: 14px; color: #334155; margin: 0 0 14px; font-weight: 600;">
+          Müsaitlik durumunuzu tek tıkla bildirin:
+        </p>
+        <div>
+          ${
+            safeAcceptUrl
+              ? `<a href="${safeAcceptUrl}" style="display: inline-block; background-color: #16a34a; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 15px; padding: 12px 24px; border-radius: 8px; margin: 6px;">Bağış yapabilirim</a>`
+              : ""
+          }
+          ${
+            safeDeclineUrl
+              ? `<a href="${safeDeclineUrl}" style="display: inline-block; background-color: #64748b; color: #ffffff; text-decoration: none; font-weight: 600; font-size: 15px; padding: 12px 24px; border-radius: 8px; margin: 6px;">Bu sefer yapamam</a>`
+              : ""
+          }
+        </div>
+      </div>`
       : "";
 
   return `
@@ -168,7 +199,7 @@ export function renderEmergencyEmailHtml(payload: EmergencyEmailPayload): string
         </p>
         ${distanceHtml}
       </div>
-
+${responseButtonsHtml}
       <div style="text-align: center; margin: 30px 0 10px;">
         <p style="font-size: 14px; color: #64748b; margin-bottom: 16px;">
           Lütfen hastane ile iletişime geçin veya en yakın kan merkezine başvurun.

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   createRequestSchema,
   registerSchema,
+  respondMatchQuerySchema,
+  respondMatchSchema,
   updateAvailabilitySchema,
   updateDonorProfileSchema,
 } from "./schemas.ts";
@@ -92,5 +94,24 @@ describe("updateAvailabilitySchema", () => {
     expect(updateAvailabilitySchema.safeParse({}).success).toBe(false);
     expect(updateAvailabilitySchema.safeParse({ isAvailable: "true" }).success).toBe(false);
     expect(updateAvailabilitySchema.safeParse({ isAvailable: true, extra: 1 }).success).toBe(false);
+  });
+});
+
+describe("respondMatchSchema ve respondMatchQuerySchema", () => {
+  it("accept ve decline yanıtlarını kabul eder", () => {
+    expect(respondMatchSchema.safeParse({ answer: "accept" }).success).toBe(true);
+    expect(respondMatchSchema.safeParse({ answer: "decline" }).success).toBe(true);
+    expect(
+      respondMatchQuerySchema.safeParse({ token: "imzali.jwt.token", answer: "accept" }).success,
+    ).toBe(true);
+  });
+
+  it("geçersiz answer, eksik token veya ek alanları reddeder", () => {
+    expect(respondMatchSchema.safeParse({ answer: "maybe" }).success).toBe(false);
+    expect(respondMatchSchema.safeParse({ answer: "accept", extra: true }).success).toBe(false);
+    expect(respondMatchQuerySchema.safeParse({ token: "", answer: "accept" }).success).toBe(false);
+    expect(respondMatchQuerySchema.safeParse({ token: "abc", answer: "invalid" }).success).toBe(
+      false,
+    );
   });
 });

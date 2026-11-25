@@ -19,5 +19,9 @@ export function signToken(user: { id: string; role: Role }): string {
 
 export function verifyToken(token: string): TokenPayload {
   const decoded = jwt.verify(token, env.JWT_SECRET) as jwt.JwtPayload;
+  // Özel amaçlı token'lar (örn. e-posta yanıt token'ı purpose: "match-response") giriş için kabul edilmez.
+  if (decoded.purpose !== undefined) {
+    throw new Error("Özel amaçlı token oturum doğrulaması için kullanılamaz.");
+  }
   return { sub: decoded.sub as string, role: decoded.role as Role };
 }
