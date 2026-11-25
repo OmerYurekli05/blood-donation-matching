@@ -30,7 +30,7 @@ export default function DonorDashboard() {
     mutationFn: async () => {
       const profileData: UpdateDonorProfileInput = {
         name,
-        phone: phone || null,
+        phone,
         bloodType: bloodType as UpdateDonorProfileInput["bloodType"],
         gender: gender ? (gender as UpdateDonorProfileInput["gender"]) : null,
         birthDate: birthDate || null,

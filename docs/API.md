@@ -135,7 +135,7 @@ Korumasız. Başarılı kayıttan sonra kullanıcı **giriş yapmış sayılır*
 | `name` | metin | Zorunlu, 2–100 karakter |
 | `email` | metin | Zorunlu, geçerli e-posta, küçük harfe çevrilip saklanır, benzersiz |
 | `password` | metin | Zorunlu, 8–72 karakter |
-| `phone` | metin | İsteğe bağlı |
+| `phone` | metin | `role` = `donor` ise **zorunlu**, `requester` ise isteğe bağlı (B18). Boşluk, tire, nokta ve parantezler temizlenir; `05XXXXXXXXX`, `5XXXXXXXXX`, `905XXXXXXXXX`, `+905XXXXXXXXX` biçimleri kabul edilip `+905XXXXXXXXX` olarak saklanır |
 | `role` | `donor` \| `requester` | Zorunlu. `admin` kayıtla alınamaz (seed ile oluşturulur) |
 | `donor` | nesne | `role` = `donor` ise **zorunlu**, `requester` ise **gönderilmez** |
 | `donor.bloodType` | `BloodType` | Zorunlu |
@@ -403,7 +403,7 @@ Korumalı, yalnızca `donor`. Bağışçının profil alanlarını kısmi olarak
 | Alan | Tip | Kural |
 | --- | --- | --- |
 | `name` | metin | İsteğe bağlı, 2–100 karakter |
-| `phone` | metin \| `null` | İsteğe bağlı, en fazla 20 karakter (`null` veya boş metin alanı temizler) |
+| `phone` | metin | İsteğe bağlı; gönderildiğinde geçerli Türkiye cep telefonu olmalı ve `+905XXXXXXXXX` biçimine dönüştürülür (B18) |
 | `bloodType` | `BloodType` | İsteğe bağlı |
 | `latitude` | sayı | İsteğe bağlı, −90…90 |
 | `longitude` | sayı | İsteğe bağlı, −180…180 |

@@ -243,7 +243,7 @@ describe("PUT /api/donors/me", () => {
       headers: { "content-type": "application/json", ...authHeader(donorToken) },
       body: JSON.stringify({
         name: "  Ayşe Kaya  ",
-        phone: "+905559998877",
+        phone: "0555 999 88 77",
         bloodType: "O_POS",
         latitude: DONOR_SPOT.latitude + 0.01,
         longitude: DONOR_SPOT.longitude + 0.01,
@@ -277,16 +277,24 @@ describe("PUT /api/donors/me", () => {
     expect(revertRes.status).toBe(200);
   });
 
-  it("isteğe bağlı alanları null ile temizlemeye izin verir", async () => {
+  it("isteğe bağlı alanları null ile temizlemeye izin verir, telefon için null reddeder (B18)", async () => {
     const res = await fetch(`${baseUrl}/donors/me`, {
       method: "PUT",
       headers: { "content-type": "application/json", ...authHeader(donorToken) },
-      body: JSON.stringify({ phone: null, lastDonationDate: null }),
+      body: JSON.stringify({ gender: null, lastDonationDate: null }),
     });
     expect(res.status).toBe(200);
     const body = (await res.json()) as MeResponse;
-    expect(body.user.phone).toBeNull();
+    expect(body.user.donor?.gender).toBeNull();
     expect(body.user.donor?.lastDonationDate).toBeNull();
+
+    const nullPhoneRes = await fetch(`${baseUrl}/donors/me`, {
+      method: "PUT",
+      headers: { "content-type": "application/json", ...authHeader(donorToken) },
+      body: JSON.stringify({ phone: null }),
+    });
+    expect(nullPhoneRes.status).toBe(400);
+    expect(((await nullPhoneRes.json()) as ApiError).error.code).toBe("VALIDATION_ERROR");
   });
 
   it("boş gövdeyi 400 VALIDATION_ERROR ile reddeder", async () => {
