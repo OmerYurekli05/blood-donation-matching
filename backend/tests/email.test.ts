@@ -50,6 +50,21 @@ describe("E-posta Servisi (N1)", () => {
 
       expect(text).toContain("Sayın Gönüllü Bağışçımız,");
     });
+
+    it("acceptUrl ve declineUrl verildiğinde düz metinde yanıt linklerini içermeli (N4)", () => {
+      const text = renderEmergencyEmailText({
+        ...samplePayload,
+        acceptUrl: "http://localhost:5173/api/matches/respond?token=abc&answer=accept",
+        declineUrl: "http://localhost:5173/api/matches/respond?token=abc&answer=decline",
+      });
+
+      expect(text).toContain(
+        "Bağış yapabilirim: http://localhost:5173/api/matches/respond?token=abc&answer=accept",
+      );
+      expect(text).toContain(
+        "Bu sefer yapamam: http://localhost:5173/api/matches/respond?token=abc&answer=decline",
+      );
+    });
   });
 
   describe("renderEmergencyEmailHtml", () => {
@@ -95,6 +110,25 @@ describe("E-posta Servisi (N1)", () => {
       // Kaçırılmış güvenli varlıklar bulunmalı
       expect(html).toContain("&lt;img src=x onerror=alert(&quot;donor&quot;)&gt;");
       expect(html).toContain("Adana &amp; &quot;Özel&quot; &lt;Sağlık&gt; Hastanesi");
+    });
+
+    it("acceptUrl ve declineUrl verildiğinde HTML içinde iki belirgin buton ve kaçırılmış URL içermeli (N4)", () => {
+      const html = renderEmergencyEmailHtml({
+        ...samplePayload,
+        acceptUrl: "http://localhost:5173/api/matches/respond?token=tok1&answer=accept",
+        declineUrl: "http://localhost:5173/api/matches/respond?token=tok1&answer=decline",
+      });
+
+      expect(html).toContain("Bağış yapabilirim");
+      expect(html).toContain("Bu sefer yapamam");
+      expect(html).toContain("#16a34a");
+      expect(html).toContain("#64748b");
+      expect(html).toContain(
+        'href="http://localhost:5173/api/matches/respond?token=tok1&amp;answer=accept"',
+      );
+      expect(html).toContain(
+        'href="http://localhost:5173/api/matches/respond?token=tok1&amp;answer=decline"',
+      );
     });
   });
 

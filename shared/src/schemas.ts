@@ -114,6 +114,23 @@ export const updateAvailabilitySchema = z.strictObject({
 });
 export type UpdateAvailabilityInput = z.infer<typeof updateAvailabilitySchema>;
 
+export const MATCH_RESPONSE_ANSWERS = ["accept", "decline"] as const;
+export const matchResponseAnswerSchema = z.enum(MATCH_RESPONSE_ANSWERS, {
+  error: "Yanıt 'accept' ya da 'decline' olmalı.",
+});
+export type MatchResponseAnswer = z.infer<typeof matchResponseAnswerSchema>;
+
+export const respondMatchSchema = z.strictObject({
+  answer: matchResponseAnswerSchema,
+});
+export type RespondMatchInput = z.infer<typeof respondMatchSchema>;
+
+export const respondMatchQuerySchema = z.strictObject({
+  token: z.string({ error: "Token gerekli." }).min(1, { error: "Token gerekli." }),
+  answer: matchResponseAnswerSchema,
+});
+export type RespondMatchQuery = z.infer<typeof respondMatchQuerySchema>;
+
 // --- Admin paneli (B13): liste sorgu parametreleri ---
 // Sorgu metni (?page=2) sayıya çevrilir. Verilmeyen değerler varsayılana düşer.
 

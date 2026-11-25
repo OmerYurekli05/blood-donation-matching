@@ -110,6 +110,32 @@ export interface DonorMatchesResponse {
   matches: DonorMatchDto[];
 }
 
+export const MATCH_RESPONSE_RESULTS = [
+  "accepted",
+  "declined",
+  "already",
+  "expired",
+  "invalid",
+] as const;
+export type MatchResponseResult = (typeof MATCH_RESPONSE_RESULTS)[number];
+
+export interface RespondMatchResponse {
+  match: {
+    id: string;
+    status: MatchStatus;
+    respondedAt: string;
+  };
+  request: {
+    id: string;
+    hospitalName: string;
+    patientBloodType: BloodType;
+    unitsNeeded: number;
+    urgency: Urgency;
+    status: RequestStatus;
+    expiresAt: string;
+  };
+}
+
 // --- Admin paneli (B13) ---
 
 // Sayfalı liste yanıtı. pages, toplam sayfa sayısıdır (liste boşsa 0).
@@ -161,6 +187,7 @@ export const API_ERROR_CODES = [
   "FORBIDDEN",
   "NOT_FOUND",
   "EMAIL_TAKEN",
+  "INVALID_STATUS",
   "INTERNAL_ERROR",
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

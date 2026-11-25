@@ -1,5 +1,7 @@
 import type { Transporter } from "nodemailer";
+import { env } from "../config/env.ts";
 import { prisma } from "../lib/prisma.ts";
+import { signMatchResponseToken } from "../utils/match-token.ts";
 import { getTransporter, sendEmergencyRequestEmail, type EmergencyEmailPayload } from "./email.ts";
 import { calculateTargetDonorCount } from "./matching/index.ts";
 
@@ -53,9 +55,12 @@ export async function notifyMatchedDonors(
     }
 
     const transporter = customTransporter || (await getTransporter());
+    const responseBaseUrl = (env.API_URL ?? env.APP_URL).replace(/\/$/, "");
 
     const results = await Promise.allSettled(
       matchesToNotify.map(async (match) => {
+        const responseToken = signMatchResponseToken(match.id, request.expiresAt);
+        const encodedToken = encodeURIComponent(responseToken);
         const payload: EmergencyEmailPayload = {
           to: match.donor.user.email,
           donorName: match.donor.user.name,
@@ -65,6 +70,8 @@ export async function notifyMatchedDonors(
           urgency: request.urgency,
           distanceKm: match.roadDistanceKm ?? match.distanceKm,
           requestId: request.id,
+          acceptUrl: `${responseBaseUrl}/api/matches/respond?token=${encodedToken}&answer=accept`,
+          declineUrl: `${responseBaseUrl}/api/matches/respond?token=${encodedToken}&answer=decline`,
         };
         return sendEmergencyRequestEmail(payload, transporter);
       }),
