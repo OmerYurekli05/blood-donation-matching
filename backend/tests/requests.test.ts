@@ -58,11 +58,13 @@ async function createTestDonor(
   kmNorth: number,
   isAvailable = true,
   baseSpot = MATCH_SPOT,
+  phone?: string,
 ) {
   const user = await prisma.user.create({
     data: {
       name: `B7 ${key}`,
       email: TEST_DONOR_EMAIL(key),
+      phone: phone ?? "05551234567",
       passwordHash: "test",
       role: "donor",
       donor: {
@@ -296,6 +298,7 @@ describe("Eşleştirme (B7): POST /api/requests ve GET /api/requests/:id/matches
         bloodType: "O_NEG",
         latitude: expect.any(Number),
         longitude: MATCH_SPOT.longitude,
+        phone: null,
       },
     });
     expect(body.matches[2].distanceKm).toBe(8);
@@ -315,9 +318,11 @@ describe("Eşleştirme (B7): POST /api/requests ve GET /api/requests/:id/matches
     expect(donorIds).not.toContain(ids.aPos60);
   });
 
-  it("bağışçının telefonunu ve e-postasını döndürmez", async () => {
+  it("bağışçının e-postasını döndürmez, kabul etmemiş bağışçıda telefon null döner; kabulde açılır (B12)", async () => {
     const { request } = (await (await postRequest(matchBody)).json()) as BloodRequestResponse;
     const { body } = await getMatches(request.id);
+    expect(body.matches.length).toBeGreaterThan(0);
+
     for (const m of body.matches) {
       expect(Object.keys(m.donor).sort()).toEqual([
         "bloodType",
@@ -325,7 +330,27 @@ describe("Eşleştirme (B7): POST /api/requests ve GET /api/requests/:id/matches
         "latitude",
         "longitude",
         "name",
+        "phone",
       ]);
+      expect(m.donor.phone).toBeNull();
+      expect(m.donor).not.toHaveProperty("email");
+    }
+
+    const firstMatch = body.matches[0];
+    await prisma.match.update({
+      where: { id: firstMatch.id },
+      data: { status: "accepted" },
+    });
+
+    const { body: updatedBody } = await getMatches(request.id);
+    const acceptedMatch = updatedBody.matches.find((m) => m.id === firstMatch.id)!;
+    expect(acceptedMatch.status).toBe("accepted");
+    expect(acceptedMatch.donor.phone).toBe("05551234567");
+    expect(acceptedMatch.donor).not.toHaveProperty("email");
+
+    const otherMatch = updatedBody.matches.find((m) => m.id !== firstMatch.id);
+    if (otherMatch) {
+      expect(otherMatch.donor.phone).toBeNull();
     }
   });
 

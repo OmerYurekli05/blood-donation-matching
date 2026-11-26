@@ -12,6 +12,7 @@ import { DEMO_REQUESTER_EMAIL } from "../config/demo.ts";
 import { env } from "../config/env.ts";
 import { HttpError } from "../utils/http-error.ts";
 import { notifyMatchedDonors } from "./notification.ts";
+import { maskLocation } from "./privacy.ts";
 
 // Talep, oluşturulduktan 48 saat sonra süresi dolmuş sayılır (docs/API.md).
 const REQUEST_TTL_MS = 48 * 60 * 60 * 1000;
@@ -142,8 +143,10 @@ export async function createRequest(
   return toBloodRequestDto(request);
 }
 
-// Talep detayındaki harita ve sıralı liste bu yanıttan çizilir. Bağışçının telefonu ve
-// e-postası dönmez (docs/API.md). Başkasının talebinde veya talep yoksa 404 NOT_FOUND döner (B10).
+// Talep detayındaki harita ve sıralı liste bu yanıttan çizilir.
+// Gizlilik kuralı (B12): Kabul edilene kadar konum ~500 m'ye yuvarlanır ve phone null döner;
+// kabul etmiş bağışçının tam konumu ve telefonu döner. E-posta hiçbir durumda dönmez.
+// Başkasının talebinde veya talep yoksa 404 NOT_FOUND döner (B10).
 export async function getRequestMatches(
   id: string,
   requesterId?: string,
@@ -156,7 +159,7 @@ export async function getRequestMatches(
       searchRadiusKm: true,
       matches: {
         orderBy: { rank: "asc" },
-        include: { donor: { include: { user: { select: { name: true } } } } },
+        include: { donor: { include: { user: { select: { name: true, phone: true } } } } },
       },
     },
   });
@@ -167,23 +170,31 @@ export async function getRequestMatches(
   return {
     requestId: request.id,
     searchRadiusKm: request.searchRadiusKm,
-    matches: request.matches.map((m) => ({
-      id: m.id,
-      rank: m.rank,
-      status: m.status,
-      notifiedAt: m.notifiedAt?.toISOString() ?? null,
-      distanceKm: m.distanceKm,
-      roadDistanceKm: m.roadDistanceKm,
-      roadDurationMin: m.roadDurationMin,
-      distanceSource: m.distanceSource,
-      donor: {
-        id: m.donor.userId,
-        name: m.donor.user.name,
-        bloodType: m.donor.bloodType,
-        latitude: m.donor.latitude,
-        longitude: m.donor.longitude,
-      },
-    })),
+    matches: request.matches.map((m) => {
+      const isRevealed = m.status === "accepted" || m.status === "donated";
+      const loc = isRevealed
+        ? { latitude: m.donor.latitude, longitude: m.donor.longitude }
+        : maskLocation({ latitude: m.donor.latitude, longitude: m.donor.longitude });
+
+      return {
+        id: m.id,
+        rank: m.rank,
+        status: m.status,
+        notifiedAt: m.notifiedAt?.toISOString() ?? null,
+        distanceKm: m.distanceKm,
+        roadDistanceKm: m.roadDistanceKm,
+        roadDurationMin: m.roadDurationMin,
+        distanceSource: m.distanceSource,
+        donor: {
+          id: m.donor.userId,
+          name: m.donor.user.name,
+          bloodType: m.donor.bloodType,
+          latitude: loc.latitude,
+          longitude: loc.longitude,
+          phone: isRevealed ? (m.donor.user.phone ?? null) : null,
+        },
+      };
+    }),
   };
 }
 
