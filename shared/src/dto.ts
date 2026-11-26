@@ -59,6 +59,10 @@ export interface BloodRequestResponse {
   request: BloodRequestDto;
 }
 
+export interface BloodRequestListResponse {
+  requests: BloodRequestDto[];
+}
+
 export interface MatchDto {
   id: string;
   rank: number;

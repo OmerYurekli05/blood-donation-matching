@@ -113,6 +113,13 @@ export const createRequestSchema = z.strictObject({
 });
 export type CreateRequestInput = z.infer<typeof createRequestSchema>;
 
+export const updateRequestStatusSchema = z.strictObject({
+  status: z.enum(["fulfilled", "cancelled"], {
+    error: "Talep durumu 'fulfilled' ya da 'cancelled' olmalı.",
+  }),
+});
+export type UpdateRequestStatusInput = z.infer<typeof updateRequestStatusSchema>;
+
 export const updateDonorProfileSchema = z
   .strictObject({
     name: nameSchema.optional(),

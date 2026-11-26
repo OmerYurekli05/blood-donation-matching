@@ -339,14 +339,88 @@ Aşağıdaki tablo final kapsamında eklenen ve eklenecek uçları özetler. Uyg
 
 | Metot ve yol | Ne yapar | Kim |
 | --- | --- | --- |
-| `GET /api/requests` | Kendi taleplerimi listele | `requester` |
-| `PATCH /api/requests/:id/status` | Talebi kapat ya da iptal et | `requester` (sahibi) |
+| `GET /api/requests` | Kendi taleplerimi listele (B11) | `requester` |
+| `PATCH /api/requests/:id/status` | Talebi kapat ya da iptal et (B11) | `requester` (sahibi) |
 | `GET /api/donors/me`, `PUT /api/donors/me` | Bağışçı profili (B5) | `donor` |
 | `PATCH /api/donors/me/availability` | Müsaitlik anahtarı (B5) | `donor` |
 | `GET /api/donors/me/matches` | Bağışçıya gelen talepler (B5) | `donor` |
 | `GET /api/matches/respond?token=...&answer=accept\|decline` | E-postadaki butondan kabul / ret (imzalı token, giriş gerekmez, N4+N5) | Herkes (token ile) |
 | `POST /api/matches/:id/respond` | Panelden kabul / ret (N4+N5) | `donor` (sahibi) |
 | `GET /api/admin/users`, `GET /api/admin/requests`, `DELETE /api/admin/requests/:id`, `GET /api/admin/stats` | Yönetim (B13) | `admin` |
+
+---
+
+### `GET /api/requests`
+
+Korumalı, yalnızca `requester` (B11). Oturumdaki talep edenin oluşturduğu tüm talepleri en yeniden en eskiye sıralı olarak döner.
+
+**200**
+
+```json
+{
+  "requests": [
+    {
+      "id": "cm4k3a1b20007ld8e5f6g7h8",
+      "patientBloodType": "A_POS",
+      "unitsNeeded": 2,
+      "hospitalName": "Balcalı Hastanesi",
+      "latitude": 37.0602,
+      "longitude": 35.3597,
+      "urgency": "critical",
+      "status": "open",
+      "searchRadiusKm": 10,
+      "matchCount": 6,
+      "createdAt": "2026-10-25T14:30:00.000Z",
+      "expiresAt": "2026-10-27T14:30:00.000Z"
+    }
+  ]
+}
+```
+
+**Hatalar:** `401 UNAUTHORIZED`, `403 FORBIDDEN`
+
+---
+
+### `PATCH /api/requests/:id/status`
+
+Korumalı, yalnızca talebin sahibi olan `requester` (B11). Açık bir talebi `fulfilled` (karşılandı) ya da `cancelled` (iptal edildi) olarak kapatır. Talep kapatılınca henüz yanıt vermemiş (`pending` ve `notified`) tüm eşleşmeler `expired` yapılır; kabul etmiş bağışçılar (`accepted`) durumunu korur.
+
+Yalnızca `status: "open"` olan talepler kapatılabilir; zaten kapatılmış (`fulfilled`, `cancelled`, `expired`) bir talep için `409 INVALID_STATUS` döner. Başkasının talebini kapatmaya çalışmak veya olmayan talep `404 NOT_FOUND` döner.
+
+**İstek**
+
+```json
+{
+  "status": "fulfilled"
+}
+```
+
+| Alan | Tip | Kural |
+| --- | --- | --- |
+| `status` | metin | Zorunlu, `"fulfilled"` ya da `"cancelled"` |
+
+**200**
+
+```json
+{
+  "request": {
+    "id": "cm4k3a1b20007ld8e5f6g7h8",
+    "patientBloodType": "A_POS",
+    "unitsNeeded": 2,
+    "hospitalName": "Balcalı Hastanesi",
+    "latitude": 37.0602,
+    "longitude": 35.3597,
+    "urgency": "critical",
+    "status": "fulfilled",
+    "searchRadiusKm": 10,
+    "matchCount": 6,
+    "createdAt": "2026-10-25T14:30:00.000Z",
+    "expiresAt": "2026-10-27T14:30:00.000Z"
+  }
+}
+```
+
+**Hatalar:** `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND`, `409 INVALID_STATUS`
 
 ---
 

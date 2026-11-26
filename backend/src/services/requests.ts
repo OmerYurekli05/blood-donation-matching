@@ -196,4 +196,55 @@ export async function getRequest(id: string, requesterId?: string): Promise<Bloo
   return toBloodRequestDto(request);
 }
 
+// Talep edenin kendi taleplerini en yeniden en eskiye listeler (B11).
+export async function listMyRequests(requesterId: string): Promise<BloodRequestDto[]> {
+  const requests = await prisma.bloodRequest.findMany({
+    where: { requesterId },
+    orderBy: { createdAt: "desc" },
+    include: withMatchCount,
+  });
+  return requests.map(toBloodRequestDto);
+}
+
+// Talebi fulfilled ya da cancelled olarak kapatır (B11).
+// Yanıt bekleyen (pending ve notified) eşleşmeler expired yapılır.
+export async function updateRequestStatus(
+  id: string,
+  requesterId: string,
+  status: "fulfilled" | "cancelled",
+): Promise<BloodRequestDto> {
+  const request = await prisma.bloodRequest.findUnique({
+    where: { id },
+    include: withMatchCount,
+  });
+
+  if (!request || request.requesterId !== requesterId) {
+    throw new HttpError(404, "NOT_FOUND", "Talep bulunamadı.");
+  }
+
+  if (request.status !== "open") {
+    throw new HttpError(409, "INVALID_STATUS", "Bu talep zaten kapatılmış.");
+  }
+
+  const updated = await prisma.$transaction(async (tx) => {
+    const res = await tx.bloodRequest.update({
+      where: { id },
+      data: { status },
+      include: withMatchCount,
+    });
+
+    await tx.match.updateMany({
+      where: {
+        requestId: id,
+        status: { in: ["pending", "notified"] },
+      },
+      data: { status: "expired" },
+    });
+
+    return res;
+  });
+
+  return toBloodRequestDto(updated);
+}
+
 export { closeExpiredRequests, startExpirationJob } from "./expiration.ts";
