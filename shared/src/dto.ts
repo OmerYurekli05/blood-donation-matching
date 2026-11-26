@@ -74,6 +74,7 @@ export interface MatchDto {
     bloodType: BloodType;
     latitude: number;
     longitude: number;
+    phone: string | null;
   };
 }
 

@@ -303,8 +303,9 @@ Korumalı, yalnızca talebin sahibi olan `requester`. Talep detayı sayfasındak
         "id": "cm4k2x9v00003ld8a1b2c3d4",
         "name": "Ayşe Yılmaz",
         "bloodType": "O_NEG",
-        "latitude": 37.0017,
-        "longitude": 35.3289
+        "latitude": 37.0000,
+        "longitude": 35.3300,
+        "phone": null
       }
     },
     {
@@ -316,7 +317,7 @@ Korumalı, yalnızca talebin sahibi olan `requester`. Talep detayı sayfasındak
       "roadDistanceKm": null,
       "roadDurationMin": null,
       "distanceSource": "haversine",
-      "donor": { "id": "...", "name": "...", "bloodType": "A_POS", "latitude": 37.04, "longitude": 35.27 }
+      "donor": { "id": "...", "name": "...", "bloodType": "A_POS", "latitude": 37.0400, "longitude": 35.2700, "phone": null }
     }
   ]
 }
@@ -327,7 +328,7 @@ Korumalı, yalnızca talebin sahibi olan `requester`. Talep detayı sayfasındak
 - `roadDistanceKm`, `roadDurationMin`: OSRM'den gelen yol mesafesi ve süresi. Sadece en yakın 5 aday için, ve OSRM cevap verdiyse dolu; diğerlerinde `null`.
 - `status`: `pending` ise bağışçıya henüz bildirim gitmedi (K'nın dışında kaldı ya da e-postası başarısız oldu), `notifiedAt` `null`'dır; `notified` ise e-posta gitti.
 - `distanceSource`: Sıralamada ve ekranda hangi mesafenin kullanıldığı. `osrm` ise ekranda yol mesafesi, değilse kuş uçuşu gösterilir.
-- Bağışçının **telefonu ve e-postası bu yanıtta yoktur.** Konum vizede tam döner; finaldeki gizlilik kuralıyla ~500 m'ye yuvarlanacak (alan adları değişmeyecek).
+- **Gizlilik kuralı (B12):** Eşleşme durumu `accepted` ya da `donated` olana kadar bağışçının telefonu `null` döner ve konumu yaklaşık ~500 metreye yuvarlanır (enlem ve boylamda 0.005° adımla). Bağışçı talebi kabul ettiğinde (`accepted` veya `donated`) gerçek konumu ve iletişim için telefon numarası (`phone`) talep edene açılır. Bağışçının e-postası hiçbir durumda bu yanıtta yer almaz.
 
 **Hatalar:** `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND`
 
