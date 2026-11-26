@@ -1,7 +1,13 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import type { ApiError, BloodRequestResponse, BloodType, MatchesResponse } from "@bdm/shared";
+import type {
+  ApiError,
+  BloodRequestListResponse,
+  BloodRequestResponse,
+  BloodType,
+  MatchesResponse,
+} from "@bdm/shared";
 import { createApp } from "../src/app.ts";
 import { prisma } from "../src/lib/prisma.ts";
 import { DEMO_REQUESTER_EMAIL } from "../src/config/demo.ts";
@@ -817,5 +823,202 @@ describe("İstek sınırı (B16): talep eden başına saatte en fazla 5 talep", 
     // Başka kullanıcı etkilenmez ve 201 ile talep oluşturabilir
     const otherRes = await postRequest(validBody, authHeader(independentToken));
     expect(otherRes.status).toBe(201);
+  });
+});
+
+describe("Taleplerim ve talep durumu yönetimi (B11)", () => {
+  let b11RequesterId: string;
+  let b11Token: string;
+  let otherB11Token: string;
+  let b11DonorId: string;
+  let b11DonorToken: string;
+
+  beforeAll(async () => {
+    const user1 = await prisma.user.create({
+      data: {
+        name: "B11 Talep Eden 1",
+        email: "b11-user1@requests.test",
+        passwordHash: "test",
+        role: "requester",
+      },
+    });
+    b11RequesterId = user1.id;
+    b11Token = signToken({ id: user1.id, role: "requester" });
+
+    const user2 = await prisma.user.create({
+      data: {
+        name: "B11 Talep Eden 2",
+        email: "b11-user2@requests.test",
+        passwordHash: "test",
+        role: "requester",
+      },
+    });
+    otherB11Token = signToken({ id: user2.id, role: "requester" });
+
+    b11DonorId = await createTestDonor("b11-donor", "A_POS", 0, false, EMPTY_SPOT);
+    b11DonorToken = signToken({ id: b11DonorId, role: "donor" });
+  });
+
+  it("GET /api/requests yalnızca oturumdaki talep edenin taleplerini createdAt azalan sırada döner", async () => {
+    const req1 = await prisma.bloodRequest.create({
+      data: {
+        requesterId: b11RequesterId,
+        patientBloodType: "A_POS",
+        unitsNeeded: 1,
+        hospitalName: "İlk Talep",
+        ...EMPTY_SPOT,
+        urgency: "normal",
+        createdAt: new Date(Date.now() - 10000),
+        expiresAt: new Date(Date.now() + 48 * 3600 * 1000),
+      },
+    });
+    createdIds.push(req1.id);
+
+    const req2 = await prisma.bloodRequest.create({
+      data: {
+        requesterId: b11RequesterId,
+        patientBloodType: "O_NEG",
+        unitsNeeded: 2,
+        hospitalName: "İkinci Talep",
+        ...EMPTY_SPOT,
+        urgency: "critical",
+        createdAt: new Date(),
+        expiresAt: new Date(Date.now() + 48 * 3600 * 1000),
+      },
+    });
+    createdIds.push(req2.id);
+
+    const res = await getAuthed(`${baseUrl}/requests`, b11Token);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as BloodRequestListResponse;
+
+    expect(body.requests.length).toBeGreaterThanOrEqual(2);
+    const myIds = body.requests.map((r) => r.id);
+    expect(myIds.indexOf(req2.id)).toBeLessThan(myIds.indexOf(req1.id));
+  });
+
+  it("GET /api/requests token yoksa 401, bağışçıyla 403 döner", async () => {
+    const noAuth = await fetch(`${baseUrl}/requests`);
+    expect(noAuth.status).toBe(401);
+
+    const asDonor = await getAuthed(`${baseUrl}/requests`, b11DonorToken);
+    expect(asDonor.status).toBe(403);
+  });
+
+  it("PATCH /api/requests/:id/status açık talebi fulfilled yapar; pending ve notified eşleşmeleri expired yapar, accepted eşleşmeyi korur", async () => {
+    const req = await prisma.bloodRequest.create({
+      data: {
+        requesterId: b11RequesterId,
+        patientBloodType: "A_POS",
+        unitsNeeded: 1,
+        hospitalName: "Kapatılacak Hastane",
+        ...EMPTY_SPOT,
+        urgency: "high",
+        status: "open",
+        expiresAt: new Date(Date.now() + 48 * 3600 * 1000),
+      },
+    });
+    createdIds.push(req.id);
+
+    const donor2Id = await createTestDonor("b11-d2", "A_POS", 1, false, EMPTY_SPOT);
+    const donor3Id = await createTestDonor("b11-d3", "A_POS", 2, false, EMPTY_SPOT);
+
+    await prisma.match.createMany({
+      data: [
+        {
+          requestId: req.id,
+          donorId: b11DonorId,
+          rank: 1,
+          distanceKm: 1,
+          distanceSource: "haversine",
+          status: "pending",
+        },
+        {
+          requestId: req.id,
+          donorId: donor2Id,
+          rank: 2,
+          distanceKm: 2,
+          distanceSource: "haversine",
+          status: "notified",
+        },
+        {
+          requestId: req.id,
+          donorId: donor3Id,
+          rank: 3,
+          distanceKm: 3,
+          distanceSource: "haversine",
+          status: "accepted",
+        },
+      ],
+    });
+
+    const res = await fetch(`${baseUrl}/requests/${req.id}/status`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json", ...authHeader(b11Token) },
+      body: JSON.stringify({ status: "fulfilled" }),
+    });
+    expect(res.status).toBe(200);
+    const json = (await res.json()) as BloodRequestResponse;
+    expect(json.request.status).toBe("fulfilled");
+
+    const matches = await prisma.match.findMany({
+      where: { requestId: req.id },
+      orderBy: { rank: "asc" },
+    });
+    expect(matches[0].status).toBe("expired");
+    expect(matches[1].status).toBe("expired");
+    expect(matches[2].status).toBe("accepted");
+  });
+
+  it("zaten kapatılmış bir talebi tekrar kapatmaya çalışınca 409 INVALID_STATUS döner", async () => {
+    const req = await prisma.bloodRequest.create({
+      data: {
+        requesterId: b11RequesterId,
+        patientBloodType: "A_POS",
+        unitsNeeded: 1,
+        hospitalName: "Zaten Kapanan Hastane",
+        ...EMPTY_SPOT,
+        urgency: "normal",
+        status: "cancelled",
+        expiresAt: new Date(Date.now() + 48 * 3600 * 1000),
+      },
+    });
+    createdIds.push(req.id);
+
+    const res = await fetch(`${baseUrl}/requests/${req.id}/status`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json", ...authHeader(b11Token) },
+      body: JSON.stringify({ status: "fulfilled" }),
+    });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({
+      error: { code: "INVALID_STATUS", message: "Bu talep zaten kapatılmış." },
+    });
+  });
+
+  it("başkasının talebini kapatmaya çalışınca 404 NOT_FOUND döner", async () => {
+    const req = await prisma.bloodRequest.create({
+      data: {
+        requesterId: b11RequesterId,
+        patientBloodType: "A_POS",
+        unitsNeeded: 1,
+        hospitalName: "Başkasının Hastanesi",
+        ...EMPTY_SPOT,
+        urgency: "normal",
+        status: "open",
+        expiresAt: new Date(Date.now() + 48 * 3600 * 1000),
+      },
+    });
+    createdIds.push(req.id);
+
+    const res = await fetch(`${baseUrl}/requests/${req.id}/status`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json", ...authHeader(otherB11Token) },
+      body: JSON.stringify({ status: "cancelled" }),
+    });
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({
+      error: { code: "NOT_FOUND", message: "Talep bulunamadı." },
+    });
   });
 });

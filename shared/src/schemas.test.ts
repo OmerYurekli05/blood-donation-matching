@@ -7,6 +7,7 @@ import {
   respondMatchSchema,
   updateAvailabilitySchema,
   updateDonorProfileSchema,
+  updateRequestStatusSchema,
 } from "./schemas.ts";
 
 describe("phoneSchema (B18)", () => {
@@ -109,6 +110,22 @@ describe("createRequestSchema", () => {
 
   it("gösterim biçimindeki kan grubunu ('A+') reddeder", () => {
     expect(createRequestSchema.safeParse({ ...valid, patientBloodType: "A+" }).success).toBe(false);
+  });
+});
+
+describe("updateRequestStatusSchema (B11)", () => {
+  it("fulfilled ve cancelled durumlarını kabul eder", () => {
+    expect(updateRequestStatusSchema.safeParse({ status: "fulfilled" }).success).toBe(true);
+    expect(updateRequestStatusSchema.safeParse({ status: "cancelled" }).success).toBe(true);
+  });
+
+  it("open, expired veya geçersiz durumları ve ek alanları reddeder", () => {
+    expect(updateRequestStatusSchema.safeParse({ status: "open" }).success).toBe(false);
+    expect(updateRequestStatusSchema.safeParse({ status: "expired" }).success).toBe(false);
+    expect(updateRequestStatusSchema.safeParse({ status: "invalid" }).success).toBe(false);
+    expect(updateRequestStatusSchema.safeParse({ status: "fulfilled", extra: 123 }).success).toBe(
+      false,
+    );
   });
 });
 
