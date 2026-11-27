@@ -10,6 +10,7 @@ import RequestDetail from "@/pages/RequestDetail";
 import MyRequests from "@/pages/MyRequests";
 import DonorDashboard from "@/pages/DonorDashboard";
 import RespondResult from "@/pages/RespondResult";
+import Admin from "@/pages/Admin";
 
 const router = createBrowserRouter([
   {
@@ -31,6 +32,10 @@ const router = createBrowserRouter([
       {
         element: <ProtectedRoute allowedRoles={["donor"]} />,
         children: [{ path: "/donor", element: <DonorDashboard /> }],
+      },
+      {
+        element: <ProtectedRoute allowedRoles={["admin"]} />,
+        children: [{ path: "/admin", element: <Admin /> }],
       },
     ],
   },
