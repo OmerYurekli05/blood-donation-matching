@@ -17,6 +17,7 @@ Uygulama [Render](https://render.com) üzerinde üç parça olarak çalışır. 
 - **Veritabanı süresi:** Ücretsiz PostgreSQL oluşturulduktan **30 gün sonra** sona erer, ardından 14 günlük ek süre vardır. Bu yüzden yayına almayı sunum tarihine yakın yapın. Hesap başına yalnızca bir ücretsiz veritabanı açılabilir.
 - **Shell yok:** Ücretsiz planda sunucuda komut çalıştırılamaz; seed aşağıdaki gibi kendi bilgisayarınızdan çalıştırılır.
 - **Zamanlanmış iş:** Süresi dolan talepleri kapatan iş (B17) API uyurken çalışmaz; API uyanınca devam eder.
+- **Giriş sınırı ve IP:** API, Render'ın vekil sunucusunun arkasında çalıştığı için `TRUST_PROXY=true` ile gerçek istemci IP'sini `X-Forwarded-For` başlığından okur (`render.yaml`'da hazır). Bu olmadan giriş/kayıt sınırı (15 dakikada 20 istek) bütün ziyaretçiler için tek sayaçta birikir. Bilinen sınırlama: başlığı kendisi gönderen biri sınırı aşabilir; demo için kabul edilebilir.
 - **OSRM:** Yol mesafesi OSRM'in herkese açık demo sunucusundan alınır. Yoğun kullanım için değildir; demo için yeterlidir. Cevap vermezse kuş uçuşu mesafe kullanılır.
 
 Kaynak: [render.com/docs/free](https://render.com/docs/free) (Kasım 2026'da okundu; sınırlar değişebilir).

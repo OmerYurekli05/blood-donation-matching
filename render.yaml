@@ -35,6 +35,9 @@ services:
           property: connectionString
       - key: JWT_SECRET
         generateValue: true
+      # Render'ın vekil sunucusu arkasında gerçek istemci IP'si (giriş sınırı kişi başına çalışsın)
+      - key: TRUST_PROXY
+        value: "true"
       # Arayüzün adresi, örn. https://bdm-web.onrender.com (CORS ve e-postadaki bağlantılar için)
       - key: CORS_ORIGIN
         sync: false
