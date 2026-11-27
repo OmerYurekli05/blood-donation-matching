@@ -44,3 +44,15 @@ describe("API iskeleti", () => {
     expect(((await res.json()) as ApiError).error.code).toBe("VALIDATION_ERROR");
   });
 });
+
+describe("Vekil sunucu ayarı (X3)", () => {
+  it("varsayılan olarak X-Forwarded-For başlığına güvenmez", () => {
+    const app = createApp({ corsOrigin: "http://localhost:5173" });
+    expect(app.get("trust proxy")).toBe(false);
+  });
+
+  it("trustProxy: true verilince istemci IP'sini X-Forwarded-For'dan okur", () => {
+    const app = createApp({ corsOrigin: "http://localhost:5173", trustProxy: true });
+    expect(app.get("trust proxy")).toBe(true);
+  });
+});

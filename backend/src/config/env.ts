@@ -31,6 +31,8 @@ const envSchema = z.object({
   SMTP_PASS: z.string().optional(),
   SMTP_FROM: z.string().optional(),
   OSRM_URL: z.url().default("https://router.project-osrm.org"),
+  // Yalnızca vekil sunucu arkasında (Render) "true" yapılır; bkz. app.ts.
+  TRUST_PROXY: z.stringbool().default(false),
 });
 
 const parsed = envSchema.safeParse(process.env);

@@ -2,7 +2,7 @@ import { env } from "./config/env.ts";
 import { createApp } from "./app.ts";
 import { startExpirationJob } from "./services/expiration.ts";
 
-const app = createApp({ corsOrigin: env.CORS_ORIGIN });
+const app = createApp({ corsOrigin: env.CORS_ORIGIN, trustProxy: env.TRUST_PROXY });
 
 // Süresi dolan talepleri kapatan zamanlanmış iş (B17)
 startExpirationJob();
