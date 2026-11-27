@@ -52,6 +52,7 @@ export default function NavBar() {
   }, [menuOpen]);
 
   const showRequestLink = !isAuthenticated || user?.role === "requester";
+  const showAdminLink = user?.role === "admin";
 
   return (
     <nav className="relative z-50 flex items-center justify-between bg-primary px-4 py-3 text-primary-foreground md:px-6">
@@ -66,6 +67,11 @@ export default function NavBar() {
         {showRequestLink && (
           <Link to="/requests/new" className="text-sm hover:underline">
             Talep Oluştur
+          </Link>
+        )}
+        {showAdminLink && (
+          <Link to="/admin" className="text-sm hover:underline">
+            Yönetim Paneli
           </Link>
         )}
       </div>
@@ -129,6 +135,16 @@ export default function NavBar() {
               onClick={() => setMenuOpen(false)}
             >
               Talep Oluştur
+            </Link>
+          )}
+          {showAdminLink && (
+            <Link
+              to="/admin"
+              role="menuitem"
+              className="px-5 py-3.5 text-sm font-medium hover:bg-primary-foreground/10 min-h-[44px] flex items-center"
+              onClick={() => setMenuOpen(false)}
+            >
+              Yönetim Paneli
             </Link>
           )}
 
