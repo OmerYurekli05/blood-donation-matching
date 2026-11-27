@@ -37,6 +37,13 @@ frontend/   React uygulaması
 docs/       Mimari diyagramı, rapor taslakları
 ```
 
+## Canlı demo
+
+Uygulama Render'da yayınlanır (X3). Kurulum, demo hesaplar ve ücretsiz planın sınırları: [docs/YAYIN.md](docs/YAYIN.md).
+
+- Adres: _yayına alınınca buraya yazılacak_
+- Ücretsiz planda ilk açılış yaklaşık 1 dakika sürebilir. Canlı sürümde bildirim e-postaları gönderilmez (Render ücretsiz planda SMTP portlarını kapatır); e-postayı yerel sürüm gösterir.
+
 ## Docker ile tek komutla çalıştırma
 
 Node.js kurmadan bütün sistemi (veritabanı, API ve arayüz) denemek için yalnızca Docker Desktop yeterli. Proje klasöründe:

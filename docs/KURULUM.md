@@ -253,6 +253,10 @@ Commit mesajları: `feat:` yeni özellik, `fix:` hata düzeltme, `docs:` doküma
 
 ---
 
+## Canlı demo
+
+Uygulamanın internetteki sürümü Render'dadır; `main`'e birleşen her değişiklik kendiliğinden yayınlanır. Adres, demo hesaplar ve ücretsiz planın sınırları (ilk açılış ~1 dakika, canlı sürümde e-posta gitmez): [YAYIN.md](YAYIN.md). Kendi bilgisayarında geliştirirken buna dokunman gerekmez.
+
 ## Sık karşılaşılan sorunlar
 
 | Sorun | Çözüm |
