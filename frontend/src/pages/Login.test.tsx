@@ -53,19 +53,29 @@ describe("F3: Login Sayfası (Login.test.tsx)", () => {
       expect(getSafeRedirectPath("/requests/new", "requester")).toBe("/requests/new");
     });
 
-    it("donor rolü yetkisi olmayan /requests rotasına yönlendirilmez, güvenli ana sayfaya yönlendirilir", () => {
-      expect(getSafeRedirectPath("/requests/new", "donor")).toBe("/");
+    it("donor rolü yetkisiz /requests rotası yerine bağışçı paneline yönlendirilir", () => {
+      expect(getSafeRedirectPath("/requests/new", "donor")).toBe("/donor");
     });
 
     it("harici ve güvensiz URL'ler (Open Redirect) engellenir ve varsayılan yola yönlendirilir", () => {
-      expect(getSafeRedirectPath("https://malicious-site.com", "requester")).toBe("/requests/new");
-      expect(getSafeRedirectPath("//malicious-site.com", "donor")).toBe("/");
-      expect(getSafeRedirectPath("/\\malicious-site.com", "donor")).toBe("/");
+      expect(getSafeRedirectPath("https://malicious-site.com", "requester")).toBe("/requests");
+      expect(getSafeRedirectPath("//malicious-site.com", "donor")).toBe("/donor");
+      expect(getSafeRedirectPath("/\\malicious-site.com", "donor")).toBe("/donor");
     });
 
     it("next parametresi yoksa role uygun varsayılan yol döner", () => {
-      expect(getSafeRedirectPath(null, "requester")).toBe("/requests/new");
-      expect(getSafeRedirectPath(null, "donor")).toBe("/");
+      expect(getSafeRedirectPath(null, "requester")).toBe("/requests");
+      expect(getSafeRedirectPath(null, "donor")).toBe("/donor");
+      expect(getSafeRedirectPath(null, "admin")).toBe("/admin");
+    });
+
+    it("donor rolü bağışçı paneline erişebilir", () => {
+      expect(isPathAllowedForRole("/donor", "donor")).toBe(true);
+    });
+
+    it("diğer roller bağışçı paneline yönlendirilemez", () => {
+      expect(isPathAllowedForRole("/donor", "requester")).toBe(false);
+      expect(isPathAllowedForRole("/donor", "admin")).toBe(false);
     });
   });
 

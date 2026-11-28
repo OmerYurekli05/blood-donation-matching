@@ -53,6 +53,8 @@ export default function NavBar() {
 
   const showRequestLink = !isAuthenticated || user?.role === "requester";
   const showAdminLink = user?.role === "admin";
+  const showDonorLink = isAuthenticated && user?.role === "donor";
+  const showMyRequestsLink = isAuthenticated && user?.role === "requester";
 
   return (
     <nav className="relative z-50 flex items-center justify-between bg-primary px-4 py-3 text-primary-foreground md:px-6">
@@ -64,6 +66,16 @@ export default function NavBar() {
 
       {/* Desktop nav links */}
       <div className="hidden md:flex items-center gap-5">
+        {showDonorLink && (
+          <Link to="/donor" className="text-sm hover:underline">
+            Bağışçı Paneli
+          </Link>
+        )}
+        {showMyRequestsLink && (
+          <Link to="/requests" className="text-sm hover:underline">
+            Taleplerim
+          </Link>
+        )}
         {showRequestLink && (
           <Link to="/requests/new" className="text-sm hover:underline">
             Talep Oluştur
@@ -127,6 +139,26 @@ export default function NavBar() {
           role="menu"
           className="absolute top-full left-0 right-0 flex flex-col bg-primary shadow-lg border-t border-primary-foreground/10 md:hidden"
         >
+          {showDonorLink && (
+            <Link
+              to="/donor"
+              role="menuitem"
+              className="px-5 py-3.5 text-sm font-medium hover:bg-primary-foreground/10 min-h-[44px] flex items-center"
+              onClick={() => setMenuOpen(false)}
+            >
+              Bağışçı Paneli
+            </Link>
+          )}
+          {showMyRequestsLink && (
+            <Link
+              to="/requests"
+              role="menuitem"
+              className="px-5 py-3.5 text-sm font-medium hover:bg-primary-foreground/10 min-h-[44px] flex items-center"
+              onClick={() => setMenuOpen(false)}
+            >
+              Taleplerim
+            </Link>
+          )}
           {showRequestLink && (
             <Link
               to="/requests/new"

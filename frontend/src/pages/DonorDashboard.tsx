@@ -181,6 +181,21 @@ export default function DonorDashboard() {
         </p>
         <p>Doğum tarihi: {data.user.donor?.birthDate ?? "Belirtilmemiş"}</p>
         <p>Son bağış tarihi: {data.user.donor?.lastDonationDate ?? "Belirtilmemiş"}</p>
+        {!isEditing && data.user.donor?.latitude != null && data.user.donor?.longitude != null && (
+          <LocationPicker
+            value={{
+              latitude: data.user.donor.latitude,
+              longitude: data.user.donor.longitude,
+            }}
+            disabled
+            showInputs={false}
+            showPresets={false}
+            label="Kayıtlı Konumum"
+            helperText="Konumunuzu profili düzenleyerek değiştirebilirsiniz."
+            height="200px"
+            className="mt-4"
+          />
+        )}
         {isEditing && (
           <form
             onSubmit={(event) => {
