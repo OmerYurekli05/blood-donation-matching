@@ -1,8 +1,16 @@
 import { useEffect, useRef } from "react";
-import { Circle, MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
+import { useQuery } from "@tanstack/react-query";
+import { Circle, MapContainer, Marker, Polyline, Popup, TileLayer, useMap } from "react-leaflet";
 import L from "leaflet";
-import { BLOOD_TYPE_LABELS, URGENCY_LABELS, type BloodType, type Urgency } from "@bdm/shared";
+import {
+  BLOOD_TYPE_LABELS,
+  URGENCY_LABELS,
+  type BloodType,
+  type RouteResponse,
+  type Urgency,
+} from "@bdm/shared";
 import { MapPin, Navigation, ShieldAlert, Users } from "lucide-react";
+import { apiClient } from "@/api/client";
 
 export interface ResultMapDonor {
   id: string;
@@ -136,6 +144,53 @@ function MapResizeObserver() {
   return null;
 }
 
+function DonorRoute({ request, match }: { request: ResultMapRequest; match: ResultMapMatch }) {
+  const { donor } = match;
+  const { data, isError } = useQuery({
+    queryKey: [
+      "match-route",
+      request.id,
+      match.id,
+      donor.latitude,
+      donor.longitude,
+      request.latitude,
+      request.longitude,
+    ],
+    queryFn: async ({ signal }) => {
+      const response = await apiClient.get<RouteResponse>(
+        `/requests/${encodeURIComponent(request.id)}/matches/${encodeURIComponent(match.id)}/route`,
+        { signal },
+      );
+      return response.data;
+    },
+    retry: false,
+    staleTime: 30_000,
+    gcTime: 0,
+  });
+  if (!data || isError) {
+    return null;
+  }
+
+  const { route } = data;
+  return (
+    <Polyline
+      positions={
+        route?.coordinates ?? [
+          [donor.latitude, donor.longitude],
+          [request.latitude, request.longitude],
+        ]
+      }
+      pathOptions={{ color: "#16A34A", weight: 5, dashArray: route ? undefined : "6 8" }}
+    >
+      <Popup>
+        {route
+          ? `${route.distanceKm.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} km · ${route.durationMin} dk`
+          : "Yol rotası alınamadı"}
+      </Popup>
+    </Polyline>
+  );
+}
+
 /**
  * H2: Sonuç Haritası Bileşeni (ResultMap)
  *
@@ -177,6 +232,12 @@ export default function ResultMap({
 
           <MapBoundsController request={request} matches={matches} />
           <MapResizeObserver />
+
+          {matches.map((match) =>
+            match.status === "accepted" || match.status === "donated" ? (
+              <DonorRoute key={match.id} request={request} match={match} />
+            ) : null,
+          )}
 
           {/* Arama Yarıçapı Dairesi */}
           <Circle

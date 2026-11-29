@@ -12,7 +12,7 @@ import { createApp } from "../src/app.ts";
 import { prisma } from "../src/lib/prisma.ts";
 import { DEMO_REQUESTER_EMAIL } from "../src/config/demo.ts";
 import { sendEmergencyRequestEmail } from "../src/services/email.ts";
-import { getRoadDistances } from "../src/services/matching/osrm.ts";
+import { getRoadDistances, getRoute } from "../src/services/matching/osrm.ts";
 import jwt from "jsonwebtoken";
 import { env } from "../src/config/env.ts";
 import { signToken } from "../src/utils/jwt.ts";
@@ -29,6 +29,7 @@ vi.mock("../src/services/email.ts", async (importOriginal) => {
 vi.mock("../src/services/matching/osrm.ts", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../src/services/matching/osrm.ts")>()),
   getRoadDistances: vi.fn(),
+  getRoute: vi.fn(),
 }));
 
 // Bu testler yerel veritabanını kullanır (npm run db:setup). Demo talep eden hesabı
@@ -360,6 +361,70 @@ describe("Eşleştirme (B7): POST /api/requests ve GET /api/requests/:id/matches
     const { res, body } = await getMatches(request.id);
     expect(res.status).toBe(200);
     expect(body).toEqual({ requestId: request.id, searchRadiusKm: 50, matches: [] });
+  });
+
+  it("H5: rotayı yalnızca talep sahibine ve kabul edilmiş eşleşme için döner", async ({
+    onTestFinished,
+  }) => {
+    const owner = await prisma.user.create({
+      data: {
+        name: "H5",
+        email: "h5-owner@requests.test",
+        passwordHash: "test",
+        role: "requester",
+      },
+    });
+    onTestFinished(async () => {
+      await prisma.user.delete({ where: { id: owner.id } });
+    });
+    const ownerToken = signToken(owner);
+    const created = await postRequest(matchBody, authHeader(ownerToken));
+    expect(created.status).toBe(201);
+    const { request } = (await created.json()) as BloodRequestResponse;
+    const matches = await getAuthed(`${baseUrl}/requests/${request.id}/matches`, ownerToken);
+    const {
+      matches: [match, fallbackMatch],
+    } = (await matches.json()) as MatchesResponse;
+    const routeUrl = `${baseUrl}/requests/${request.id}/matches/${match.id}/route`;
+    const outsider = signToken({ id: "h5-other-requester", role: "requester" });
+    const route = {
+      coordinates: [
+        [38.627, 42.9],
+        [38.6, 42.9],
+      ] as [number, number][],
+      distanceKm: 3.4,
+      durationMin: 5,
+    };
+    vi.mocked(getRoute).mockReset().mockResolvedValueOnce(route).mockResolvedValueOnce(null);
+
+    expect((await getAuthed(routeUrl, ownerToken)).status).toBe(404);
+    expect(getRoute).not.toHaveBeenCalled();
+
+    await prisma.match.update({ where: { id: match.id }, data: { status: "accepted" } });
+    expect((await getAuthed(routeUrl, outsider)).status).toBe(404);
+    expect(
+      (await getAuthed(routeUrl.replace(request.id, "different-request"), ownerToken)).status,
+    ).toBe(404);
+    expect(getRoute).not.toHaveBeenCalled();
+
+    const responses = await Promise.all([
+      getAuthed(routeUrl, ownerToken),
+      getAuthed(routeUrl, ownerToken),
+    ]);
+    for (const response of responses) {
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ route });
+    }
+    expect(getRoute).toHaveBeenCalledTimes(1);
+    expect((await getAuthed(routeUrl, outsider)).status).toBe(404);
+
+    await prisma.match.update({ where: { id: fallbackMatch.id }, data: { status: "donated" } });
+    const unavailable = await getAuthed(
+      `${baseUrl}/requests/${request.id}/matches/${fallbackMatch.id}/route`,
+      ownerToken,
+    );
+    expect(unavailable.status).toBe(200);
+    expect(await unavailable.json()).toEqual({ route: null });
   });
 
   it("olmayan talep için 404 NOT_FOUND döner", async () => {

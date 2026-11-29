@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import React, { act } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createRoot } from "react-dom/client";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { apiClient } from "@/api/client";
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
 
@@ -14,6 +16,8 @@ const { mapSpies } = vi.hoisted(() => ({
     invalidateSize: vi.fn(),
   },
 }));
+
+vi.mock("@/api/client", () => ({ apiClient: { get: vi.fn() } }));
 
 // Leaflet ve react-leaflet mock'ları
 vi.mock("leaflet", () => ({
@@ -36,6 +40,23 @@ vi.mock("react-leaflet", () => ({
     </div>
   ),
   TileLayer: () => <div data-testid="tile-layer" />,
+  Polyline: ({
+    children,
+    positions,
+    pathOptions,
+  }: {
+    children?: React.ReactNode;
+    positions: unknown;
+    pathOptions: { dashArray?: string };
+  }) => (
+    <div
+      data-testid="polyline"
+      data-positions={JSON.stringify(positions)}
+      data-dash={pathOptions.dashArray}
+    >
+      {children}
+    </div>
+  ),
 
   Marker: ({
     children,
@@ -69,7 +90,20 @@ vi.mock("react-leaflet", () => ({
   }),
 }));
 
-import ResultMap, { type ResultMapMatch, type ResultMapRequest } from "./ResultMap";
+import ResultMapComponent, {
+  type ResultMapMatch,
+  type ResultMapRequest,
+  type ResultMapProps,
+} from "./ResultMap";
+
+function ResultMap(props: ResultMapProps & { client?: QueryClient }) {
+  const { client = new QueryClient(), ...mapProps } = props;
+  return (
+    <QueryClientProvider client={client}>
+      <ResultMapComponent {...mapProps} />
+    </QueryClientProvider>
+  );
+}
 
 describe("H2: ResultMap Sonuç Haritası Bileşeni (ResultMap.test.tsx)", () => {
   const mockRequest: ResultMapRequest = {
@@ -179,15 +213,19 @@ describe("H2: ResultMap Sonuç Haritası Bileşeni (ResultMap.test.tsx)", () => 
 
     mapSpies.fitBounds.mockClear();
 
+    const client = new QueryClient();
+    vi.mocked(apiClient.get).mockResolvedValue({ data: { route: null } });
     try {
       await act(async () => {
-        root.render(<ResultMap request={mockRequest} matches={mockMatches} />);
+        root.render(<ResultMap request={mockRequest} matches={mockMatches} client={client} />);
       });
 
       expect(mapSpies.fitBounds).toHaveBeenCalledTimes(1);
 
       await act(async () => {
-        root.render(<ResultMap request={{ ...mockRequest }} matches={[...mockMatches]} />);
+        root.render(
+          <ResultMap request={{ ...mockRequest }} matches={[...mockMatches]} client={client} />,
+        );
       });
 
       expect(mapSpies.fitBounds).toHaveBeenCalledTimes(1);
@@ -197,4 +235,46 @@ describe("H2: ResultMap Sonuç Haritası Bileşeni (ResultMap.test.tsx)", () => 
       });
     }
   });
+
+  it.each([true, false])(
+    "H5: kabul edilen eşleşmeye rota veya kesikli çizgi ekler (%s)",
+    async (hasRoute) => {
+      const coordinates = [
+        [37.055, 35.362],
+        [37.058, 35.361],
+        [37.0602, 35.3597],
+      ];
+      vi.mocked(apiClient.get)
+        .mockClear()
+        .mockResolvedValue({
+          data: { route: hasRoute ? { coordinates, distanceKm: 1.8, durationMin: 4 } : null },
+        });
+      const client = new QueryClient();
+      const container = document.createElement("div");
+      const root = createRoot(container);
+      try {
+        await act(async () => {
+          root.render(<ResultMap request={mockRequest} matches={mockMatches} client={client} />);
+        });
+        await act(async () => {
+          await vi.waitFor(() => expect(client.isFetching()).toBe(0));
+          await new Promise((resolve) => setTimeout(resolve, 0));
+        });
+        expect(apiClient.get).toHaveBeenCalledTimes(1);
+        expect(apiClient.get).toHaveBeenCalledWith("/requests/request-1/matches/match-1/route", {
+          signal: expect.any(AbortSignal),
+        });
+        const lines = container.querySelectorAll('[data-testid="polyline"]');
+        expect(lines).toHaveLength(1);
+        expect(lines[0].getAttribute("data-positions")).toBe(
+          JSON.stringify(hasRoute ? coordinates : [coordinates[0], coordinates[2]]),
+        );
+        expect(lines[0].hasAttribute("data-dash")).toBe(!hasRoute);
+        expect(lines[0].textContent).toBe(hasRoute ? "1,8 km · 4 dk" : "Yol rotası alınamadı");
+      } finally {
+        await act(async () => root.unmount());
+        client.clear();
+      }
+    },
+  );
 });

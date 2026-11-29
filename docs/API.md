@@ -354,6 +354,24 @@ Aşağıdaki tablo final kapsamında eklenen ve eklenecek uçları özetler. Uyg
 
 ---
 
+### `GET /api/requests/:id/matches/:matchId/route`
+
+Talep sahibine, `accepted` veya `donated` durumundaki bağışçıdan hastaneye OSRM yol rotasını döner. Talep başka bir kullanıcıya aitse, eşleşme bu talebe ait değilse veya eşleşme uygun durumda değilse `404 NOT_FOUND` döner. Rota alınamazsa yanıt `200 OK` ve `{ "route": null }` olur.
+
+**Yanıt — 200 OK (`RouteResponse`)**
+
+```json
+{
+  "route": {
+    "coordinates": [[37.055, 35.362], [37.0581, 35.3605], [37.0602, 35.3597]],
+    "distanceKm": 1.8,
+    "durationMin": 4
+  }
+}
+```
+
+Koordinatlar `[enlem, boylam]` sırasındadır. Mesafe kilometre cinsinden bir ondalığa, süre tam dakikaya yuvarlanır.
+
 ### `GET /api/requests`
 
 Korumalı, yalnızca `requester` (B11). Oturumdaki talep edenin oluşturduğu tüm talepleri en yeniden en eskiye sıralı olarak döner.

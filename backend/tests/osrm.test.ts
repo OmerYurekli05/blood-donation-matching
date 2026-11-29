@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   applyRoadDistances,
   getRoadDistances,
+  getRoute,
   type Coordinates,
 } from "../src/services/matching/osrm.ts";
 
@@ -10,6 +11,51 @@ describe("OSRM Service (M5)", () => {
   const origin: Coordinates = { latitude: 37.0602, longitude: 35.3597 };
   const dest1: Coordinates = { latitude: 37.05, longitude: 35.36 };
   const dest2: Coordinates = { latitude: 37.04, longitude: 35.37 };
+
+  describe("getRoute", () => {
+    it("GeoJSON koordinat sırasını çevirir ve mesafe ile süreyi yuvarlar", async () => {
+      const fetchFn = vi.fn<typeof fetch>().mockResolvedValue(
+        Response.json({
+          code: "Ok",
+          routes: [
+            {
+              distance: 1837,
+              duration: 245,
+              geometry: {
+                coordinates: [
+                  [35.3597, 37.0602],
+                  [35.36, 37.05],
+                ],
+              },
+            },
+          ],
+        }),
+      );
+      await expect(
+        getRoute(origin, dest1, { baseUrl: "https://osrm.test/", fetchFn }),
+      ).resolves.toEqual({
+        coordinates: [
+          [37.0602, 35.3597],
+          [37.05, 35.36],
+        ],
+        distanceKm: 1.8,
+        durationMin: 4,
+      });
+      expect(fetchFn).toHaveBeenCalledWith(
+        "https://osrm.test/route/v1/driving/35.3597,37.0602;35.36,37.05?overview=full&geometries=geojson",
+        { signal: expect.any(AbortSignal) },
+      );
+    });
+
+    it("OSRM rota bulamazsa veya istek zaman aşımına uğrarsa null döner", async () => {
+      const fetchFn = vi
+        .fn<typeof fetch>()
+        .mockResolvedValueOnce(Response.json({ code: "NoRoute" }))
+        .mockRejectedValueOnce(new DOMException("Timeout", "TimeoutError"));
+      await expect(getRoute(origin, dest1, { fetchFn })).resolves.toBeNull();
+      await expect(getRoute(origin, dest1, { fetchFn })).resolves.toBeNull();
+    });
+  });
 
   describe("getRoadDistances", () => {
     it("istek adresi doğru oluşturulur: tek istek, boylam,enlem sırası, sources=0, trailing slash temizleme, signal", async () => {

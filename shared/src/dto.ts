@@ -89,6 +89,14 @@ export interface MatchesResponse {
   matches: MatchDto[];
 }
 
+export interface RouteResponse {
+  route: {
+    coordinates: [latitude: number, longitude: number][];
+    distanceKm: number;
+    durationMin: number;
+  } | null;
+}
+
 export interface DonorMatchRequestDto {
   id: string;
   patientBloodType: BloodType;

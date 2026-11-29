@@ -1,3 +1,4 @@
+import type { RouteResponse } from "@bdm/shared";
 import { calculateScore } from "./scoring.ts";
 import type { BloodType, Coordinates, DonorCandidate, MatchItem } from "./types.ts";
 
@@ -15,6 +16,56 @@ export interface RoadDistanceOptions {
   baseUrl: string;
   timeoutMs?: number;
   fetchFn?: typeof fetch;
+}
+
+export async function getRoute(
+  from: Coordinates,
+  to: Coordinates,
+  options?: Partial<RoadDistanceOptions>,
+): Promise<RouteResponse["route"]> {
+  try {
+    const baseUrl = (options?.baseUrl ?? "https://router.project-osrm.org").replace(/\/+$/, "");
+    const points = `${from.longitude},${from.latitude};${to.longitude},${to.latitude}`;
+    const url = `${baseUrl}/route/v1/driving/${points}?overview=full&geometries=geojson`;
+    const response = await (options?.fetchFn ?? fetch)(url, {
+      signal: AbortSignal.timeout(options?.timeoutMs ?? OSRM_TIMEOUT_MS),
+    });
+    if (!response.ok) {
+      return null;
+    }
+    const data = (await response.json()) as {
+      code?: string;
+      routes?: { distance: number; duration: number; geometry?: { coordinates?: unknown } }[];
+    };
+    const route = data.routes?.[0];
+    const pointsFromOsrm = route?.geometry?.coordinates;
+    if (
+      data.code !== "Ok" ||
+      !route ||
+      !Number.isFinite(route.distance) ||
+      route.distance < 0 ||
+      !Number.isFinite(route.duration) ||
+      route.duration < 0 ||
+      !Array.isArray(pointsFromOsrm) ||
+      pointsFromOsrm.length < 2
+    ) {
+      return null;
+    }
+    const coordinates: [number, number][] = [];
+    for (const point of pointsFromOsrm) {
+      if (!Array.isArray(point) || !Number.isFinite(point[0]) || !Number.isFinite(point[1])) {
+        return null;
+      }
+      coordinates.push([point[1], point[0]]);
+    }
+    return {
+      coordinates,
+      distanceKm: Math.round(route.distance / 100) / 10,
+      durationMin: Math.round(route.duration / 60),
+    };
+  } catch {
+    return null;
+  }
 }
 
 export interface MatchWithRoad<T = DonorCandidate> {
