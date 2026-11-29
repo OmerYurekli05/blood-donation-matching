@@ -198,13 +198,14 @@ export default function Register() {
 
           <div className="space-y-2">
             <label htmlFor="phone" className="block text-sm font-medium">
-              Telefon (isteğe bağlı)
+              {role === "donor" ? "Telefon *" : "Telefon (isteğe bağlı)"}
             </label>
             <input
               id="phone"
               type="tel"
               value={phone}
               onChange={(event) => setPhone(event.target.value)}
+              required={role === "donor"}
               maxLength={20}
               autoComplete="tel"
               className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
