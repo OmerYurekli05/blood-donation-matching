@@ -318,6 +318,21 @@ describe("F12 & F13: Kayıt Sayfası ve Rol Seçimi (Register.test.tsx)", () => 
   });
 
   describe("Register Sayfası Render ve Rol Seçimi Testleri", () => {
+    it("bağışçı için telefon alanı zorunludur", () => {
+      const html = renderRegisterPage();
+
+      expect(html).toContain("Telefon *");
+      expect(html).not.toContain("Telefon (isteğe bağlı)");
+      expect(html).toMatch(/<input[^>]*id="phone"[^>]*required=""/);
+    });
+
+    it("talep eden için telefon alanı isteğe bağlıdır", () => {
+      const html = renderRegisterPage(undefined, ["/register?role=requester"]);
+
+      expect(html).toContain("Telefon (isteğe bağlı)");
+      expect(html).toContain('id="phone"');
+      expect(html).not.toMatch(/<input[^>]*id="phone"[^>]*required=""/);
+    });
     it("varsayılan olarak bağışçı rolünü başlatır ve donor alanlarını gösterir", () => {
       const html = renderRegisterPage();
       expect(html).toContain("Gönüllü Bağışçı Kaydı");
