@@ -347,3 +347,4 @@ Biçim kuralları:
 
 - Planlama dokümanı (Claude Docs): https://claude.ai/code/artifact/5efa3cd4-3d7c-42ba-9a54-cca9bb0de964
 - Mimari diyagramı: `docs/mimari_diyagrami.webp`
+- Final raporu: kaynak `docs/report/CEN317_Final_Report_49_taslak.md`, üretim `python docs/report/_araclar/build_final.py` (`.docx` + `.pdf`). Düzeltmeler yalnızca `.md`'de yapılır; bekleyen yerler taslağın sonundaki "BEKLEYENLER" listesinde.

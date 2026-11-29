@@ -33,3 +33,6 @@ Thumbs.db
 
 # Prisma tarafından üretilen istemci (npm install sonrası kendiliğinden oluşur)
 backend/src/generated/
+
+# Final raporu üretiminde ara dosya
+docs/report/_araclar/_calisma.docx

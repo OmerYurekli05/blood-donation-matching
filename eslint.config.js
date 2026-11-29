@@ -28,6 +28,12 @@ export default tseslint.config(
     languageOptions: { globals: globals.node },
   },
   {
+    // Final raporunun ekran görüntüsü ve şekil betikleri Node'da çalışır; sayfa içinde
+    // çalışan parçalar tarayıcı nesnelerini (document, window) kullanır.
+    files: ["docs/report/_araclar/**/*.mjs"],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+  {
     rules: {
       // Express hata yakalayıcısı 4 parametre ister; kullanılmayanlar _ ile başlar.
       "@typescript-eslint/no-unused-vars": [
