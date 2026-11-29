@@ -6,6 +6,8 @@ import type { Donor, User } from "../generated/prisma/client.ts";
 import { HttpError } from "../utils/http-error.ts";
 import { signToken } from "../utils/jwt.ts";
 
+import { matchDonorToOpenRequests } from "./rematch.ts";
+
 const BCRYPT_ROUNDS = 10;
 
 export const hashPassword = (password: string) => bcrypt.hash(password, BCRYPT_ROUNDS);
@@ -64,6 +66,9 @@ export async function register(input: RegisterInput): Promise<AuthResponse> {
       },
       include: { donor: true },
     });
+    if (user.donor) {
+      await matchDonorToOpenRequests(user.id);
+    }
     return { token: signToken(user), user: toUserDto(user) };
   } catch (err) {
     // Önce sorgulayıp sonra yazmak yerine benzersizlik hatası yakalanır; aynı anda gelen iki kayıtta da doğru çalışır.
