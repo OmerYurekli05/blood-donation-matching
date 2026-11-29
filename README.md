@@ -12,7 +12,7 @@ Acil kan ihtiyacı olan hastaları, uygun kan grubuna ve konuma sahip gönüllü
 - Kan grubu uyumluluk matrisine göre otomatik eşleştirme
 - Haversine ile süzme, en yakın adaylar için OSRM ile gerçek yol mesafesi, kademeli yarıçap genişletme (5 → 10 → 25 → 50 km)
 - Leaflet + OpenStreetMap harita görünümü
-- Eşleşen bağışçılara e-posta bildirimi; bağışçı e-postadaki bağlantıdan ya da panelden kabul / ret eder
+- Eşleşen bağışçılara e-posta bildirimi; bağışçı e-postadaki bağlantıdan kabul / ret eder (panelden yanıt ucu hazır, panel butonları F9 [#62](https://github.com/OmerYurekli05/blood-donation-matching/issues/62) ile gelecek)
 
 ## Gereksinimlerin karşılanması
 
@@ -51,7 +51,7 @@ Eşleşmeler "bildirim bekliyor" (`pending`) olarak oluşur. Talep oluşunca en 
 | Test | [email.test.ts](backend/tests/email.test.ts), [requests.test.ts](backend/tests/requests.test.ts) (gönderim, `pending` / `notified`), [match-response.test.ts](backend/tests/match-response.test.ts), [privacy.test.ts](backend/tests/privacy.test.ts) |
 | Ekran | [Bağışçıya gelen e-posta](docs/report/sekiller/fig4_5.png) |
 
-> Final haftasında eklenecekler: mesafe deneyi sonucu (M9, #71), talep edene bildirim (N8, #60), uygunluk kuralları (X2, #52), kabul eden bağışçının yol rotası (H5, #70).
+> Final haftasında eklenecekler: mesafe deneyi sonucu (M9, #71), talep edene bildirim (N8, #60), uygunluk kuralları (X2, #52), kabul eden bağışçının yol rotası (H5, #70), panelden kabul / ret butonları (F9, #62), talep detayında kabul eden bağışçının telefonu (F14, #61).
 
 Bütün testler: `npm test` ([çıktı örneği](docs/report/sekiller/fig4_6.png)). API sözleşmesi: [docs/API.md](docs/API.md).
 
@@ -75,7 +75,7 @@ Gerekçeler ve alternatifler: [docs/TEKNOLOJI.md](docs/TEKNOLOJI.md)
 shared/     Ortak Zod şemaları, sabitler ve yanıt tipleri (@bdm/shared)
 backend/    Express REST API, Prisma şeması, eşleştirme motoru (@bdm/backend)
 frontend/   React uygulaması
-docs/       Mimari diyagramı, rapor taslakları
+docs/       Mimari diyagramı, vize ve final raporları (docs/report/)
 ```
 
 ## Canlı demo

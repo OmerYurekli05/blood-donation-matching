@@ -240,6 +240,8 @@ Her görevin GitHub'da bir issue'su var; issue'larda yapılacaklar, kabul ölç�
 
 Tamamlananlar: B4 giriş/JWT ([#34](https://github.com/OmerYurekli05/blood-donation-matching/issues/34)) ve B15 eşleşme durumu ([#35](https://github.com/OmerYurekli05/blood-donation-matching/issues/35)), ikisi de Ömer.
 
+**Final raporu (29 Kasım):** taslak hazır, `docs/report/CEN317_Final_Report_49_taslak.md` kaynağından `docs/report/_araclar/build_final.py` ile üretiliyor (`.docx` ve `.pdf`). Henüz bitmemiş görevlerin yerleri sarı yer tutucuyla bırakıldı; liste taslağın sonundaki "BEKLEYENLER" bölümünde. Görevler birleştikçe doldurulur, 6 Aralık'tan sonra rapor tamamlanır.
+
 ### Yük özeti
 
 | Kişi | Alan | Issue | Saat |
@@ -288,6 +290,16 @@ Sıralamanın nedeni: aşama 1'deki görevler başkalarının işini açıyor. F
 | F8 | Mobil uyum ve ana sayfa | [#44](https://github.com/OmerYurekli05/blood-donation-matching/issues/44) | 3 Aralık | 6 |
 
 F12, F13 ve F15 aynı dosyada (`Register.tsx`); sırayla birleştirilir ya da tek PR'da yapılır.
+
+**29 Kasım'da eklenenler** (final raporu hazırlanırken bulundu, saat yükü hesabına dahil değil):
+
+| Kod | Görev | Issue | Son tarih | Saat |
+| --- | --- | --- | --- | --- |
+| – | Kayıt formu: bağışçıda telefon zorunlu ama "(isteğe bağlı)" yazıyor | [#108](https://github.com/OmerYurekli05/blood-donation-matching/issues/108) | 6 Aralık | 0,3 |
+| – | Sonuç haritası: işaretlerde sıra numarası ve "H" görünmüyor (H4 sonrası hata) | [#109](https://github.com/OmerYurekli05/blood-donation-matching/issues/109) | 6 Aralık | 0,5 |
+| I18N | TR / EN dil desteği, sağ üstte dil değiştirici | [#110](https://github.com/OmerYurekli05/blood-donation-matching/issues/110) | 6 Aralık | 5 |
+
+I18N, Barış'ın F9 ve F14 görevleriyle aynı sayfalara (`DonorDashboard.tsx`, `RequestDetail.tsx`) dokunur. Önce altyapı ve diğer sayfalar birleşir; bu iki sayfanın çevirisi F9 ve F14'ten sonra yapılır.
 
 ### Eda: eşleştirme, harita ve talep servisi (17,5 sa)
 

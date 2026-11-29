@@ -4,3 +4,6 @@ package-lock.json
 **/dist
 *.md
 .claude
+# Final raporu araçlarının her derlemede yeniden yazdığı durum dosyaları
+docs/report/_araclar/_durum.json
+docs/report/sekiller/final/_senaryo.json
