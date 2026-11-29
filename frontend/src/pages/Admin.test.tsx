@@ -202,6 +202,6 @@ describe("Biçimlendirme ve yönlendirme", () => {
     expect(getSafeRedirectPath(null, "admin")).toBe("/admin");
     expect(isPathAllowedForRole("/admin", "admin")).toBe(true);
     expect(isPathAllowedForRole("/admin", "requester")).toBe(false);
-    expect(getSafeRedirectPath("/admin", "donor")).toBe("/");
+    expect(getSafeRedirectPath("/admin", "donor")).toBe("/donor");
   });
 });

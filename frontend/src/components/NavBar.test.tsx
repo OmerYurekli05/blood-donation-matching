@@ -65,7 +65,10 @@ describe("F8: NavBar Bileşeni (NavBar.test.tsx)", () => {
     expect(html).toContain("Çıkış Yap");
     expect(html).not.toContain("Giriş Yap");
     expect(html).not.toContain("Kayıt Ol");
-    expect(html).not.toContain("Kayıt Ol");
+    expect(html).toContain("Taleplerim");
+    expect(html).toContain('href="/requests"');
+    expect(html).toContain('href="/requests/new"');
+    expect(html).not.toContain("Bağışçı Paneli");
   });
 
   it("donor oturumu açıkken Talep Oluştur linkini göstermez", () => {
@@ -91,6 +94,9 @@ describe("F8: NavBar Bileşeni (NavBar.test.tsx)", () => {
     });
 
     expect(html).toContain("Ayşe Kaya (Bağışçı)");
+    expect(html).toContain("Bağışçı Paneli");
+    expect(html).toContain('href="/donor"');
+    expect(html).not.toContain("Taleplerim");
     expect(html).not.toContain("Talep Oluştur");
     expect(html).toContain("Çıkış Yap");
   });

@@ -17,6 +17,10 @@ import { AuthContext } from "@/context/AuthContext";
 export default function Home() {
   const auth = useContext(AuthContext);
   const isAuthenticated = auth?.isAuthenticated ?? false;
+  const role = auth?.user?.role;
+  const isDonor = isAuthenticated && role === "donor";
+  const isRequester = isAuthenticated && role === "requester";
+  const isAdmin = isAuthenticated && role === "admin";
 
   const emergencyRequestPath = isAuthenticated ? "/requests/new" : "/register?role=requester";
 
@@ -45,21 +49,35 @@ export default function Home() {
 
           {/* Eylem Butonları */}
           <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-md sm:max-w-none mx-auto">
-            <Link
-              to="/register"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-3.5 text-base font-semibold text-white shadow-md hover:bg-red-700 active:scale-95 transition-all min-h-[44px]"
-            >
-              <Heart className="size-5 fill-white text-white" />
-              <span>Bağışçı Ol</span>
-            </Link>
+            {(!isAuthenticated || isDonor) && (
+              <Link
+                to={isDonor ? "/donor" : "/register"}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-3.5 text-base font-semibold text-white shadow-md hover:bg-red-700 active:scale-95 transition-all min-h-[44px]"
+              >
+                <Heart className="size-5 fill-white text-white" />
+                <span>{isDonor ? "Panelime git" : "Bağışçı Ol"}</span>
+              </Link>
+            )}
 
-            <Link
-              to={emergencyRequestPath}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-red-600 bg-background px-6 py-3.5 text-base font-semibold text-red-600 shadow-sm hover:bg-red-50 active:scale-95 transition-all min-h-[44px]"
-            >
-              <AlertCircle className="size-5" />
-              <span>Acil Kan Talebi</span>
-            </Link>
+            {(!isAuthenticated || isRequester) && (
+              <Link
+                to={emergencyRequestPath}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-red-600 bg-background px-6 py-3.5 text-base font-semibold text-red-600 shadow-sm hover:bg-red-50 active:scale-95 transition-all min-h-[44px]"
+              >
+                <AlertCircle className="size-5" />
+                <span>Acil Kan Talebi</span>
+              </Link>
+            )}
+
+            {isAdmin && (
+              <Link
+                to="/admin"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-3.5 text-base font-semibold text-white shadow-md hover:bg-red-700 min-h-[44px]"
+              >
+                <Shield className="size-5" />
+                <span>Yönetim Paneli</span>
+              </Link>
+            )}
           </div>
 
           {/* Öne Çıkan Özellik Rozetleri */}
@@ -230,7 +248,9 @@ export default function Home() {
       </section>
 
       {/* Alt Eylem Çağrısı */}
-      <section className="mt-auto py-10 px-4 sm:px-6 bg-muted/40 border-t border-border text-center">
+      <section
+        className={`mt-auto py-10 px-4 sm:px-6 bg-muted/40 border-t border-border text-center ${isAuthenticated ? "hidden" : ""}`}
+      >
         <div className="mx-auto max-w-2xl space-y-4">
           <h3 className="text-xl sm:text-2xl font-bold text-foreground">
             Her Bağış Bir Hayat Kurtarır

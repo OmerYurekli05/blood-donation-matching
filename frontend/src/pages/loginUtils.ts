@@ -7,12 +7,16 @@ export function isPathAllowedForRole(path: string, role: Role): boolean {
   if (path.startsWith("/admin")) {
     return role === "admin";
   }
+  if (path.startsWith("/donor")) {
+    return role === "donor";
+  }
   return true;
 }
 
 // Girişten sonra, gidilecek sayfa belirtilmemişse rolün ana sayfası.
 const DEFAULT_PATH_BY_ROLE: Partial<Record<Role, string>> = {
-  requester: "/requests/new",
+  donor: "/donor",
+  requester: "/requests",
   admin: "/admin",
 };
 
