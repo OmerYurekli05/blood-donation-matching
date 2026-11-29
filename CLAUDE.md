@@ -94,6 +94,8 @@ Aşağıdaki sürümler 18 Ekim 2026'da ana bilgisayarda (Windows 11, Node 24.20
 | | leaflet / react-leaflet / @types/leaflet | 1.9.4 / 5.0.0 / 1.9.22 |
 | | tailwindcss / @tailwindcss/vite | 4.3.3 |
 | | shadcn (CLI) | 4.22.0 |
+| | i18next | 27.2.10 |
+| | react-i18next | 18.0.3 |
 | Test | vitest | 5.0.5 |
 | Kod düzeni | eslint / @eslint/js | 10.13.0 / 10.0.1 |
 | | typescript-eslint | 8.71.2 |

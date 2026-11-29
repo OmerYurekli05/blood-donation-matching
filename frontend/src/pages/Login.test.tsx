@@ -1,9 +1,16 @@
-import { describe, expect, it, vi } from "vitest";
+/**
+ * @vitest-environment jsdom
+ */
+
+import { afterEach, describe, expect, it, vi } from "vitest";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { render, screen, fireEvent, act, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthContext, type AuthContextType } from "@/context/AuthContext";
+import i18n from "@/i18n";
+import { AxiosError, AxiosHeaders } from "axios";
 import Login from "./Login";
 import { getSafeRedirectPath, isPathAllowedForRole } from "./loginUtils";
 
@@ -37,7 +44,37 @@ function renderLoginPage(
   );
 }
 
+function renderLoginWithDom(authValue?: Partial<AuthContextType>) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+
+  const defaultAuth: AuthContextType = {
+    user: null,
+    token: null,
+    isAuthenticated: false,
+    isLoading: false,
+    login: vi.fn(),
+    loginWithResponse: vi.fn(),
+    logout: vi.fn(),
+    ...authValue,
+  };
+
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <AuthContext.Provider value={defaultAuth}>
+        <MemoryRouter initialEntries={["/login"]}>
+          <Login />
+        </MemoryRouter>
+      </AuthContext.Provider>
+    </QueryClientProvider>,
+  );
+}
+
 describe("F3: Login Sayfası (Login.test.tsx)", () => {
+  afterEach(() => {
+    cleanup();
+  });
   describe("Yönlendirme ve Güvenlik Yardımcıları", () => {
     it("requester rolü /requests rotalarına erişebilir", () => {
       expect(isPathAllowedForRole("/requests/new", "requester")).toBe(true);
@@ -97,6 +134,105 @@ describe("F3: Login Sayfası (Login.test.tsx)", () => {
       const html = renderLoginPage();
       expect(html).toContain('href="/register"');
       expect(html).toContain("Bağışçı olarak kaydolun");
+    });
+  });
+
+  describe("Hata Mesajları ve Dil Değişimi", () => {
+    it("doğrulama hatası oluştuğunda dil değişiminde hata mesajı dinamik güncellenir", async () => {
+      renderLoginWithDom();
+
+      // Formu boş gönder
+      const form = screen.getByRole("button", { name: "Giriş Yap" }).closest("form")!;
+      fireEvent.submit(form);
+
+      // Türkçe hata mesajı görünmeli
+      expect(screen.getByRole("alert").textContent).toContain("Geçerli bir e-posta adresi girin.");
+
+      // Dil İngilizce'ye çevrilince ekrandaki hata dinamik güncellenmeli
+      await act(async () => {
+        await i18n.changeLanguage("en");
+      });
+
+      expect(screen.getByRole("alert").textContent).toContain("Please enter a valid email address.");
+
+      // Tekrar Türkçe'ye çevrilince geri dönmeli
+      await act(async () => {
+        await i18n.changeLanguage("tr");
+      });
+
+      expect(screen.getByRole("alert").textContent).toContain("Geçerli bir e-posta adresi girin.");
+    });
+
+    it("API INVALID_CREDENTIALS hatası alındığında dil değişiminde hata mesajı dinamik güncellenir", async () => {
+      const headers = new AxiosHeaders();
+      const mockError = new AxiosError("Unauthorized", "ERR_BAD_REQUEST", undefined, undefined, {
+        data: { error: { code: "INVALID_CREDENTIALS", message: "E-posta veya şifre hatalı." } },
+        status: 401,
+        statusText: "Unauthorized",
+        headers,
+        config: { headers },
+      });
+
+      const loginMock = vi.fn().mockRejectedValue(mockError);
+      renderLoginWithDom({ login: loginMock });
+
+      fireEvent.change(screen.getByLabelText("E-posta *"), {
+        target: { value: "test@example.com" },
+      });
+      fireEvent.change(screen.getByLabelText("Şifre *"), {
+        target: { value: "password123" },
+      });
+
+      const form = screen.getByRole("button", { name: "Giriş Yap" }).closest("form")!;
+      await act(async () => {
+        fireEvent.submit(form);
+      });
+
+      expect(screen.getByRole("alert").textContent).toContain("E-posta veya şifre hatalı.");
+
+      // Dil değiştirildiğinde ekrandaki API hata mesajı güncellenir
+      await act(async () => {
+        await i18n.changeLanguage("en");
+      });
+
+      expect(screen.getByRole("alert").textContent).toContain("Invalid email or password.");
+    });
+
+    it("bilinmeyen bir API hata kodu geldiğinde sunucunun orijinal mesajı fallback olarak gösterilir", async () => {
+      const serverCustomMessage = "Kullanıcı hesabı dondurulmuş.";
+      const headers = new AxiosHeaders();
+      const mockError = new AxiosError("Forbidden", "ERR_BAD_REQUEST", undefined, undefined, {
+        data: { error: { code: "ACCOUNT_SUSPENDED_XYZ", message: serverCustomMessage } },
+        status: 403,
+        statusText: "Forbidden",
+        headers,
+        config: { headers },
+      });
+
+      const loginMock = vi.fn().mockRejectedValue(mockError);
+      renderLoginWithDom({ login: loginMock });
+
+      fireEvent.change(screen.getByLabelText("E-posta *"), {
+        target: { value: "test@example.com" },
+      });
+      fireEvent.change(screen.getByLabelText("Şifre *"), {
+        target: { value: "password123" },
+      });
+
+      const form = screen.getByRole("button", { name: "Giriş Yap" }).closest("form")!;
+      await act(async () => {
+        fireEvent.submit(form);
+      });
+
+      // Bilinmeyen hata kodunda orijinal sunucu mesajı görüntülenir
+      expect(screen.getByRole("alert").textContent).toContain(serverCustomMessage);
+
+      // Dil değiştirilse de çevirisi olmayan bilinmeyen kod için fallback mesajı korunur
+      await act(async () => {
+        await i18n.changeLanguage("en");
+      });
+
+      expect(screen.getByRole("alert").textContent).toContain(serverCustomMessage);
     });
   });
 });
