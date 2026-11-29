@@ -72,6 +72,7 @@ export interface MatchDto {
   roadDistanceKm: number | null;
   roadDurationMin: number | null;
   distanceSource: DistanceSource;
+  score: number | null;
   donor: {
     id: string;
     name: string;

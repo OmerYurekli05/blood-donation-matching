@@ -272,14 +272,14 @@ describe("Eşleştirme (B7): POST /api/requests ve GET /api/requests/:id/matches
     expect(request.matchCount).toBe(3);
   });
 
-  it("eşleşmeleri mesafeye göre sıralı ve sözleşmedeki biçimde döner", async () => {
+  it("eşleşmeleri puana göre sıralı ve sözleşmedeki biçimde döner", async () => {
     const { request } = (await (await postRequest(matchBody)).json()) as BloodRequestResponse;
     const { res, body } = await getMatches(request.id);
 
     expect(res.status).toBe(200);
     expect(body.requestId).toBe(request.id);
     expect(body.searchRadiusKm).toBe(10);
-    expect(body.matches.map((m) => m.donor.id)).toEqual([ids.oNeg1, ids.aPos3, ids.aNeg8]);
+    expect(body.matches.map((m) => m.donor.id)).toEqual([ids.aPos3, ids.oNeg1, ids.aNeg8]);
     expect(body.matches.map((m) => m.rank)).toEqual([1, 2, 3]);
 
     const [first] = body.matches;
@@ -288,14 +288,15 @@ describe("Eşleştirme (B7): POST /api/requests ve GET /api/requests/:id/matches
       rank: 1,
       status: "notified",
       notifiedAt: expect.any(String),
-      distanceKm: 1,
+      distanceKm: 3,
       roadDistanceKm: null,
       roadDurationMin: null,
       distanceSource: "haversine",
+      score: expect.any(Number),
       donor: {
-        id: ids.oNeg1,
-        name: "B7 oneg-1km",
-        bloodType: "O_NEG",
+        id: ids.aPos3,
+        name: "B7 apos-3km",
+        bloodType: "A_POS",
         latitude: expect.any(Number),
         longitude: MATCH_SPOT.longitude,
         phone: null,
@@ -312,7 +313,7 @@ describe("Eşleştirme (B7): POST /api/requests ve GET /api/requests/:id/matches
 
     const { body } = await getMatches(request.id);
     const donorIds = body.matches.map((m) => m.donor.id);
-    expect(donorIds).toEqual([ids.oNeg1, ids.aPos3, ids.aNeg8, ids.oPos30]);
+    expect(donorIds).toEqual([ids.aPos3, ids.oNeg1, ids.aNeg8, ids.oPos30]);
     expect(donorIds).not.toContain(ids.bPos2);
     expect(donorIds).not.toContain(ids.aNeg4);
     expect(donorIds).not.toContain(ids.aPos60);
@@ -387,16 +388,6 @@ describe("Otomatik Bildirim (N3): Eşleşen bağışçılara e-posta bildirimi",
 
     const calls = vi.mocked(sendEmergencyRequestEmail).mock.calls;
     expect(calls[0][0]).toMatchObject({
-      to: TEST_DONOR_EMAIL("oneg-1km"),
-      donorName: "B7 oneg-1km",
-      patientBloodType: "A_POS",
-      unitsNeeded: 1,
-      hospitalName: "Balcalı Hastanesi",
-      urgency: "critical",
-      requestId: request.id,
-      distanceKm: 1,
-    });
-    expect(calls[1][0]).toMatchObject({
       to: TEST_DONOR_EMAIL("apos-3km"),
       donorName: "B7 apos-3km",
       patientBloodType: "A_POS",
@@ -405,6 +396,16 @@ describe("Otomatik Bildirim (N3): Eşleşen bağışçılara e-posta bildirimi",
       urgency: "critical",
       requestId: request.id,
       distanceKm: 3,
+    });
+    expect(calls[1][0]).toMatchObject({
+      to: TEST_DONOR_EMAIL("oneg-1km"),
+      donorName: "B7 oneg-1km",
+      patientBloodType: "A_POS",
+      unitsNeeded: 1,
+      hospitalName: "Balcalı Hastanesi",
+      urgency: "critical",
+      requestId: request.id,
+      distanceKm: 1,
     });
     expect(calls[2][0]).toMatchObject({
       to: TEST_DONOR_EMAIL("aneg-8km"),
@@ -423,6 +424,9 @@ describe("Otomatik Bildirim (N3): Eşleşen bağışçılara e-posta bildirimi",
       orderBy: { match: { rank: "asc" } },
     });
     expect(notifications).toHaveLength(3);
+    expect(notifications.map((notification) => notification.match?.score)).toEqual([
+      0.745, 0.615, 0.195,
+    ]);
     for (const notif of notifications) {
       expect(notif.status).toBe("sent");
       expect(notif.channel).toBe("email");
@@ -489,12 +493,12 @@ describe("Otomatik Bildirim (N3): Eşleşen bağışçılara e-posta bildirimi",
   });
 
   it("gönderimlerden biri hata verirse talep 201 döner, o bağışçı için notifications failed yazılır ve diğerleri sent olur", async () => {
-    // 2. gönderim (apos-3km) hata alsın
+    // 2. gönderim (oneg-1km) hata alsın
     vi.mocked(sendEmergencyRequestEmail)
       .mockResolvedValueOnce({
         messageId: "test-1",
         previewUrl: false,
-        accepted: [TEST_DONOR_EMAIL("oneg-1km")],
+        accepted: [TEST_DONOR_EMAIL("apos-3km")],
         rejected: [],
       })
       .mockRejectedValueOnce(new Error("SMTP bağlantı hatası"))
@@ -539,21 +543,21 @@ describe("Otomatik Bildirim (N3): Eşleşen bağışçılara e-posta bildirimi",
   });
 });
 
-describe("OSRM Yol Mesafesi (M5): POST /api/requests ile yol mesafesi ve yeniden sıralama", () => {
+describe("OSRM Yol Mesafesi (M5): POST /api/requests ile yol mesafesi ve puan sırası", () => {
   const matchBody = { ...validBody, ...MATCH_SPOT, unitsNeeded: 1 };
 
   beforeAll(async () => {
     await prisma.bloodRequest.deleteMany({ where: { requesterId: demoRequesterId } });
   });
 
-  it("sahte OSRM sonuçlarıyla yol mesafesini kaydeder, sırayı yol mesafesine göre yeniler ve distanceSource 'osrm' olur", async () => {
+  it("sahte OSRM sonuçlarıyla yol mesafesini kaydeder, puanı yol mesafesiyle yeniden hesaplar ve distanceSource 'osrm' olur", async () => {
     // MATCH_SPOT adayları:
-    // 1. oneg-1km (kuş uçuşu 1 km) -> OSRM yolu: 2.0 km, 3 dk
-    // 2. apos-3km (kuş uçuşu 3 km) -> OSRM yolu: 12.0 km, 15 dk (8 km'dekinin arkasına düşecek)
+    // 1. apos-3km (kuş uçuşu 3 km) -> OSRM yolu: 12.0 km, 15 dk
+    // 2. oneg-1km (kuş uçuşu 1 km) -> OSRM yolu: 2.0 km, 3 dk
     // 3. aneg-8km (kuş uçuşu 8 km) -> OSRM yolu: 9.0 km, 10 dk
     vi.mocked(getRoadDistances).mockResolvedValueOnce([
-      { distanceKm: 2.0, durationMin: 3 },
       { distanceKm: 12.0, durationMin: 15 },
+      { distanceKm: 2.0, durationMin: 3 },
       { distanceKm: 9.0, durationMin: 10 },
     ]);
 
@@ -576,6 +580,8 @@ describe("OSRM Yol Mesafesi (M5): POST /api/requests ile yol mesafesi ve yeniden
 
     expect(matches).toHaveLength(3);
 
+    expect(matches.map((match) => match.score)).toEqual([0.555, 0.325, 0.135]);
+
     // Rank 1: oneg-1km (yol 2.0 km)
     expect(matches[0].rank).toBe(1);
     expect(matches[0].donor.name).toBe("B7 oneg-1km");
@@ -584,20 +590,20 @@ describe("OSRM Yol Mesafesi (M5): POST /api/requests ile yol mesafesi ve yeniden
     expect(matches[0].roadDurationMin).toBe(3);
     expect(matches[0].distanceSource).toBe("osrm");
 
-    // Rank 2: aneg-8km (yol 9.0 km) - 12 km'lik 3km bağışçısının önüne geçti!
+    // Rank 2: apos-3km (yol 12.0 km)
     expect(matches[1].rank).toBe(2);
-    expect(matches[1].donor.name).toBe("B7 aneg-8km");
-    expect(matches[1].distanceKm).toBe(8);
-    expect(matches[1].roadDistanceKm).toBe(9.0);
-    expect(matches[1].roadDurationMin).toBe(10);
+    expect(matches[1].donor.name).toBe("B7 apos-3km");
+    expect(matches[1].distanceKm).toBe(3);
+    expect(matches[1].roadDistanceKm).toBe(12.0);
+    expect(matches[1].roadDurationMin).toBe(15);
     expect(matches[1].distanceSource).toBe("osrm");
 
-    // Rank 3: apos-3km (yol 12.0 km) - 8 km'dekinin arkasına düştü!
+    // Rank 3: aneg-8km (yol 9.0 km)
     expect(matches[2].rank).toBe(3);
-    expect(matches[2].donor.name).toBe("B7 apos-3km");
-    expect(matches[2].distanceKm).toBe(3);
-    expect(matches[2].roadDistanceKm).toBe(12.0);
-    expect(matches[2].roadDurationMin).toBe(15);
+    expect(matches[2].donor.name).toBe("B7 aneg-8km");
+    expect(matches[2].distanceKm).toBe(8);
+    expect(matches[2].roadDistanceKm).toBe(9.0);
+    expect(matches[2].roadDurationMin).toBe(10);
     expect(matches[2].distanceSource).toBe("osrm");
   });
 
@@ -618,8 +624,8 @@ describe("OSRM Yol Mesafesi (M5): POST /api/requests ile yol mesafesi ve yeniden
       expect(match.distanceSource).toBe("haversine");
     }
     // Orijinal Haversine sırası korunur (1 km, 3 km, 8 km)
-    expect(matches[0].donor.name).toBe("B7 oneg-1km");
-    expect(matches[1].donor.name).toBe("B7 apos-3km");
+    expect(matches[0].donor.name).toBe("B7 apos-3km");
+    expect(matches[1].donor.name).toBe("B7 oneg-1km");
     expect(matches[2].donor.name).toBe("B7 aneg-8km");
   });
 });

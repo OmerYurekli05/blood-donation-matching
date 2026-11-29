@@ -215,7 +215,7 @@ Korumalı, yalnızca `requester`.
 
 Sunucu bu istekte **sırayla** şunları yapar:
 1. Talebi kaydeder (`status: "open"`, `expiresAt` = oluşturulma + 48 saat).
-2. Eşleştirmeyi çalıştırır (`findMatches`): uyumlu ve müsait bağışçıları Haversine ile süzer, yarıçapı 5 → 10 → 25 → 50 km genişletir, en yakın 5 aday için OSRM'den yol mesafesi ister (3 sn zaman aşımı, olmazsa Haversine kullanılır), mesafeye göre sıralar.
+2. `findMatches` müsait ve kan grubu uyumlu adaylara yaş ve son bağış süzgecini uygular. Haversine ile arama yarıçapını 5 → 10 → 25 → 50 km genişletir. Puanın %60'ı bulunan yarıçapa göre mesafe, %25'i tam kan grubu uyumu ve %15'i geçmiş kabul oranıdır. Kabul oranı, bildirim giden eşleşmeler içindeki `accepted` ve `donated` payıdır. Bildirim geçmişi yoksa 0,5 kullanılır. İlk 5 aday için OSRM yol mesafesi ister ve gelen mesafelerle bu adayların puanını ve kendi içindeki sırasını günceller. OSRM için zaman aşımı 3 saniyedir ve yanıt yoksa Haversine kullanılır.
 3. Bulunan bağışçıları `matches` tablosuna `pending` (bildirim bekliyor) olarak yazar.
 4. En iyi K = 3 × `unitsNeeded` bağışçıya e-posta gönderir; e-postası **başarıyla** gidenler `notified` olur ve `notifiedAt` dolar. **E-posta hatası talebi başarısız yapmaz**; hata `notifications` tablosuna `failed` olarak yazılır, o eşleşme `pending` kalır. K'nın dışında kalanlar da `pending` kalır.
 5. Yanıtı döner. Frontend yanıttaki `id` ile talep detayı sayfasına geçer.
@@ -299,6 +299,7 @@ Korumalı, yalnızca talebin sahibi olan `requester`. Talep detayı sayfasındak
       "roadDistanceKm": 3.1,
       "roadDurationMin": 7,
       "distanceSource": "osrm",
+      "score": 0.813,
       "donor": {
         "id": "cm4k2x9v00003ld8a1b2c3d4",
         "name": "Ayşe Yılmaz",
@@ -317,6 +318,7 @@ Korumalı, yalnızca talebin sahibi olan `requester`. Talep detayı sayfasındak
       "roadDistanceKm": null,
       "roadDurationMin": null,
       "distanceSource": "haversine",
+      "score": null,
       "donor": { "id": "...", "name": "...", "bloodType": "A_POS", "latitude": 37.0400, "longitude": 35.2700, "phone": null }
     }
   ]
@@ -327,6 +329,7 @@ Korumalı, yalnızca talebin sahibi olan `requester`. Talep detayı sayfasındak
 - `distanceKm`: Her zaman dolu, Haversine (kuş uçuşu).
 - `roadDistanceKm`, `roadDurationMin`: OSRM'den gelen yol mesafesi ve süresi. Sadece en yakın 5 aday için, ve OSRM cevap verdiyse dolu; diğerlerinde `null`.
 - `status`: `pending` ise bağışçıya henüz bildirim gitmedi (K'nın dışında kaldı ya da e-postası başarısız oldu), `notifiedAt` `null`'dır; `notified` ise e-posta gitti.
+- `score` 0–1 aralığında, üç ondalığa yuvarlanmış eşleşme puanıdır. Puanlamadan önce kaydedilen eşleşmelerde `null` olabilir. Puan eşitse kullanılan mesafesi daha kısa olan aday öne geçer.
 - `distanceSource`: Sıralamada ve ekranda hangi mesafenin kullanıldığı. `osrm` ise ekranda yol mesafesi, değilse kuş uçuşu gösterilir.
 - **Gizlilik kuralı (B12):** Eşleşme durumu `accepted` ya da `donated` olana kadar bağışçının telefonu `null` döner ve konumu yaklaşık ~500 metreye yuvarlanır (enlem ve boylamda 0.005° adımla). Bağışçı talebi kabul ettiğinde (`accepted` veya `donated`) gerçek konumu ve iletişim için telefon numarası (`phone`) talep edene açılır. Bağışçının e-postası hiçbir durumda bu yanıtta yer almaz.
 

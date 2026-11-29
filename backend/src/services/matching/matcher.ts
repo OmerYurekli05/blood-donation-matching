@@ -10,12 +10,14 @@
  * 3. Kan Grubu Uyumluluk Süzgeci: isBloodTypeCompatible(patientBloodType, donor.bloodType)
  * 4. Haversine Kuş Uçuşu Mesafe: calculateDistance (kuş uçuşu km)
  * 5. Kademeli Yarıçap Genişletme (M3): 5 -> 10 -> 25 -> 50 km (K = 3 × unitsNeeded)
- * 6. Sıralama ve Derecelendirme (Rank): Mesafeye göre en yakından en uzağa (1, 2, 3...)
+ * 6. Sıralama ve Derecelendirme (Rank): Ağırlıklı puana, eşitlikte mesafeye göre (1, 2, 3...)
  *
  * Veritabanından veya Express'ten tamamen bağımsız saf fonksiyondur.
  */
 
 import { isBloodTypeCompatible, isValidBloodType } from "./compatibility.ts";
+import { isEligible } from "./eligibility.ts";
+import { calculateScore } from "./scoring.ts";
 import { calculateDistance } from "./haversine.ts";
 import { calculateTargetDonorCount, expandRadius, MAX_RADIUS_KM } from "./radius.ts";
 import type {
@@ -111,7 +113,7 @@ function validateDonor<T extends DonorCandidate>(donor: T, index: number): void 
  * @param request - Hasta kan grubu, ünite sayısı ve konum koordinatları
  * @param donors - Kayıtlı bağışçı adayları listesi
  * @param options - İsteğe bağlı hesaplama seçenekleri (ondalık hassasiyet vb.)
- * @returns Eşleştirme sonucu (nihai arama yarıçapı, hedef K sayısı, mesafeye göre sıralı bağışçılar)
+ * @returns Eşleştirme sonucu (nihai arama yarıçapı, hedef K sayısı, puana göre sıralı bağışçılar)
  */
 export function findMatches<T extends DonorCandidate = DonorCandidate>(
   request: MatchRequestInput,
@@ -144,8 +146,10 @@ export function findMatches<T extends DonorCandidate = DonorCandidate>(
     longitude: request.longitude,
   };
 
-  // 2. Müsaitlik ve 3. Kan grubu uyumluluk süzgeci + 4. Haversine mesafe hesabı
+  // 2. Müsaitlik ve 3. Kan grubu uyumluluk süzgeci + 4. Haversine mesafe hesabı + eligibility
   const compatibleCandidates: Array<T & { distanceKm: number }> = [];
+
+  const today = options?.today ?? new Date();
 
   for (let i = 0; i < donors.length; i++) {
     const donor = donors[i];
@@ -158,6 +162,10 @@ export function findMatches<T extends DonorCandidate = DonorCandidate>(
 
     // Kan grubu uyumluluk matrisi kontrolü (M1)
     if (!isBloodTypeCompatible(request.patientBloodType, donor.bloodType)) {
+      continue;
+    }
+
+    if (!isEligible(donor, today)) {
       continue;
     }
 
@@ -181,18 +189,20 @@ export function findMatches<T extends DonorCandidate = DonorCandidate>(
   // 5. Kademeli yarıçap genişletme (M3)
   const expansionResult = expandRadius(compatibleCandidates, request.unitsNeeded);
 
-  // 6. Sıralı eşleşmeleri derecelendir (rank: 1, 2, 3...)
-  const matches: MatchItem<T>[] = expansionResult.matchedCandidates.map((candidate, index) => {
-    // candidate'ten distanceKm'i ayırıp orijinal donor objesini eşleştir
-    const distanceKm = candidate.distanceKm;
-    // Orijinal donor özelliklerini koruyarak döndür
-    return {
-      rank: index + 1,
-      distanceKm,
+  const matches: MatchItem<T>[] = expansionResult.matchedCandidates
+    .map((candidate) => ({
+      distanceKm: candidate.distanceKm,
       distanceSource: "haversine" as const,
-      donor: candidate as T,
-    };
-  });
+      donor: candidate,
+      score: calculateScore({
+        distanceKm: candidate.distanceKm,
+        maxRadiusKm: expansionResult.searchRadiusKm,
+        exactMatch: candidate.bloodType === request.patientBloodType,
+        responseRate: candidate.responseRate,
+      }),
+    }))
+    .sort((a, b) => b.score - a.score || a.distanceKm - b.distanceKm)
+    .map((match, index) => ({ ...match, rank: index + 1 }));
 
   return {
     searchRadiusKm: expansionResult.searchRadiusKm,

@@ -60,7 +60,7 @@ async function getDemoRequesterId(): Promise<string> {
 // Talep oluşturma akışı (docs/API.md, POST /api/requests):
 // 1. Müsait ve uyumlu bağışçılar veritabanından okunur ve findMatches çağrılır (veritabanı işleminin dışında).
 // 2. İlk OSRM_CANDIDATE_LIMIT (5) adayın koordinatlarıyla OSRM'den yol mesafesi alınır (getRoadDistances)
-//    ve adaylar yol mesafesine göre yeniden sıralanır (applyRoadDistances). OSRM hata verse veya zaman aşımına
+//    ve ilk aday grubunun puanı yol mesafesine göre güncellenir. OSRM hata verse veya zaman aşımına
 //    uğrasa da talep bozulmaz, Haversine mesafelerine dönülür.
 // 3. Tek veritabanı işleminde talep ve eşleşmeler kaydedilir (sahiplik requesterId'ye yazılır, B10).
 // 4. Eşleşen en iyi K bağışçıya e-posta bildirimi gönderilir (N3).
@@ -92,11 +92,45 @@ export async function createRequest(
       isAvailable: true,
       bloodType: { in: getCompatibleDonorTypes(input.patientBloodType) },
     },
-    select: { userId: true, bloodType: true, latitude: true, longitude: true, isAvailable: true },
+    select: {
+      userId: true,
+      bloodType: true,
+      latitude: true,
+      longitude: true,
+      isAvailable: true,
+      gender: true,
+      birthDate: true,
+      lastDonationDate: true,
+    },
   });
-  const matchResult = findMatches(input, donors);
+  const history =
+    donors.length === 0
+      ? []
+      : await prisma.match.groupBy({
+          by: ["donorId", "status"],
+          where: {
+            donorId: { in: donors.map((donor) => donor.userId) },
+            notifiedAt: { not: null },
+          },
+          _count: { _all: true },
+        });
+  const responsesByDonor = new Map<string, { accepted: number; total: number }>();
+  for (const group of history) {
+    const counts = responsesByDonor.get(group.donorId) ?? { accepted: 0, total: 0 };
+    counts.total += group._count._all;
+    if (group.status === "accepted" || group.status === "donated") {
+      counts.accepted += group._count._all;
+    }
+    responsesByDonor.set(group.donorId, counts);
+  }
 
-  // 2. İlk OSRM_CANDIDATE_LIMIT aday için OSRM table servisinden yol mesafesi al ve sırala
+  const candidates = donors.map((donor) => {
+    const counts = responsesByDonor.get(donor.userId);
+    return { ...donor, responseRate: counts && counts.accepted / counts.total };
+  });
+  const matchResult = findMatches(input, candidates, { today: createdAt });
+
+  // 2. İlk OSRM_CANDIDATE_LIMIT aday için OSRM table servisinden yol mesafesi al
   const candidatesForRoad = matchResult.matches.slice(0, OSRM_CANDIDATE_LIMIT).map((m) => ({
     latitude: m.donor.latitude,
     longitude: m.donor.longitude,
@@ -104,7 +138,12 @@ export async function createRequest(
   const roadDistances = await getRoadDistances(input, candidatesForRoad, {
     baseUrl: env.OSRM_URL,
   });
-  const finalMatches = applyRoadDistances(matchResult.matches, roadDistances);
+  const finalMatches = applyRoadDistances(
+    matchResult.matches,
+    roadDistances,
+    input.patientBloodType,
+    matchResult.searchRadiusKm,
+  );
 
   // 3. Tek işlemde talebi ve eşleşmeleri kaydet
   const request = await prisma.$transaction(async (tx) => {
@@ -120,14 +159,15 @@ export async function createRequest(
 
     // status yazılmaz: eşleşmeler "pending" doğar, e-postası gidenler "notified" olur (B15).
     await tx.match.createMany({
-      data: finalMatches.map((m) => ({
+      data: finalMatches.map((match) => ({
         requestId: created.id,
-        donorId: m.donor.userId,
-        rank: m.rank,
-        distanceKm: m.distanceKm,
-        roadDistanceKm: m.roadDistanceKm,
-        roadDurationMin: m.roadDurationMin,
-        distanceSource: m.distanceSource,
+        donorId: match.donor.userId,
+        rank: match.rank,
+        score: match.score,
+        distanceKm: match.distanceKm,
+        roadDistanceKm: match.roadDistanceKm,
+        roadDurationMin: match.roadDurationMin,
+        distanceSource: match.distanceSource,
       })),
     });
 
@@ -185,6 +225,7 @@ export async function getRequestMatches(
         roadDistanceKm: m.roadDistanceKm,
         roadDurationMin: m.roadDurationMin,
         distanceSource: m.distanceSource,
+        score: m.score,
         donor: {
           id: m.donor.userId,
           name: m.donor.user.name,

@@ -1,4 +1,5 @@
-import type { Coordinates, DonorCandidate } from "./types.ts";
+import { calculateScore } from "./scoring.ts";
+import type { BloodType, Coordinates, DonorCandidate, MatchItem } from "./types.ts";
 
 export type { Coordinates };
 
@@ -17,6 +18,7 @@ export interface RoadDistanceOptions {
 }
 
 export interface MatchWithRoad<T = DonorCandidate> {
+  score: number;
   rank: number;
   distanceKm: number;
   roadDistanceKm: number | null;
@@ -104,57 +106,43 @@ export async function getRoadDistances(
 }
 
 /**
- * Haversine sırasındaki eşleşmeleri, OSRM'den gelen yol mesafelerine göre günceller.
- * İlk roads.length eşleşme kendi içinde kullanılan mesafeye (yol varsa yol, yoksa Haversine)
- * göre artan sıralanır; kalanlar orijinal Haversine sırasında kalır.
- * rank 1'den yeniden verilir.
+ * Yol mesafesi bulunan adayların puanını günceller.
+ * OSRM'ye gönderilen ilk grup kendi içinde yeniden sıralanır.
  */
-export function applyRoadDistances<T>(
-  matches: readonly { distanceKm: number; donor: T }[],
+export function applyRoadDistances<T extends Pick<DonorCandidate, "bloodType" | "responseRate">>(
+  matches: readonly MatchItem<T>[],
   roads: readonly (RoadDistance | null)[],
+  patientBloodType: BloodType,
+  maxRadiusKm: number,
 ): MatchWithRoad<T>[] {
-  const k = Math.min(matches.length, roads.length);
-
-  const headWithMeta = matches.slice(0, k).map((match, i) => {
-    const road = roads[i];
-    if (road !== null && road !== undefined) {
-      return {
-        donor: match.donor,
-        distanceKm: match.distanceKm,
-        roadDistanceKm: road.distanceKm,
-        roadDurationMin: road.durationMin,
-        distanceSource: "osrm" as const,
-        effectiveDistance: road.distanceKm,
-      };
-    }
+  const limit = Math.min(matches.length, roads.length, OSRM_CANDIDATE_LIMIT);
+  const enriched = matches.map((match, index): MatchWithRoad<T> => {
+    const road = index < limit ? roads[index] : null;
     return {
-      donor: match.donor,
-      distanceKm: match.distanceKm,
-      roadDistanceKm: null,
-      roadDurationMin: null,
-      distanceSource: "haversine" as const,
-      effectiveDistance: match.distanceKm,
+      ...match,
+      roadDistanceKm: road?.distanceKm ?? null,
+      roadDurationMin: road?.durationMin ?? null,
+      distanceSource: road ? "osrm" : "haversine",
+      score: road
+        ? calculateScore({
+            distanceKm: road.distanceKm,
+            maxRadiusKm,
+            exactMatch: match.donor.bloodType === patientBloodType,
+            responseRate: match.donor.responseRate,
+          })
+        : match.score,
     };
   });
 
-  // İlk k adayı kullanılan mesafeye göre artan sırala (stabil sıralama)
-  headWithMeta.sort((a, b) => a.effectiveDistance - b.effectiveDistance);
-
-  const tailWithMeta = matches.slice(k).map((match) => ({
-    donor: match.donor,
-    distanceKm: match.distanceKm,
-    roadDistanceKm: null,
-    roadDurationMin: null,
-    distanceSource: "haversine" as const,
-    effectiveDistance: match.distanceKm,
-  }));
-
-  return [...headWithMeta, ...tailWithMeta].map((item, index) => ({
+  const head = enriched
+    .slice(0, limit)
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        (a.roadDistanceKm ?? a.distanceKm) - (b.roadDistanceKm ?? b.distanceKm),
+    );
+  return [...head, ...enriched.slice(limit)].map((match, index) => ({
+    ...match,
     rank: index + 1,
-    distanceKm: item.distanceKm,
-    roadDistanceKm: item.roadDistanceKm,
-    roadDurationMin: item.roadDurationMin,
-    distanceSource: item.distanceSource,
-    donor: item.donor,
   }));
 }
