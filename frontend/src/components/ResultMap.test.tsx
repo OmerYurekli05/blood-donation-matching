@@ -166,13 +166,11 @@ describe("H2: ResultMap Sonuç Haritası Bileşeni (ResultMap.test.tsx)", () => 
 
     expect(icons).toEqual(
       expect.arrayContaining([
-        expect.stringContaining(">1</span>"),
-        expect.stringContaining(">2</span>"),
+        expect.stringContaining('fill="#DC2626">H</text>'),
+        expect.stringContaining('fill="#16A34A">1</text>'),
+        expect.stringContaining('fill="#2563EB">2</text>'),
       ]),
     );
-
-    expect(icons.some((html) => html.includes("#16A34A"))).toBe(true);
-    expect(icons.some((html) => html.includes("#2563EB"))).toBe(true);
   });
 
   it("H4: aynı talep yenilendiğinde fitBounds tekrar çağrılmaz", async () => {

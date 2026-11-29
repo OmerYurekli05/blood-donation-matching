@@ -52,8 +52,8 @@ function createRequestPin() {
         <svg width="36" height="44" viewBox="0 0 34 42" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0px 4px 6px rgba(220,38,38,0.5));">
           <path d="M17 0C7.61116 0 0 7.61116 0 17C0 27.25 14.875 40.5417 15.5417 41.125C16.375 41.875 17.625 41.875 18.4583 41.125C19.125 40.5417 34 27.25 34 17C34 7.61116 26.3888 0 17 0Z" fill="#DC2626"/>
           <circle cx="17" cy="16" r="7" fill="#FFFFFF"/>
-        </svg>
-        <span style="position: absolute; top: 8px; left: 0; right: 0; text-align: center; font-size: 11px; font-weight: bold; color: #DC2626;">H</span>
+<text x="17" y="16" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="bold" fill="#DC2626">H</text>
+</svg>
       </div>
     `,
     iconSize: [36, 44],
@@ -76,8 +76,8 @@ function createDonorPin(rank: number, status: string) {
         <svg width="32" height="40" viewBox="0 0 34 42" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0px 3px 5px ${color}73);">
           <path d="M17 0C7.61116 0 0 7.61116 0 17C0 27.25 14.875 40.5417 15.5417 41.125C16.375 41.875 17.625 41.875 18.4583 41.125C19.125 40.5417 34 27.25 34 17C34 7.61116 26.3888 0 17 0Z" fill="${color}"/>
           <circle cx="17" cy="16" r="7.5" fill="#FFFFFF"/>
-        </svg>
-        <span style="position: absolute; top: 7px; left: 0; right: 0; text-align: center; font-size: 11px; font-weight: 800; color: ${color};">${rank}</span>
+<text x="17" y="16" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="800" fill="${color}">${rank}</text>
+</svg>
       </div>
     `,
     iconSize: [32, 40],
