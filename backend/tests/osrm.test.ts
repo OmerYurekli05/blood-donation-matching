@@ -1,3 +1,4 @@
+import { calculateScore } from "../src/services/matching/scoring.ts";
 import { describe, expect, it, vi } from "vitest";
 import {
   applyRoadDistances,
@@ -164,15 +165,17 @@ describe("OSRM Service (M5)", () => {
     const donorB = { id: "b", name: "Donor B" };
     const donorC = { id: "c", name: "Donor C" };
     const donorD = { id: "d", name: "Donor D" };
+    const match = (donor: typeof donorA, distanceKm: number, exactMatch = false) => ({
+      rank: 0,
+      donor: { ...donor, bloodType: exactMatch ? ("A_POS" as const) : ("O_NEG" as const) },
+      distanceKm,
+      distanceSource: "haversine" as const,
+      score: calculateScore({ distanceKm, maxRadiusKm: 10, exactMatch }),
+    });
 
     it("yeniden sıralama ve rank: yol mesafesine göre sıralanır, kalanlar Haversine sırasında kalır", () => {
       // Örnek: Haversine sırası a(1), b(2), c(3), d(4); yollar a=6, b=2.5, c=3 -> sonuç b, c, a, d
-      const matches = [
-        { distanceKm: 1, donor: donorA },
-        { distanceKm: 2, donor: donorB },
-        { distanceKm: 3, donor: donorC },
-        { distanceKm: 4, donor: donorD },
-      ];
+      const matches = [match(donorA, 1), match(donorB, 2), match(donorC, 3), match(donorD, 4)];
 
       const roads = [
         { distanceKm: 6, durationMin: 10 },
@@ -180,7 +183,7 @@ describe("OSRM Service (M5)", () => {
         { distanceKm: 3, durationMin: 6 },
       ];
 
-      const result = applyRoadDistances(matches, roads);
+      const result = applyRoadDistances(matches, roads, "A_POS", 10);
 
       expect(result).toHaveLength(4);
 
@@ -219,42 +222,53 @@ describe("OSRM Service (M5)", () => {
       });
     });
 
+    it("yol mesafesiyle puanı günceller ve tam kan grubu uyumunu hesaba katar", () => {
+      const result = applyRoadDistances(
+        [match(donorA, 1, true), match(donorB, 2)],
+        [
+          { distanceKm: 5, durationMin: 10 },
+          { distanceKm: 2, durationMin: 5 },
+        ],
+        "A_POS",
+        10,
+      );
+
+      expect(result.map(({ donor, score }) => [donor.id, score])).toEqual([
+        ["a", 0.625],
+        ["b", 0.555],
+      ]);
+    });
+
     it("yol gelmeyen aday (null) Haversine mesafesiyle sıralanır", () => {
-      const matches = [
-        { distanceKm: 1.5, donor: donorA },
-        { distanceKm: 3.0, donor: donorB },
-      ];
+      const matches = [match(donorA, 1.5), match(donorB, 3.0)];
 
       // A için yol null (Haversine 1.5 kullanılır), B için yol 1.2
       const roads = [null, { distanceKm: 1.2, durationMin: 2 }];
 
-      const result = applyRoadDistances(matches, roads);
+      const result = applyRoadDistances(matches, roads, "A_POS", 10);
 
       // B (yol 1.2) < A (haversine 1.5)
-      expect(result[0].donor).toBe(donorB);
+      expect(result[0].donor).toMatchObject(donorB);
       expect(result[0].rank).toBe(1);
       expect(result[0].distanceSource).toBe("osrm");
 
-      expect(result[1].donor).toBe(donorA);
+      expect(result[1].donor).toMatchObject(donorA);
       expect(result[1].rank).toBe(2);
       expect(result[1].distanceSource).toBe("haversine");
       expect(result[1].roadDistanceKm).toBeNull();
     });
 
     it("hiç yol gelmezse veya boşsa sıra aynen korunur ve rank 1'den verilir", () => {
-      const matches = [
-        { distanceKm: 2, donor: donorA },
-        { distanceKm: 5, donor: donorB },
-      ];
+      const matches = [match(donorA, 2), match(donorB, 5)];
       const roads = [null, null];
 
-      const result = applyRoadDistances(matches, roads);
+      const result = applyRoadDistances(matches, roads, "A_POS", 10);
 
-      expect(result[0].donor).toBe(donorA);
+      expect(result[0].donor).toMatchObject(donorA);
       expect(result[0].rank).toBe(1);
       expect(result[0].distanceSource).toBe("haversine");
 
-      expect(result[1].donor).toBe(donorB);
+      expect(result[1].donor).toMatchObject(donorB);
       expect(result[1].rank).toBe(2);
       expect(result[1].distanceSource).toBe("haversine");
     });

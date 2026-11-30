@@ -480,10 +480,10 @@ describe("T1: Eşleştirme Birim Testleri (matching.test.ts)", () => {
       expect(res.matches.length).toBe(6);
     });
 
-    it("mesafeye göre artan sırada sıralar ve 1'den başlayan rank atar", () => {
+    it("puana göre azalan sırada sıralar ve 1'den başlayan rank atar", () => {
       const res = findMatches(adanaRequest, mockDonors);
       for (let i = 0; i < res.matches.length - 1; i++) {
-        expect(res.matches[i].distanceKm).toBeLessThanOrEqual(res.matches[i + 1].distanceKm);
+        expect(res.matches[i].score).toBeGreaterThanOrEqual(res.matches[i + 1].score);
         expect(res.matches[i].rank).toBe(i + 1);
         expect(res.matches[i].distanceSource).toBe("haversine");
       }

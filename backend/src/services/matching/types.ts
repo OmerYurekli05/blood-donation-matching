@@ -9,6 +9,7 @@
  */
 
 import { BLOOD_TYPES, BLOOD_TYPE_LABELS, type BloodType } from "@bdm/shared";
+import type { DonorEligibilityCandidate } from "./eligibility.ts";
 
 export { BLOOD_TYPES, BLOOD_TYPE_LABELS };
 export type { BloodType };
@@ -40,6 +41,7 @@ export interface DistanceOptions {
    * Sonucun yuvarlanacağı ondalık basamak sayısı (örn: 1 -> 64.5)
    */
   decimals?: number;
+  today?: Date;
 }
 
 /**
@@ -73,7 +75,8 @@ export interface MatchRequestInput {
  * En az kan grubu, enlem/boylam ve müsaitlik durumu alanlarını içerir.
  * Generic kullanım için ek alanlar (id, name vb.) korunur.
  */
-export interface DonorCandidate {
+export interface DonorCandidate extends DonorEligibilityCandidate {
+  responseRate?: number;
   bloodType: BloodType;
   latitude: number;
   longitude: number;
@@ -91,6 +94,7 @@ export interface MatchItem<T = DonorCandidate> {
   distanceKm: number;
   distanceSource: "haversine";
   donor: T;
+  score: number;
 }
 
 /**
@@ -110,4 +114,5 @@ export interface FindMatchesResult<T = DonorCandidate> {
  */
 export interface MatchOptions {
   decimals?: number;
+  today?: Date;
 }

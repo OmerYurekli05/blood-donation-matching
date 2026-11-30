@@ -14,7 +14,7 @@ import {
  * 2. Müsaitlik kontrolü (isAvailable = true)
  * 3. Haversine mesafe hesabı (M2)
  * 4. Kademeli yarıçap genişletme (M3: 5 -> 10 -> 25 -> 50 km, K = 3 × unitsNeeded)
- * 5. Mesafeye göre artan sırada sıralama ve rank (1, 2, 3...) verme
+ * 5. Puana göre azalan sırada sıralama ve rank (1, 2, 3...) verme
  * 6. Saf fonksiyon: girdi dizisini ve nesnelerini mutasyona uğratmaz
  */
 
@@ -135,13 +135,59 @@ describe("M4: findMatches Eşleştirme Motoru Ana Fonksiyonu", () => {
       expect(matchedIds).not.toContain("d10_far");
     });
 
-    it("tüm eşleşen adayların mesafesi artan sırada sıralıdır (küçükten büyüğe)", () => {
+    it("adayları puana göre sıralar ve tam kan grubu uyumuna öncelik verir", () => {
       const result = findMatches(baseRequest, sampleDonors);
-      expect(result.matches.length).toBeGreaterThan(1);
+      expect(result.matches.map((m) => m.donor.id)).toEqual(["d1", "d2", "d7", "d8", "d5", "d6"]);
 
       for (let i = 0; i < result.matches.length - 1; i++) {
-        expect(result.matches[i].distanceKm).toBeLessThanOrEqual(result.matches[i + 1].distanceKm);
+        expect(result.matches[i].score).toBeGreaterThanOrEqual(result.matches[i + 1].score);
       }
+    });
+
+    it("uygun olmayan adayları eler ve geçmiş kabul oranını puana katar", () => {
+      const candidate = { ...sampleDonors[0], ...baseRequest, bloodType: "A_POS" } as const;
+      const result = findMatches(
+        baseRequest,
+        [
+          { ...candidate, id: "new" },
+          { ...candidate, id: "accepted", responseRate: 1 },
+          { ...candidate, id: "declined", responseRate: 0 },
+          { ...candidate, id: "recent", gender: "female", lastDonationDate: "2026-09-01" },
+          { ...candidate, id: "underage", birthDate: "2010-01-01" },
+        ],
+        { today: new Date("2026-11-30T12:00:00Z") },
+      );
+
+      expect(result.matches.map(({ donor, score }) => [donor.id, score])).toEqual([
+        ["accepted", 1],
+        ["new", 0.925],
+        ["declined", 0.85],
+      ]);
+    });
+
+    it("60 gün önce bağış yapan erkeği eler ve aynı mesafede tam kan grubuna öncelik verir", () => {
+      const candidate = { ...sampleDonors[0], gender: "male" };
+      const result = findMatches(
+        baseRequest,
+        [
+          { ...candidate, id: "universal", bloodType: "O_NEG" },
+          { ...candidate, id: "recent", lastDonationDate: "2026-10-01" },
+          { ...candidate, id: "exact", lastDonationDate: "2026-08-22" },
+        ],
+        { today: new Date("2026-11-30") },
+      );
+      expect(result.matches.map(({ donor }) => donor.id)).toEqual(["exact", "universal"]);
+    });
+
+    it("puan eşitliğinde daha yakın bağışçıya öncelik verir", () => {
+      const candidate = { ...sampleDonors[0], latitude: 0, longitude: 0 };
+      const result = findMatches({ ...baseRequest, latitude: 0, longitude: 0 }, [
+        { ...candidate, id: "far", latitude: 0.01, responseRate: 0.5888 },
+        { ...candidate, id: "near" },
+      ]);
+
+      expect(result.matches.map(({ score }) => score)).toEqual([0.925, 0.925]);
+      expect(result.matches.map(({ donor }) => donor.id)).toEqual(["near", "far"]);
     });
 
     it("derecelendirme (rank) 1'den başlar ve ardışık artar", () => {
