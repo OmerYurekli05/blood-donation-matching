@@ -25,7 +25,7 @@ export default function AdminOverview() {
 
   return (
     <div className="space-y-6">
-      <dl className="grid grid-cols-2 gap-3 md:grid-cols-3">
+      <dl className="grid gap-3 min-[360px]:grid-cols-2 md:grid-cols-3">
         <StatCard label={t("admin.donorsTotal")} value={formatNumber(stats.usersByRole.donor)} />
         <StatCard label={t("admin.donorsAvailable")} value={formatNumber(stats.availableDonors)} />
         <StatCard
@@ -49,7 +49,7 @@ export default function AdminOverview() {
         />
       </dl>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <BarChart
           title={t("admin.donorsByBlood")}
           items={BLOOD_TYPES.map((type) => ({

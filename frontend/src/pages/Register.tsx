@@ -126,9 +126,9 @@ export default function Register() {
   const displayedApiError = resolveTranslatableError(apiError, t);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6">
+    <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+        <h1 className="text-3xl font-bold tracking-tight text-primary sm:text-4xl">
           {role === "donor" ? t("register.donorTitle") : t("register.requesterTitle")}
         </h1>
         <p className="mt-1 text-muted-foreground">
@@ -136,10 +136,7 @@ export default function Register() {
         </p>
       </div>
 
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-6 rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm"
-      >
+      <form onSubmit={handleSubmit} className="space-y-6 ui-panel p-5 sm:p-8">
         <fieldset className="space-y-3">
           <legend className="text-sm font-semibold">{t("register.roleFieldset")}</legend>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -147,7 +144,7 @@ export default function Register() {
               htmlFor="role-donor"
               className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-colors ${
                 role === "donor"
-                  ? "border-blue-600 bg-blue-50/50 dark:bg-blue-950/20"
+                  ? "border-primary bg-accent text-accent-foreground"
                   : "border-border hover:bg-muted/50"
               }`}
             >
@@ -158,7 +155,7 @@ export default function Register() {
                 value="donor"
                 checked={role === "donor"}
                 onChange={() => setRole("donor")}
-                className="h-4 w-4 text-blue-600 focus:ring-blue-500"
+                className="ui-choice size-4 shrink-0"
               />
               <span className="text-sm font-medium">{t("register.roleDonor")}</span>
             </label>
@@ -167,7 +164,7 @@ export default function Register() {
               htmlFor="role-requester"
               className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-colors ${
                 role === "requester"
-                  ? "border-blue-600 bg-blue-50/50 dark:bg-blue-950/20"
+                  ? "border-primary bg-accent text-accent-foreground"
                   : "border-border hover:bg-muted/50"
               }`}
             >
@@ -178,85 +175,95 @@ export default function Register() {
                 value="requester"
                 checked={role === "requester"}
                 onChange={() => setRole("requester")}
-                className="h-4 w-4 text-blue-600 focus:ring-blue-500"
+                className="ui-choice size-4 shrink-0"
               />
               <span className="text-sm font-medium">{t("register.roleRequester")}</span>
             </label>
           </div>
         </fieldset>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-2">
-            <label htmlFor="name" className="block text-sm font-medium">
-              {t("register.name")}
-            </label>
-            <input
-              id="name"
-              type="text"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              required
-              minLength={2}
-              maxLength={100}
-              autoComplete="name"
-              className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
-              placeholder={t("register.namePlaceholder")}
-            />
-          </div>
+        <fieldset className="min-w-0 border-t border-border">
+          <legend className="pr-3 text-sm font-semibold text-primary">
+            {t("register.personalSection")}
+          </legend>
+          <div className="grid gap-4 pt-3 sm:grid-cols-2">
+            <div className="space-y-2">
+              <label htmlFor="name" className="block text-sm font-medium">
+                {t("register.name")}
+              </label>
+              <input
+                id="name"
+                type="text"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                required
+                minLength={2}
+                maxLength={100}
+                autoComplete="name"
+                className="ui-field w-full"
+                placeholder={t("register.namePlaceholder")}
+              />
+            </div>
 
-          <div className="space-y-2">
-            <label htmlFor="email" className="block text-sm font-medium">
-              {t("register.email")}
-            </label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              required
-              autoComplete="email"
-              className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
-              placeholder={t("register.emailPlaceholder")}
-            />
-          </div>
+            <div className="space-y-2">
+              <label htmlFor="email" className="block text-sm font-medium">
+                {t("register.email")}
+              </label>
+              <input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                required
+                autoComplete="email"
+                className="ui-field w-full"
+                placeholder={t("register.emailPlaceholder")}
+              />
+            </div>
 
-          <div className="space-y-2">
-            <label htmlFor="password" className="block text-sm font-medium">
-              {t("register.password")}
-            </label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              required
-              minLength={8}
-              maxLength={72}
-              autoComplete="new-password"
-              className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
-              placeholder={t("register.passwordPlaceholder")}
-            />
-          </div>
+            <div className="space-y-2">
+              <label htmlFor="password" className="block text-sm font-medium">
+                {t("register.password")}
+              </label>
+              <input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+                minLength={8}
+                maxLength={72}
+                autoComplete="new-password"
+                className="ui-field w-full"
+                placeholder={t("register.passwordPlaceholder")}
+              />
+            </div>
 
-          <div className="space-y-2">
-            <label htmlFor="phone" className="block text-sm font-medium">
-              {role === "donor" ? t("register.phoneRequired") : t("register.phoneOptional")}
-            </label>
-            <input
-              id="phone"
-              type="tel"
-              value={phone}
-              onChange={(event) => setPhone(event.target.value)}
-              required={role === "donor"}
-              maxLength={20}
-              autoComplete="tel"
-              className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
-              placeholder={t("register.phonePlaceholder")}
-            />
+            <div className="space-y-2">
+              <label htmlFor="phone" className="block text-sm font-medium">
+                {role === "donor" ? t("register.phoneRequired") : t("register.phoneOptional")}
+              </label>
+              <input
+                id="phone"
+                type="tel"
+                value={phone}
+                onChange={(event) => setPhone(event.target.value)}
+                required={role === "donor"}
+                maxLength={20}
+                autoComplete="tel"
+                className="ui-field w-full"
+                placeholder={t("register.phonePlaceholder")}
+              />
+            </div>
           </div>
+        </fieldset>
 
-          {role === "donor" && (
-            <>
+        {role === "donor" && (
+          <fieldset className="min-w-0 border-t border-border">
+            <legend className="pr-3 text-sm font-semibold text-primary">
+              {t("register.donationSection")}
+            </legend>
+            <div className="grid gap-4 pt-3 sm:grid-cols-2">
               <div className="space-y-2">
                 <label htmlFor="bloodType" className="block text-sm font-medium">
                   {t("register.bloodType")}
@@ -265,7 +272,7 @@ export default function Register() {
                   id="bloodType"
                   value={bloodType}
                   onChange={(event) => setBloodType(event.target.value as BloodType)}
-                  className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
+                  className="ui-field w-full"
                 >
                   {BLOOD_TYPES.map((type) => (
                     <option key={type} value={type}>
@@ -283,7 +290,7 @@ export default function Register() {
                   id="gender"
                   value={gender}
                   onChange={(event) => setGender(event.target.value)}
-                  className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
+                  className="ui-field w-full"
                 >
                   <option value="">{t("register.genderDefault")}</option>
                   {GENDERS.map((type) => (
@@ -303,7 +310,7 @@ export default function Register() {
                   type="date"
                   value={birthDate}
                   onChange={(event) => setBirthDate(event.target.value)}
-                  className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
+                  className="ui-field w-full"
                 />
               </div>
 
@@ -316,19 +323,22 @@ export default function Register() {
                   type="date"
                   value={lastDonationDate}
                   onChange={(event) => setLastDonationDate(event.target.value)}
-                  className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
+                  className="ui-field w-full"
                 />
               </div>
 
               <p className="text-xs text-muted-foreground sm:col-span-2">
                 {t("register.donorFieldsHint")}
               </p>
-            </>
-          )}
-        </div>
+            </div>
+          </fieldset>
+        )}
 
         {role === "donor" && (
-          <>
+          <fieldset className="min-w-0 space-y-3 border-t border-border pt-3">
+            <legend className="pr-3 text-sm font-semibold text-primary">
+              {t("register.locationSection")}
+            </legend>
             <LocationPicker
               value={selectedLocation}
               onChange={setSelectedLocation}
@@ -345,15 +355,15 @@ export default function Register() {
                 {formatCoordinates(selectedLocation.longitude, 6)}
               </p>
             )}
-          </>
+          </fieldset>
         )}
-        <div className="flex items-start gap-3 rounded-lg border border-border p-4">
+        <div className="flex items-start gap-3 rounded-xl border border-primary/15 bg-accent p-4 sm:p-5">
           <input
             id="kvkk-consent"
             type="checkbox"
             checked={hasConsent}
             onChange={(event) => setHasConsent(event.target.checked)}
-            className="mt-1 h-4 w-4 shrink-0"
+            className="ui-choice mt-1 size-5 shrink-0"
           />
           <div className="space-y-2 text-sm">
             <label htmlFor="kvkk-consent" className="cursor-pointer">
@@ -364,7 +374,7 @@ export default function Register() {
                 href="/privacy"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-blue-600 underline"
+                className="font-medium text-primary underline underline-offset-4"
               >
                 {t("register.consentLink")}
               </a>
@@ -372,19 +382,22 @@ export default function Register() {
           </div>
         </div>
         {displayedValidationError && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="ui-error">
             {displayedValidationError}
           </p>
         )}
 
         {displayedApiError && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="ui-error">
             {displayedApiError}
           </p>
         )}
 
         {registerMutation.isSuccess && (
-          <p role="status" className="text-sm text-green-700">
+          <p
+            role="status"
+            className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800"
+          >
             {t("register.successMessage")}
           </p>
         )}
@@ -392,7 +405,7 @@ export default function Register() {
         <button
           type="submit"
           disabled={registerMutation.isPending}
-          className="w-full rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-50 min-h-[44px] text-base"
+          className="ui-primary w-full text-base"
         >
           {registerMutation.isPending
             ? t("register.submitting")

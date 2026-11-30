@@ -20,7 +20,9 @@ export default function ProtectedRoute({ allowedRoles, children }: ProtectedRout
         className="flex min-h-[50vh] items-center justify-center p-6"
         data-testid="protected-loading"
       >
-        <p className="text-muted-foreground">{t("protectedRoute.loading")}</p>
+        <p role="status" className="ui-state">
+          {t("protectedRoute.loading")}
+        </p>
       </div>
     );
   }
@@ -33,7 +35,7 @@ export default function ProtectedRoute({ allowedRoles, children }: ProtectedRout
   if (allowedRoles && !allowedRoles.includes(user.role)) {
     return (
       <div className="mx-auto max-w-md p-6 text-center" data-testid="protected-forbidden">
-        <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-6 text-destructive">
+        <div className="ui-error p-6">
           <h2 className="text-lg font-semibold">{t("protectedRoute.forbidden")}</h2>
           <p className="mt-2 text-sm">{t("protectedRoute.description")}</p>
           <Link

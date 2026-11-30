@@ -60,7 +60,8 @@ describe("F8: NavBar Bileşeni (NavBar.test.tsx)", () => {
       },
     });
 
-    expect(html).toContain("Mehmet Demir (Talep eden)");
+    expect(html).toContain(">Mehmet Demir</span>");
+    expect(html).toContain(">Talep eden</span>");
     expect(html).toContain("Talep Oluştur");
     expect(html).toContain("Çıkış Yap");
     expect(html).not.toContain("Giriş Yap");
@@ -93,7 +94,8 @@ describe("F8: NavBar Bileşeni (NavBar.test.tsx)", () => {
       },
     });
 
-    expect(html).toContain("Ayşe Kaya (Bağışçı)");
+    expect(html).toContain(">Ayşe Kaya</span>");
+    expect(html).toContain(">Bağışçı</span>");
     expect(html).toContain("Bağışçı Paneli");
     expect(html).toContain('href="/donor"');
     expect(html).not.toContain("Taleplerim");

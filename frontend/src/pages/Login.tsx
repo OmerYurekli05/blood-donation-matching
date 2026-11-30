@@ -1,3 +1,4 @@
+import { Droplet, Heart } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { loginSchema } from "@bdm/shared";
@@ -59,77 +60,83 @@ export default function Login() {
   const displayedApiError = resolveTranslatableError(apiError, t);
 
   return (
-    <div className="mx-auto max-w-md space-y-6 px-4 py-8 sm:px-6">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{t("nav.login")}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t("login.description")}</p>
-      </div>
-
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-5 rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm"
-      >
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <label htmlFor="email" className="block text-sm font-medium">
-              {t("login.email")}
-            </label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              autoComplete="email"
-              className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
-              placeholder={t("login.emailPlaceholder")}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="password" className="block text-sm font-medium">
-              {t("login.password")}
-            </label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              autoComplete="current-password"
-              className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
-              placeholder={t("login.passwordPlaceholder")}
-            />
-          </div>
+    <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:py-16">
+      <aside className="hidden flex-col justify-center gap-6 rounded-3xl bg-linear-to-br from-primary to-red-950 p-10 text-white lg:flex">
+        <div className="relative grid size-16 place-items-center" aria-hidden="true">
+          <Droplet className="size-16 fill-current" strokeWidth={1.5} />
+          <Heart className="absolute mt-3 size-5 fill-primary text-primary" />
+        </div>
+        <p className="text-4xl font-bold tracking-tight">{t("home.title")}</p>
+        <p className="max-w-sm text-lg leading-relaxed text-red-100">{t("home.subtitle")}</p>
+      </aside>
+      <div className="ui-panel mx-auto w-full max-w-md space-y-6 p-5 sm:p-8 lg:max-w-none">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{t("nav.login")}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t("login.description")}</p>
         </div>
 
-        {displayedValidationError && (
-          <p role="alert" className="text-sm text-red-600">
-            {displayedValidationError}
-          </p>
-        )}
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <label htmlFor="email" className="block text-sm font-medium">
+                {t("login.email")}
+              </label>
+              <input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                autoComplete="email"
+                className="ui-field w-full"
+                placeholder={t("login.emailPlaceholder")}
+              />
+            </div>
 
-        {displayedApiError && (
-          <p role="alert" className="text-sm text-red-600">
-            {displayedApiError}
-          </p>
-        )}
+            <div className="space-y-2">
+              <label htmlFor="password" className="block text-sm font-medium">
+                {t("login.password")}
+              </label>
+              <input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                autoComplete="current-password"
+                className="ui-field w-full"
+                placeholder={t("login.passwordPlaceholder")}
+              />
+            </div>
+          </div>
 
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="w-full rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-50 min-h-[44px] text-base"
-        >
-          {isSubmitting ? t("login.submitting") : t("nav.login")}
-        </button>
-      </form>
+          {displayedValidationError && (
+            <p role="alert" className="ui-error">
+              {displayedValidationError}
+            </p>
+          )}
 
-      <p className="text-center text-sm text-muted-foreground">
-        {t("login.noAccount")}{" "}
-        <Link to="/register" className="font-semibold text-blue-600 hover:underline">
-          {t("login.registerAsDonor")}
-        </Link>
-      </p>
+          {displayedApiError && (
+            <p role="alert" className="ui-error">
+              {displayedApiError}
+            </p>
+          )}
+
+          <button type="submit" disabled={isSubmitting} className="ui-primary w-full text-base">
+            {isSubmitting ? t("login.submitting") : t("nav.login")}
+          </button>
+        </form>
+
+        <p className="text-center text-sm text-muted-foreground">
+          {t("login.noAccount")}{" "}
+          <Link
+            to="/register"
+            className="font-semibold text-primary hover:underline underline-offset-4"
+          >
+            {t("login.registerLink")}
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

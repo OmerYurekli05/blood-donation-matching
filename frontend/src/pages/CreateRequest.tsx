@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { CircleAlert, CircleCheck, TriangleAlert } from "lucide-react";
 import { useNavigate } from "react-router";
 import { useMutation } from "@tanstack/react-query";
 import {
@@ -15,6 +16,12 @@ import { getApiErrorInfo, resolveTranslatableError, type TranslatableError } fro
 import { useTranslation } from "react-i18next";
 import { formatCoordinates } from "@/i18n/format";
 import { buildCreateRequestInput } from "./createRequestUtils";
+
+const urgencyStyles = {
+  critical: { Icon: CircleAlert, color: "text-red-800", selected: "border-red-700 bg-red-50" },
+  high: { Icon: TriangleAlert, color: "text-amber-900", selected: "border-amber-700 bg-amber-50" },
+  normal: { Icon: CircleCheck, color: "text-slate-700", selected: "border-slate-600 bg-slate-100" },
+};
 
 export default function CreateRequest() {
   const { t } = useTranslation();
@@ -58,18 +65,15 @@ export default function CreateRequest() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6">
+    <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+        <h1 className="text-2xl font-bold tracking-tight text-primary sm:text-3xl">
           {t("createRequest.title")}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("createRequest.description")}</p>
       </div>
 
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-6 rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm"
-      >
+      <form onSubmit={handleSubmit} className="space-y-6 ui-panel p-5 sm:p-8">
         <div className="grid gap-4 sm:grid-cols-2">
           {/* Hasta Kan Grubu */}
           <div className="space-y-2">
@@ -80,7 +84,7 @@ export default function CreateRequest() {
               id="patientBloodType"
               value={patientBloodType}
               onChange={(event) => setPatientBloodType(event.target.value as BloodType)}
-              className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
+              className="ui-field w-full"
             >
               {BLOOD_TYPES.map((type) => (
                 <option key={type} value={type}>
@@ -103,7 +107,7 @@ export default function CreateRequest() {
               value={unitsNeeded}
               onChange={(event) => setUnitsNeeded(event.target.value)}
               required
-              className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
+              className="ui-field w-full"
               placeholder="1"
             />
           </div>
@@ -121,29 +125,37 @@ export default function CreateRequest() {
               required
               minLength={2}
               maxLength={150}
-              className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
+              className="ui-field w-full"
               placeholder={t("createRequest.hospitalPlaceholder")}
             />
           </div>
 
           {/* Aciliyet */}
-          <div className="space-y-2 sm:col-span-2">
-            <label htmlFor="urgency" className="block text-sm font-medium">
-              {t("createRequest.urgency")}
-            </label>
-            <select
-              id="urgency"
-              value={urgency}
-              onChange={(event) => setUrgency(event.target.value as Urgency)}
-              className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
-            >
-              {URGENCIES.map((u) => (
-                <option key={u} value={u}>
-                  {t(`enums.urgency.${u}`)}
-                </option>
-              ))}
-            </select>
-          </div>
+          <fieldset className="min-w-0 space-y-2 sm:col-span-2">
+            <legend className="text-sm font-medium">{t("createRequest.urgency")}</legend>
+            <div className="grid gap-2 sm:grid-cols-3">
+              {URGENCIES.map((level) => {
+                const { Icon, color, selected } = urgencyStyles[level];
+                return (
+                  <label
+                    key={level}
+                    className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium ${urgency === level ? selected : "border-input bg-card"}`}
+                  >
+                    <input
+                      type="radio"
+                      name="urgency"
+                      value={level}
+                      checked={urgency === level}
+                      onChange={() => setUrgency(level)}
+                      className="ui-choice size-4 shrink-0"
+                    />
+                    <Icon className={`size-4 shrink-0 ${color}`} aria-hidden="true" />
+                    {t(`enums.urgency.${level}`)}
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
         </div>
 
         {/* Haritadan Konum */}
@@ -169,14 +181,14 @@ export default function CreateRequest() {
 
         {/* Doğrulama hatası */}
         {validationError && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="ui-error">
             {t(`createRequest.${validationError.key}`, { defaultValue: validationError.fallback })}
           </p>
         )}
 
         {/* Sunucu hatası */}
         {createMutation.isError && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="ui-error">
             {resolveTranslatableError(getApiErrorInfo(createMutation.error), t)}
           </p>
         )}
@@ -184,7 +196,7 @@ export default function CreateRequest() {
         <button
           type="submit"
           disabled={createMutation.isPending}
-          className="w-full rounded-lg bg-red-600 px-5 py-3 font-semibold text-white hover:bg-red-700 disabled:opacity-50 min-h-[44px] text-base"
+          className="ui-primary w-full text-base"
         >
           {t(createMutation.isPending ? "createRequest.submitting" : "createRequest.submit")}
         </button>

@@ -27,61 +27,71 @@ export default function Home() {
   const emergencyRequestPath = isAuthenticated ? "/requests/new" : "/register?role=requester";
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col">
       {/* Hero Bölümü */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-red-50 via-background to-background py-12 sm:py-20 px-4 sm:px-6">
-        <div className="mx-auto max-w-5xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-100/70 px-4 py-1.5 text-xs sm:text-sm font-medium text-red-700 shadow-sm mb-6">
-            <Droplet className="size-4 fill-red-600 text-red-600 animate-pulse" />
-            <span>{t("home.badge")}</span>
+      <section className="relative overflow-hidden bg-linear-to-b from-accent to-background px-4 py-8 sm:px-6 sm:py-10">
+        <div className="mx-auto grid max-w-6xl items-center gap-6 text-center lg:grid-cols-[1.2fr_1fr] lg:gap-x-10 lg:text-left">
+          <div>
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-100/70 px-4 py-1.5 text-xs font-medium text-red-700 shadow-sm sm:text-sm">
+              <Droplet className="size-4 fill-primary text-primary" aria-hidden="true" />
+              <span>{t("home.badge")}</span>
+            </div>
+
+            <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-foreground">
+              <span className="block text-primary">{t("home.title")}</span>
+              <span className="mt-3 block text-2xl font-semibold text-foreground sm:text-3xl lg:text-4xl">
+                {t("home.subtitle")}
+              </span>
+            </h1>
+
+            <p className="mt-4 sm:mt-6 text-base sm:text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+              {t("home.description")}
+            </p>
+
+            {/* Eylem Butonları */}
+            <div className="mx-auto mt-6 flex max-w-md flex-col flex-wrap justify-center gap-3 sm:max-w-none sm:flex-row lg:justify-start">
+              {(!isAuthenticated || isDonor) && (
+                <Link
+                  to={isDonor ? "/donor" : "/register"}
+                  className="ui-primary px-6 py-3.5 text-base"
+                >
+                  <Heart className="size-5 fill-white text-white" />
+                  <span>{isDonor ? t("home.goToDashboard") : t("home.becomeDonor")}</span>
+                </Link>
+              )}
+
+              {(!isAuthenticated || isRequester) && (
+                <Link
+                  to={emergencyRequestPath}
+                  className="ui-primary bg-red-950 px-6 py-3.5 text-base text-white hover:bg-red-900"
+                >
+                  <AlertCircle className="size-5" />
+                  <span>{t("home.emergencyRequest")}</span>
+                </Link>
+              )}
+
+              {isAdmin && (
+                <Link to="/admin" className="ui-primary px-6 py-3.5 text-base">
+                  <Shield className="size-5" />
+                  <span>{t("nav.adminDashboard")}</span>
+                </Link>
+              )}
+            </div>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-foreground">
-            <span className="block text-red-600">{t("home.title")}</span>
-            <span className="block mt-2 text-2xl sm:text-4xl md:text-5xl font-bold text-foreground">
-              {t("home.subtitle")}
-            </span>
-          </h1>
-
-          <p className="mt-4 sm:mt-6 text-base sm:text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            {t("home.description")}
-          </p>
-
-          {/* Eylem Butonları */}
-          <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-md sm:max-w-none mx-auto">
-            {(!isAuthenticated || isDonor) && (
-              <Link
-                to={isDonor ? "/donor" : "/register"}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-3.5 text-base font-semibold text-white shadow-md hover:bg-red-700 active:scale-95 transition-all min-h-[44px]"
-              >
-                <Heart className="size-5 fill-white text-white" />
-                <span>{isDonor ? t("home.goToDashboard") : t("home.becomeDonor")}</span>
-              </Link>
-            )}
-
-            {(!isAuthenticated || isRequester) && (
-              <Link
-                to={emergencyRequestPath}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-red-600 bg-background px-6 py-3.5 text-base font-semibold text-red-600 shadow-sm hover:bg-red-50 active:scale-95 transition-all min-h-[44px]"
-              >
-                <AlertCircle className="size-5" />
-                <span>{t("home.emergencyRequest")}</span>
-              </Link>
-            )}
-
-            {isAdmin && (
-              <Link
-                to="/admin"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-3.5 text-base font-semibold text-white shadow-md hover:bg-red-700 min-h-[44px]"
-              >
-                <Shield className="size-5" />
-                <span>{t("nav.adminDashboard")}</span>
-              </Link>
-            )}
+          <div
+            aria-hidden="true"
+            className="relative hidden min-h-80 items-center justify-center overflow-hidden rounded-3xl border border-primary/10 bg-linear-to-br from-card via-accent to-red-200 lg:flex"
+          >
+            <div className="absolute size-72 rounded-full border border-primary/15" />
+            <div className="grid size-56 place-items-center rounded-full border border-white bg-white/70 text-primary shadow-sm">
+              <Droplet className="size-32 fill-primary" strokeWidth={1.5} />
+              <Heart className="absolute mt-6 size-10 fill-white text-white" />
+            </div>
           </div>
 
           {/* Öne Çıkan Özellik Rozetleri */}
-          <div className="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 max-w-3xl mx-auto text-left">
+          <div className="grid gap-3 text-left sm:grid-cols-3 sm:gap-4 lg:col-span-2">
             <div className="flex items-center gap-3 rounded-xl border border-border bg-card/60 p-3.5 shadow-xs">
               <div className="rounded-lg bg-red-100 p-2 text-red-600">
                 <MapPin className="size-5" />
@@ -122,9 +132,9 @@ export default function Home() {
       </section>
 
       {/* "Nasıl Çalışır?" Bölümü */}
-      <section className="py-12 sm:py-16 px-4 sm:px-6 bg-muted/30 border-y border-border">
+      <section className="border-y border-border bg-muted/30 px-4 py-8 sm:px-6 sm:py-10">
         <div className="mx-auto max-w-5xl">
-          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
+          <div className="mx-auto mb-6 max-w-2xl text-center sm:mb-8">
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
               {t("home.howItWorks")}
             </h2>
@@ -256,10 +266,7 @@ export default function Home() {
           <h3 className="text-xl sm:text-2xl font-bold text-foreground">{t("home.ctaTitle")}</h3>
           <p className="text-sm text-muted-foreground">{t("home.ctaDescription")}</p>
           <div className="pt-2">
-            <Link
-              to="/register"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-3 font-semibold text-white shadow-sm hover:bg-red-700 min-h-[44px]"
-            >
+            <Link to="/register" className="ui-primary px-6 py-3">
               <Heart className="size-4 fill-white" />
               <span>{t("home.volunteerDonor")}</span>
             </Link>

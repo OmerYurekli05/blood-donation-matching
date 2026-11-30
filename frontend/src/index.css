@@ -50,30 +50,30 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: #f8fafc;
+  --foreground: #1e293b;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
+  --primary: #991b1b;
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --muted: #edf1f6;
+  --muted-foreground: #475569;
+  --accent: #fdf0ef;
+  --accent-foreground: #881b24;
+  --destructive: #b4232b;
+  --border: #dce3eb;
+  --input: #8b97a8;
+  --ring: #b4232b;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  --radius: 0.75rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -82,6 +82,65 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+}
+
+@layer components {
+  .ui-panel {
+    @apply rounded-2xl border border-border bg-card shadow-sm;
+  }
+
+  .ui-primary,
+  .ui-secondary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-center text-sm font-semibold motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .ui-primary {
+    @apply border-transparent bg-primary text-primary-foreground enabled:hover:bg-primary/90 active:bg-primary/80;
+  }
+
+  a.ui-primary:hover {
+    @apply bg-primary/90;
+  }
+
+  .ui-secondary {
+    @apply border-border bg-card text-primary hover:border-primary/30 hover:bg-accent active:bg-primary/10;
+  }
+
+  .ui-field {
+    @apply min-h-11 rounded-lg border border-input bg-card px-3 py-2.5 text-base text-foreground motion-safe:transition-colors hover:border-muted-foreground focus:border-ring disabled:opacity-60;
+  }
+
+  .ui-choice {
+    @apply accent-primary;
+  }
+
+  .ui-state {
+    @apply rounded-xl border border-border bg-card p-5 leading-relaxed text-muted-foreground;
+  }
+
+  .ui-error {
+    @apply rounded-lg border border-destructive/25 bg-destructive/5 px-4 py-3 text-sm leading-relaxed text-destructive;
+  }
+
+  .ui-panel :is(a, button, input, select, textarea):focus-visible,
+  .ui-field:focus-visible,
+  .ui-primary:focus-visible,
+  .ui-secondary:focus-visible,
+  .site-nav :is(a, button):focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+
+  .admin-table th {
+    @apply bg-muted/60 font-semibold text-muted-foreground;
+  }
+
+  .admin-table :is(th, td) {
+    @apply px-4 py-3;
+  }
+
+  .admin-table tbody tr:hover {
+    @apply bg-muted/40;
+  }
 }
 
 .dark {

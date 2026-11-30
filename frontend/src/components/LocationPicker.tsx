@@ -268,10 +268,10 @@ export default function LocationPicker({
             size="sm"
             onClick={handleGetCurrentLocation}
             disabled={disabled || isLocating}
-            className="text-xs h-7 gap-1"
+            className="min-h-11 text-sm gap-1"
             title={t("locationPicker.findLocationTitle")}
           >
-            <Navigation className={`size-3.5 ${isLocating ? "animate-spin" : ""}`} />
+            <Navigation className={`size-3.5 ${isLocating ? "motion-safe:animate-spin" : ""}`} />
             {isLocating ? t("locationPicker.locating") : t("locationPicker.findLocation")}
           </Button>
 
@@ -282,7 +282,7 @@ export default function LocationPicker({
               size="sm"
               onClick={handleClear}
               disabled={disabled}
-              className="text-xs h-7 text-muted-foreground hover:text-foreground"
+              className="min-h-11 text-sm text-muted-foreground hover:text-foreground"
               title={t("locationPicker.resetTitle")}
             >
               <RotateCcw className="size-3" />
@@ -293,15 +293,11 @@ export default function LocationPicker({
       </div>
 
       {/* Hata Uyarısı */}
-      {locationError && (
-        <div className="text-xs text-destructive bg-destructive/10 border border-destructive/20 rounded-md p-2">
-          {t(locationError)}
-        </div>
-      )}
+      {locationError && <div className="ui-error">{t(locationError)}</div>}
 
       {/* Harita Kapsayıcısı */}
       <div
-        className="relative rounded-xl overflow-hidden border border-border shadow-sm focus-within:ring-2 focus-within:ring-ring"
+        className="ui-panel relative isolate overflow-hidden focus-within:ring-2 focus-within:ring-ring"
         style={{ height }}
       >
         <MapContainer
@@ -380,7 +376,7 @@ export default function LocationPicker({
         <div className="absolute bottom-3 left-3 z-[1000] pointer-events-none">
           {value ? (
             <div className="bg-background/90 backdrop-blur-md border border-border px-3 py-1.5 rounded-lg shadow-sm text-xs font-medium flex items-center gap-2">
-              <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="size-2 rounded-full bg-emerald-600" />
               <span>
                 {formatCoordinates(value.latitude, 4)} · {formatCoordinates(value.longitude, 4)}
               </span>
@@ -411,10 +407,11 @@ export default function LocationPicker({
                 <button
                   key={preset.name}
                   type="button"
+                  aria-pressed={Boolean(isSelected)}
                   onClick={() => handleSelectCoords(preset.coords)}
-                  className={`text-xs px-2.5 py-1 rounded-md border transition-colors ${
+                  className={`min-h-9 rounded-lg border px-3 py-1 text-sm motion-safe:transition-colors ${
                     isSelected
-                      ? "bg-primary text-primary-foreground border-primary font-medium"
+                      ? "border-primary bg-primary font-semibold text-primary-foreground shadow-sm"
                       : "bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground border-border"
                   }`}
                 >
@@ -442,7 +439,7 @@ export default function LocationPicker({
               onBlur={applyManualInputs}
               onKeyDown={(e) => e.key === "Enter" && applyManualInputs()}
               placeholder="36.9914"
-              className="w-full text-xs px-3 py-1.5 rounded-lg border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50 font-mono"
+              className="ui-field w-full font-mono"
             />
           </div>
           <div>
@@ -458,7 +455,7 @@ export default function LocationPicker({
               onBlur={applyManualInputs}
               onKeyDown={(e) => e.key === "Enter" && applyManualInputs()}
               placeholder="35.3308"
-              className="w-full text-xs px-3 py-1.5 rounded-lg border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50 font-mono"
+              className="ui-field w-full font-mono"
             />
           </div>
         </div>

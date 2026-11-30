@@ -21,10 +21,10 @@ export default function MatchCard({
     (match.status === "accepted" || match.status === "donated") && Boolean(match.donor.phone);
 
   return (
-    <div className="rounded-xl border border-border bg-muted/30 p-4">
+    <div className="ui-panel p-4 sm:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
             {formatNumber(match.rank)}
           </span>
           <span className="font-semibold">{match.donor.name}</span>
@@ -44,7 +44,7 @@ export default function MatchCard({
         </p>
       )}
 
-      <div className="grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
+      <div className="grid gap-2 rounded-xl bg-muted/50 p-3 text-sm text-muted-foreground sm:grid-cols-2">
         <div>
           <span className="font-medium text-foreground">{t("matchCard.bloodType")} </span>
           {t(`enums.bloodType.${match.donor.bloodType}`)}
@@ -93,7 +93,7 @@ export default function MatchCard({
               type="button"
               disabled={isMarkingDonated}
               onClick={() => onMarkDonated(match)}
-              className="min-h-[40px] rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-purple-700 disabled:opacity-50"
+              className="ui-secondary"
             >
               {isMarkingDonated ? t("matchCard.saving") : t("matchCard.markDonated")}
             </button>
