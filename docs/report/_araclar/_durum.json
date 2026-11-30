@@ -143,7 +143,7 @@
   "h:5. H5 (Eda): Şekil 4.5 (rota ekran görüntüsü; `shots.mjs`'e eklenir), 4.2 metni, Tablo 3.5'e uç, Tablo 4.1.": "43",
   "h:6. N8, M8, F14, F9, N2 (Barış): 3.5, 3.7, 4.2, 4.4 metinleri; Şekil 3.3'te `donated` geçişi düz çizgi olur (M8); Tablo 3.5'e M8 ucu; Tablo 5.1'deki işaretler.": "43",
   "h:7. X3, R1 (Ömer): canlı demo adresi (3.9), Tablo 5.1.": "43",
-  "h:10. Yazarlar: her kişinin bitirdiği final görevleri eklenir. (Raporları Ömer hazırladı; Barış'ın paragrafında rapor görevi yok, bu doğru.)": "43",
+  "h:10. Yazarlar: her kişinin bitirdiği final görevleri eklenir. (Vize raporu değiştirilemez; finalde vize raporunu kimin hazırladığı yazılmaz. Ömer'de yalnızca 'prepared the final report' geçer.)": "43",
   "h:11. Kapak: teslim ayı (DECEMBER 2026) teslim tarihine göre kontrol edilir.": "43",
   "h:13. Son kontrol: docx'te `[[` araması 0 sonuç vermeli; içindekiler, tablo ve şekil sayfa numaraları `build_final.py` ile yeniden ölçülür; PDF alınır.": "43",
   "f:abstract": "i",
