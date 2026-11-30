@@ -18,6 +18,7 @@ import { DEMO_REQUESTER_EMAIL } from "../config/demo.ts";
 import { env } from "../config/env.ts";
 import { HttpError } from "../utils/http-error.ts";
 import { notifyMatchedDonors } from "./notification.ts";
+import { notifyRequesterFulfilled, notifyRequesterNoMatch } from "./requester-notification.ts";
 import { getDonorResponseRates } from "./matching-history.ts";
 import { maskLocation } from "./privacy.ts";
 
@@ -164,8 +165,12 @@ export async function createRequest(
     });
   });
 
-  // 4. Eşleşen en iyi K bağışçıya otomatik e-posta gönder (N3)
-  await notifyMatchedDonors(request.id);
+  // 4. Eşleşme varsa en iyi K bağışçıya otomatik e-posta (N3), yoksa talep edene bildirim (N8)
+  if (finalMatches.length === 0) {
+    await notifyRequesterNoMatch(request.id);
+  } else {
+    await notifyMatchedDonors(request.id);
+  }
 
   return toBloodRequestDto(request);
 }
@@ -342,6 +347,10 @@ export async function updateRequestStatus(
 
     return res;
   });
+
+  if (status === "fulfilled") {
+    await notifyRequesterFulfilled(updated.id);
+  }
 
   return toBloodRequestDto(updated);
 }
