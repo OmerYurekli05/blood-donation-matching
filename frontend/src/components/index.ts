@@ -7,3 +7,7 @@ export { default as ResultMap } from "./ResultMap";
 export * from "./ResultMap";
 export { default as ProtectedRoute } from "./ProtectedRoute";
 export * from "./ProtectedRoute";
+export { default as MatchStatusBadge } from "./MatchStatusBadge";
+export * from "./MatchStatusBadge";
+export { default as MatchCard } from "./MatchCard";
+export * from "./MatchCard";
