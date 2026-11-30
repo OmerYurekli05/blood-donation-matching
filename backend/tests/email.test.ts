@@ -2,8 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 import type { EmergencyEmailPayload } from "../src/services/email.ts";
 import {
   escapeHtml,
+  renderDonorAcceptedEmail,
   renderEmergencyEmailHtml,
   renderEmergencyEmailText,
+  renderNoMatchEmail,
+  renderRequestFulfilledEmail,
   sendEmergencyRequestEmail,
 } from "../src/services/email.ts";
 import type { Transporter } from "nodemailer";
@@ -159,6 +162,87 @@ describe("E-posta Servisi (N1)", () => {
 
       expect(result.messageId).toBe("<test-msg-id-123@kanbagisi.local>");
       expect(result.accepted).toContain("bagisci@example.com");
+    });
+  });
+
+  describe("Talep Eden Bildirim Şablonları (N8)", () => {
+    it("renderDonorAcceptedEmail bağışçı adı, kan grubu, yol mesafesi/süresi ve telefonunu içerir, HTML kaçırır", () => {
+      const rendered = renderDonorAcceptedEmail({
+        requesterName: "Dr. <Selin>",
+        donorName: 'Ali & "Can"',
+        donorBloodType: "O_NEG",
+        donorPhone: "+905551112233",
+        patientBloodType: "A_POS",
+        hospitalName: "Balcalı <Hastanesi>",
+        distanceKm: 2.4,
+        roadDistanceKm: 3.1,
+        roadDurationMin: 7,
+      });
+
+      expect(rendered.subject).toContain("Balcalı <Hastanesi>");
+      expect(rendered.subject).toContain("A Rh+");
+      expect(rendered.text).toContain('Ali & "Can"');
+      expect(rendered.text).toContain("0 Rh−");
+      expect(rendered.text).toContain("3.1 km (yaklaşık 7 dk)");
+      expect(rendered.text).toContain("+905551112233");
+
+      expect(rendered.html).toContain("&lt;Selin&gt;");
+      expect(rendered.html).toContain("Ali &amp; &quot;Can&quot;");
+      expect(rendered.html).toContain("Balcalı &lt;Hastanesi&gt;");
+      expect(rendered.html).toContain("+905551112233");
+      expect(rendered.html).not.toContain("<Hastanesi>");
+    });
+
+    it("renderDonorAcceptedEmail yol mesafesi ve telefon yoksa Haversine ile 'telefon paylaşılmamış' yazar", () => {
+      const rendered = renderDonorAcceptedEmail({
+        donorName: "Ayşe Yılmaz",
+        donorBloodType: "A_POS",
+        donorPhone: null,
+        patientBloodType: "A_POS",
+        hospitalName: "Balcalı Hastanesi",
+        distanceKm: 4.5,
+        roadDistanceKm: null,
+        roadDurationMin: null,
+      });
+
+      expect(rendered.text).toContain("4.5 km (kuş uçuşu)");
+      expect(rendered.text).toContain("telefon paylaşılmamış");
+      expect(rendered.html).toContain("telefon paylaşılmamış");
+    });
+
+    it("renderNoMatchEmail arama yarıçapını ve Türk Kızılay önerisini içerir, telefon içermez", () => {
+      const rendered = renderNoMatchEmail({
+        requesterName: "Mehmet Kaya",
+        patientBloodType: "AB_NEG",
+        unitsNeeded: 2,
+        hospitalName: "Balcalı <Acil>",
+        searchRadiusKm: 50,
+      });
+
+      expect(rendered.text).toContain("50 km");
+      expect(rendered.text).toContain("Türk Kızılay");
+      expect(rendered.text).not.toContain("+90");
+      expect(rendered.html).toContain("50 km");
+      expect(rendered.html).toContain("Türk Kızılay");
+      expect(rendered.html).toContain("Balcalı &lt;Acil&gt;");
+      expect(rendered.html).not.toContain("<Acil>");
+    });
+
+    it("renderRequestFulfilledEmail özet bilgilerini içerir, telefon içermez", () => {
+      const rendered = renderRequestFulfilledEmail({
+        requesterName: "Mehmet Kaya",
+        patientBloodType: "A_POS",
+        unitsNeeded: 2,
+        hospitalName: "Adana Şehir Hastanesi",
+        donatedCount: 2,
+      });
+
+      expect(rendered.subject).toContain("Adana Şehir Hastanesi");
+      expect(rendered.text).toContain("A Rh+");
+      expect(rendered.text).toContain("Tamamlanan Bağış: 2");
+      expect(rendered.text).not.toContain("+90");
+      expect(rendered.html).toContain("Adana Şehir Hastanesi");
+      expect(rendered.html).not.toContain("+90");
     });
   });
 });

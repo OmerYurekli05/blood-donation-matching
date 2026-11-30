@@ -22,7 +22,9 @@ vi.mock("../src/services/email.ts", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../src/services/email.ts")>();
   return {
     ...actual,
-    getTransporter: vi.fn(async () => ({})),
+    getTransporter: vi.fn(async () => ({
+      sendMail: vi.fn(async () => ({ messageId: "test", accepted: [], rejected: [] })),
+    })),
     sendEmergencyRequestEmail: vi.fn(),
   };
 });

@@ -1,6 +1,7 @@
 import type { MatchResponseAnswer, RespondMatchResponse } from "@bdm/shared";
 import { prisma } from "../lib/prisma.ts";
 import { HttpError } from "../utils/http-error.ts";
+import { notifyRequesterAccepted } from "./requester-notification.ts";
 
 export const MATCH_ALREADY_RESPONDED_MESSAGE = "Bu talebe zaten yanıt verdiniz.";
 export const MATCH_EXPIRED_MESSAGE = "Bu talep artık geçerli değil.";
@@ -61,7 +62,9 @@ export async function respondToMatch(
     throw new HttpError(409, "INVALID_STATUS", MATCH_ALREADY_RESPONDED_MESSAGE);
   }
 
-  // TODO N8: notifyRequesterOnMatchResponse(match.id)
+  if (nextStatus === "accepted") {
+    await notifyRequesterAccepted(match.id);
+  }
 
   return {
     match: {
