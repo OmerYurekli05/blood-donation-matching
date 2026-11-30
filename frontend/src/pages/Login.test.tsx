@@ -153,7 +153,9 @@ describe("F3: Login Sayfası (Login.test.tsx)", () => {
         await i18n.changeLanguage("en");
       });
 
-      expect(screen.getByRole("alert").textContent).toContain("Please enter a valid email address.");
+      expect(screen.getByRole("alert").textContent).toContain(
+        "Please enter a valid email address.",
+      );
 
       // Tekrar Türkçe'ye çevrilince geri dönmeli
       await act(async () => {

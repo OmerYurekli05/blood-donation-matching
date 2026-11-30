@@ -78,7 +78,10 @@ export function getApiErrorInfo(error: unknown): TranslatableError {
   };
 }
 
-export function getZodErrorInfo(issue: ZodIssue | undefined, fallbackDefault: string): TranslatableError {
+export function getZodErrorInfo(
+  issue: ZodIssue | undefined,
+  fallbackDefault: string,
+): TranslatableError {
   if (!issue) {
     return {
       type: "validation",

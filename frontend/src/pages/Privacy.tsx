@@ -23,9 +23,7 @@ export default function Privacy() {
 
       <section className="space-y-2">
         <h2 className="text-xl font-semibold">
-          {isEnglish
-            ? "2. Purpose of Data Processing"
-            : "2. Verilerin İşlenme Amacı"}
+          {isEnglish ? "2. Purpose of Data Processing" : "2. Verilerin İşlenme Amacı"}
         </h2>
         <p>
           {isEnglish
@@ -58,9 +56,7 @@ export default function Privacy() {
 
       <section className="space-y-2">
         <h2 className="text-xl font-semibold">
-          {isEnglish
-            ? "5. Data Deletion Requests"
-            : "5. Veri Silme Talepleri"}
+          {isEnglish ? "5. Data Deletion Requests" : "5. Veri Silme Talepleri"}
         </h2>
         <p>
           {isEnglish

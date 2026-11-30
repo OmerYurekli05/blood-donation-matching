@@ -254,7 +254,9 @@ export default function LocationPicker({
               {resolvedLabel}
             </label>
           )}
-          {resolvedHelperText && <p className="text-xs text-muted-foreground mt-0.5">{resolvedHelperText}</p>}
+          {resolvedHelperText && (
+            <p className="text-xs text-muted-foreground mt-0.5">{resolvedHelperText}</p>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
@@ -390,7 +392,9 @@ export default function LocationPicker({
       {/* Ön Tanımlı Referans Konumları (Demo ve Hızlı Seçim Kolaylığı) */}
       {showPresets && !disabled && (
         <div className="space-y-1.5">
-          <span className="text-[11px] font-medium text-muted-foreground">{t("locationPicker.quickSelect")}</span>
+          <span className="text-[11px] font-medium text-muted-foreground">
+            {t("locationPicker.quickSelect")}
+          </span>
           <div className="flex flex-wrap gap-1.5">
             {PRESET_LOCATIONS.map((preset) => {
               const isSelected =
@@ -421,7 +425,9 @@ export default function LocationPicker({
       {showInputs && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
           <div>
-            <label className="text-[11px] text-muted-foreground block mb-1">{t("locationPicker.latitude")}</label>
+            <label className="text-[11px] text-muted-foreground block mb-1">
+              {t("locationPicker.latitude")}
+            </label>
             <input
               type="number"
               step="0.000001"

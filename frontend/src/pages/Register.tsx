@@ -10,11 +10,7 @@ import {
 } from "@bdm/shared";
 import LocationPicker, { type Coordinates } from "@/components/LocationPicker";
 import { apiClient } from "@/api/client";
-import {
-  getApiErrorInfo,
-  resolveTranslatableError,
-  type TranslatableError,
-} from "@/api/errors";
+import { getApiErrorInfo, resolveTranslatableError, type TranslatableError } from "@/api/errors";
 import { useAuth } from "@/context/AuthContext";
 import { buildRegisterInput } from "./registerUtils";
 import { useTranslation } from "react-i18next";
@@ -95,9 +91,7 @@ export default function Register() {
     event.preventDefault();
     setValidationError(null);
     if (!hasConsent) {
-      setValidationError(
-        toTranslatableValidation("Devam etmek için açık rıza onayı gerekli.")
-      );
+      setValidationError(toTranslatableValidation("Devam etmek için açık rıza onayı gerekli."));
       return;
     }
 
@@ -124,9 +118,9 @@ export default function Register() {
 
   const displayedValidationError = validationError?.key
     ? t(validationError.key, {
-      defaultValue: validationError.fallback,
-    })
-    : validationError?.fallback ?? "";
+        defaultValue: validationError.fallback,
+      })
+    : (validationError?.fallback ?? "");
   const apiError = registerMutation.isError ? getApiErrorInfo(registerMutation.error) : null;
   const displayedApiError = resolveTranslatableError(apiError, t);
 
@@ -137,9 +131,7 @@ export default function Register() {
           {role === "donor" ? t("register.donorTitle") : t("register.requesterTitle")}
         </h1>
         <p className="mt-1 text-muted-foreground">
-          {role === "donor"
-            ? t("register.donorDescription")
-            : t("register.requesterDescription")}
+          {role === "donor" ? t("register.donorDescription") : t("register.requesterDescription")}
         </p>
       </div>
 
@@ -152,10 +144,11 @@ export default function Register() {
           <div className="grid gap-3 sm:grid-cols-2">
             <label
               htmlFor="role-donor"
-              className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-colors ${role === "donor"
-                ? "border-blue-600 bg-blue-50/50 dark:bg-blue-950/20"
-                : "border-border hover:bg-muted/50"
-                }`}
+              className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-colors ${
+                role === "donor"
+                  ? "border-blue-600 bg-blue-50/50 dark:bg-blue-950/20"
+                  : "border-border hover:bg-muted/50"
+              }`}
             >
               <input
                 type="radio"
@@ -171,10 +164,11 @@ export default function Register() {
 
             <label
               htmlFor="role-requester"
-              className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-colors ${role === "requester"
-                ? "border-blue-600 bg-blue-50/50 dark:bg-blue-950/20"
-                : "border-border hover:bg-muted/50"
-                }`}
+              className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-colors ${
+                role === "requester"
+                  ? "border-blue-600 bg-blue-50/50 dark:bg-blue-950/20"
+                  : "border-border hover:bg-muted/50"
+              }`}
             >
               <input
                 type="radio"

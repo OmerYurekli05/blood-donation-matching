@@ -97,8 +97,12 @@ export default function Home() {
                 <Shield className="size-5" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-foreground">{t("home.compatibilityTitle")}</p>
-                <p className="text-xs text-muted-foreground">{t("home.compatibilityDescription")}</p>
+                <p className="text-sm font-semibold text-foreground">
+                  {t("home.compatibilityTitle")}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {t("home.compatibilityDescription")}
+                </p>
               </div>
             </div>
 
@@ -107,7 +111,9 @@ export default function Home() {
                 <Clock className="size-5" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-foreground">{t("home.notificationTitle")}</p>
+                <p className="text-sm font-semibold text-foreground">
+                  {t("home.notificationTitle")}
+                </p>
                 <p className="text-xs text-muted-foreground">{t("home.notificationDescription")}</p>
               </div>
             </div>
@@ -136,7 +142,9 @@ export default function Home() {
                 </span>
                 <UserPlus className="size-5 text-muted-foreground" />
               </div>
-              <h3 className="text-lg font-semibold text-foreground mb-1.5">{t("home.step1Title")}</h3>
+              <h3 className="text-lg font-semibold text-foreground mb-1.5">
+                {t("home.step1Title")}
+              </h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 {t("home.step1Description")}
               </p>
@@ -150,7 +158,9 @@ export default function Home() {
                 </span>
                 <FileText className="size-5 text-muted-foreground" />
               </div>
-              <h3 className="text-lg font-semibold text-foreground mb-1.5">{t("home.step2Title")}</h3>
+              <h3 className="text-lg font-semibold text-foreground mb-1.5">
+                {t("home.step2Title")}
+              </h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 {t("home.step2Description")}
               </p>
@@ -231,9 +241,7 @@ export default function Home() {
                   </div>
                 </div>
 
-                <p className="text-xs text-muted-foreground pt-1">
-                  {t("home.compatibilityNote")}
-                </p>
+                <p className="text-xs text-muted-foreground pt-1">{t("home.compatibilityNote")}</p>
               </div>
             </div>
           </div>
@@ -245,12 +253,8 @@ export default function Home() {
         className={`mt-auto py-10 px-4 sm:px-6 bg-muted/40 border-t border-border text-center ${isAuthenticated ? "hidden" : ""}`}
       >
         <div className="mx-auto max-w-2xl space-y-4">
-          <h3 className="text-xl sm:text-2xl font-bold text-foreground">
-            {t("home.ctaTitle")}
-          </h3>
-          <p className="text-sm text-muted-foreground">
-            {t("home.ctaDescription")}
-          </p>
+          <h3 className="text-xl sm:text-2xl font-bold text-foreground">{t("home.ctaTitle")}</h3>
+          <p className="text-sm text-muted-foreground">{t("home.ctaDescription")}</p>
           <div className="pt-2">
             <Link
               to="/register"
