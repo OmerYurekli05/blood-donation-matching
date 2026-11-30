@@ -1295,6 +1295,8 @@ describe("Bağış yapıldı işareti (M8): PATCH /api/requests/:id/matches/:mat
       },
     });
 
+    const notesBefore = await prisma.notification.count({ where: { userId: m8RequesterId } });
+
     const res = await patchMatch(req.id, acceptedMatch.id, { status: "donated" });
     expect(res.status).toBe(200);
 
@@ -1305,6 +1307,10 @@ describe("Bağış yapıldı işareti (M8): PATCH /api/requests/:id/matches/:mat
       where: { id: { in: [notifiedMatch.id, pendingMatch.id] } },
     });
     expect(remaining.every((m) => m.status === "expired")).toBe(true);
+
+    // N8: talep karşılanınca talep edene bildirim gider ve kaydedilir
+    const notesAfter = await prisma.notification.count({ where: { userId: m8RequesterId } });
+    expect(notesAfter).toBe(notesBefore + 1);
   });
 
   it("notified eşleşmede 409 INVALID_STATUS, başkasının talebinde 404 ve bağışçı rolünde 403 döner", async () => {

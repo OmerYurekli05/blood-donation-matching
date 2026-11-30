@@ -447,7 +447,7 @@ export async function markDonated(
   });
 
   if (becameFulfilled) {
-    // TODO N8: notifyRequesterFulfilled(requestId)
+    await notifyRequesterFulfilled(requestId);
   }
 
   return {
