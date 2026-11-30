@@ -12,6 +12,7 @@ import { DEMO_REQUESTER_EMAIL } from "../config/demo.ts";
 import { env } from "../config/env.ts";
 import { HttpError } from "../utils/http-error.ts";
 import { notifyMatchedDonors } from "./notification.ts";
+import { getDonorResponseRates } from "./matching-history.ts";
 import { maskLocation } from "./privacy.ts";
 
 // Talep, oluşturulduktan 48 saat sonra süresi dolmuş sayılır (docs/API.md).
@@ -103,31 +104,11 @@ export async function createRequest(
       lastDonationDate: true,
     },
   });
-  const history =
-    donors.length === 0
-      ? []
-      : await prisma.match.groupBy({
-          by: ["donorId", "status"],
-          where: {
-            donorId: { in: donors.map((donor) => donor.userId) },
-            notifiedAt: { not: null },
-          },
-          _count: { _all: true },
-        });
-  const responsesByDonor = new Map<string, { accepted: number; total: number }>();
-  for (const group of history) {
-    const counts = responsesByDonor.get(group.donorId) ?? { accepted: 0, total: 0 };
-    counts.total += group._count._all;
-    if (group.status === "accepted" || group.status === "donated") {
-      counts.accepted += group._count._all;
-    }
-    responsesByDonor.set(group.donorId, counts);
-  }
-
-  const candidates = donors.map((donor) => {
-    const counts = responsesByDonor.get(donor.userId);
-    return { ...donor, responseRate: counts && counts.accepted / counts.total };
-  });
+  const responseRates = await getDonorResponseRates(donors.map((donor) => donor.userId));
+  const candidates = donors.map((donor) => ({
+    ...donor,
+    responseRate: responseRates.get(donor.userId),
+  }));
   const matchResult = findMatches(input, candidates, { today: createdAt });
 
   // 2. İlk OSRM_CANDIDATE_LIMIT aday için OSRM table servisinden yol mesafesi al

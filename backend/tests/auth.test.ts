@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import bcrypt from "bcryptjs";
@@ -6,6 +6,17 @@ import type { ApiError, AuthResponse, MeResponse } from "@bdm/shared";
 import { createApp } from "../src/app.ts";
 import { prisma } from "../src/lib/prisma.ts";
 import { signToken, verifyToken } from "../src/utils/jwt.ts";
+import { sendEmergencyRequestEmail } from "../src/services/email.ts";
+import { matchDonorToOpenRequests } from "../src/services/rematch.ts";
+
+vi.mock("../src/services/email.ts", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../src/services/email.ts")>()),
+  getTransporter: vi.fn().mockResolvedValue({}),
+  sendEmergencyRequestEmail: vi.fn().mockResolvedValue({
+    messageId: "rematch",
+    previewUrl: false,
+  }),
+}));
 
 // Bu testler yerel veritabanını kullanır (npm run db:setup). Oluşturulan kullanıcılar
 // bu son eke göre ayırt edilir ve testlerin sonunda silinir.
@@ -52,6 +63,53 @@ const donorBody = (emailAddress: string) => ({
 });
 
 describe("POST /api/auth/register", () => {
+  it("yeni bağışçıyı yalnızca açık ve geçerli talebe ekler, bildirir ve tekrarlamaz", async () => {
+    const requester = await prisma.user.create({
+      data: { email: email("m7-requester"), name: "M7", role: "requester", passwordHash: "unused" },
+    });
+    const request = {
+      requesterId: requester.id,
+      patientBloodType: "A_POS",
+      unitsNeeded: 1,
+      hospitalName: "M7",
+      latitude: 0,
+      longitude: 0,
+      urgency: "critical",
+      searchRadiusKm: 5,
+      expiresAt: new Date(Date.now() + 60_000),
+    } as const;
+    const open = await prisma.bloodRequest.create({ data: request });
+    await prisma.bloodRequest.create({ data: { ...request, status: "cancelled" } });
+    await prisma.bloodRequest.create({
+      data: { ...request, expiresAt: new Date(Date.now() - 60_000) },
+    });
+
+    vi.mocked(sendEmergencyRequestEmail).mockClear();
+    const registration = donorBody(email("m7-donor"));
+    const res = await postRegister({
+      ...registration,
+      donor: { ...registration.donor, latitude: 0, longitude: 0, lastDonationDate: undefined },
+    });
+    expect(res.status).toBe(201);
+    const { user } = (await res.json()) as AuthResponse;
+    await matchDonorToOpenRequests(user.id);
+
+    const matches = await prisma.match.findMany({ where: { donorId: user.id } });
+    expect(matches).toMatchObject([
+      { requestId: open.id, status: "notified", rank: 1, distanceKm: 0 },
+    ]);
+    expect(sendEmergencyRequestEmail).toHaveBeenCalledTimes(1);
+    expect(sendEmergencyRequestEmail).toHaveBeenCalledWith(
+      expect.objectContaining({ to: user.email, requestId: open.id }),
+      expect.anything(),
+    );
+    const details = await fetch(`${baseUrl}/requests/${open.id}/matches`, {
+      headers: { authorization: `Bearer ${signToken(requester)}` },
+    });
+    expect(details.status).toBe(200);
+    expect(await details.json()).toMatchObject({ matches: [{ donor: { id: user.id } }] });
+  });
+
   it("bağışçıyı kaydeder, 201 ile token ve sözleşmedeki kullanıcıyı döner", async () => {
     const res = await postRegister(donorBody(email("ayse")));
     expect(res.status).toBe(201);
