@@ -1,10 +1,16 @@
-import type { BloodRequestDto, CreateRequestInput, MatchesResponse } from "@bdm/shared";
+import type {
+  BloodRequestDto,
+  CreateRequestInput,
+  MatchesResponse,
+  RouteResponse,
+} from "@bdm/shared";
 import { prisma } from "../lib/prisma.ts";
 import {
   applyRoadDistances,
   findMatches,
   getCompatibleDonorTypes,
   getRoadDistances,
+  getRoute,
   OSRM_CANDIDATE_LIMIT,
 } from "./matching/index.ts";
 import type { BloodRequest } from "../generated/prisma/client.ts";
@@ -218,6 +224,66 @@ export async function getRequestMatches(
       };
     }),
   };
+}
+
+const matchRouteCache = new Map<
+  string,
+  { coordinatesKey: string; result: Promise<RouteResponse["route"]>; expiresAt: number }
+>();
+const MAX_CACHED_ROUTES = 500;
+const ROUTE_RETRY_DELAY_MS = 30_000;
+
+export async function getMatchRoute(
+  requestId: string,
+  matchId: string,
+  requesterId: string,
+): Promise<RouteResponse> {
+  const match = await prisma.match.findFirst({
+    where: {
+      id: matchId,
+      requestId,
+      status: { in: ["accepted", "donated"] },
+      request: { requesterId },
+    },
+    select: {
+      donor: { select: { latitude: true, longitude: true } },
+      request: { select: { latitude: true, longitude: true } },
+    },
+  });
+  if (!match) {
+    throw new HttpError(404, "NOT_FOUND", "Eşleşme bulunamadı.");
+  }
+
+  const { donor, request } = match;
+  const coordinatesKey = [
+    donor.latitude,
+    donor.longitude,
+    request.latitude,
+    request.longitude,
+  ].join(",");
+  const cached = matchRouteCache.get(matchId);
+  if (cached?.coordinatesKey === coordinatesKey && cached.expiresAt > Date.now()) {
+    return { route: await cached.result };
+  }
+
+  matchRouteCache.delete(matchId);
+  if (matchRouteCache.size >= MAX_CACHED_ROUTES) {
+    const oldest = matchRouteCache.keys().next();
+    if (!oldest.done) {
+      matchRouteCache.delete(oldest.value);
+    }
+  }
+  const entry = {
+    coordinatesKey,
+    result: getRoute(donor, request, { baseUrl: env.OSRM_URL }),
+    expiresAt: Infinity,
+  };
+  matchRouteCache.set(matchId, entry);
+  const route = await entry.result;
+  if (!route) {
+    entry.expiresAt = Date.now() + ROUTE_RETRY_DELAY_MS;
+  }
+  return { route };
 }
 
 // Talebi döner. Başkasının talebinde veya talep yoksa 404 NOT_FOUND döner (B10).

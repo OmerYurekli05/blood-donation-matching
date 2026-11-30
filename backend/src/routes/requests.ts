@@ -14,6 +14,7 @@ import {
   createRequest,
   getRequest,
   getRequestMatches,
+  getMatchRoute,
   listMyRequests,
   updateRequestStatus,
 } from "../services/requests.ts";
@@ -60,4 +61,9 @@ requestsRouter.patch(
 requestsRouter.get("/requests/:id/matches", async (req, res) => {
   const body: MatchesResponse = await getRequestMatches(req.params.id, req.user!.id);
   res.json(body);
+});
+
+requestsRouter.get("/requests/:id/matches/:matchId/route", async (req, res) => {
+  res.set("Cache-Control", "private, no-store");
+  res.json(await getMatchRoute(req.params.id, req.params.matchId, req.user!.id));
 });
