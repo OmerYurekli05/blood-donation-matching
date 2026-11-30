@@ -89,6 +89,10 @@ export interface MatchesResponse {
   matches: MatchDto[];
 }
 
+export interface MatchResponse {
+  match: MatchDto;
+}
+
 export interface RouteResponse {
   route: {
     coordinates: [latitude: number, longitude: number][];

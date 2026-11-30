@@ -1,10 +1,12 @@
 import { Router } from "express";
 import {
   createRequestSchema,
+  updateMatchStatusSchema,
   updateRequestStatusSchema,
   type BloodRequestListResponse,
   type BloodRequestResponse,
   type CreateRequestInput,
+  type MatchResponse,
   type MatchesResponse,
   type UpdateRequestStatusInput,
 } from "@bdm/shared";
@@ -16,6 +18,7 @@ import {
   getRequestMatches,
   getMatchRoute,
   listMyRequests,
+  markDonated,
   updateRequestStatus,
 } from "../services/requests.ts";
 
@@ -67,3 +70,17 @@ requestsRouter.get("/requests/:id/matches/:matchId/route", async (req, res) => {
   res.set("Cache-Control", "private, no-store");
   res.json(await getMatchRoute(req.params.id, req.params.matchId, req.user!.id));
 });
+
+// Bağışçı hastaneye gidip bağış yaptığında talep sahibi "donated" olarak işaretler (M8).
+requestsRouter.patch(
+  "/requests/:id/matches/:matchId",
+  validateBody(updateMatchStatusSchema),
+  async (req, res) => {
+    const requestId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const matchId = Array.isArray(req.params.matchId) ? req.params.matchId[0] : req.params.matchId;
+    const body: MatchResponse = {
+      match: await markDonated(requestId, matchId, req.user!.id),
+    };
+    res.json(body);
+  },
+);
