@@ -1,10 +1,12 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router";
 import { Menu, X } from "lucide-react";
-import { ROLE_LABELS } from "@bdm/shared";
 import { useAuth } from "@/context/AuthContext";
+import { useTranslation } from "react-i18next";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 export default function NavBar() {
+  const { t } = useTranslation();
   const { isAuthenticated, user, logout } = useAuth();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -61,29 +63,29 @@ export default function NavBar() {
       {/* Logo / Ana Sayfa */}
       <Link to="/" className="flex items-center gap-2 font-bold hover:underline shrink-0">
         <span className="text-primary-foreground">🩸</span>
-        <span>Kan Bağışı</span>
+        <span>{t("nav.brand")}</span>
       </Link>
 
       {/* Desktop nav links */}
       <div className="hidden md:flex items-center gap-5">
         {showDonorLink && (
           <Link to="/donor" className="text-sm hover:underline">
-            Bağışçı Paneli
+            {t("nav.donorDashboard")}
           </Link>
         )}
         {showMyRequestsLink && (
           <Link to="/requests" className="text-sm hover:underline">
-            Taleplerim
+            {t("nav.myRequests")}
           </Link>
         )}
         {showRequestLink && (
           <Link to="/requests/new" className="text-sm hover:underline">
-            Talep Oluştur
+            {t("nav.createRequest")}
           </Link>
         )}
         {showAdminLink && (
           <Link to="/admin" className="text-sm hover:underline">
-            Yönetim Paneli
+            {t("nav.adminDashboard")}
           </Link>
         )}
       </div>
@@ -93,36 +95,37 @@ export default function NavBar() {
         {isAuthenticated && user ? (
           <>
             <span className="text-sm font-medium truncate max-w-[180px]">
-              {user.name} ({ROLE_LABELS[user.role]})
+              {user.name} ({t(`enums.role.${user.role}`)})
             </span>
             <button
               type="button"
               onClick={handleLogout}
               className="rounded bg-primary-foreground/10 px-3 py-1.5 text-sm font-semibold hover:bg-primary-foreground/20 min-h-[36px]"
             >
-              Çıkış Yap
+              {t("nav.logout")}
             </button>
           </>
         ) : (
           <>
             <Link to="/login" className="text-sm hover:underline">
-              Giriş Yap
+              {t("nav.login")}
             </Link>
             <Link
               to="/register"
               className="rounded bg-primary-foreground/10 px-3 py-1.5 text-sm font-semibold hover:bg-primary-foreground/20"
             >
-              Kayıt Ol
+              {t("nav.register")}
             </Link>
           </>
         )}
+        <LanguageSwitcher />
       </div>
 
       {/* Mobile hamburger toggle */}
       <button
         ref={toggleRef}
         type="button"
-        aria-label={menuOpen ? "Menüyü kapat" : "Menüyü aç"}
+        aria-label={menuOpen ? t("nav.closeMenu") : t("nav.openMenu")}
         aria-expanded={menuOpen}
         aria-controls="mobile-menu"
         onClick={toggleMenu}
@@ -146,7 +149,7 @@ export default function NavBar() {
               className="px-5 py-3.5 text-sm font-medium hover:bg-primary-foreground/10 min-h-[44px] flex items-center"
               onClick={() => setMenuOpen(false)}
             >
-              Bağışçı Paneli
+              {t("nav.donorDashboard")}
             </Link>
           )}
           {showMyRequestsLink && (
@@ -156,7 +159,7 @@ export default function NavBar() {
               className="px-5 py-3.5 text-sm font-medium hover:bg-primary-foreground/10 min-h-[44px] flex items-center"
               onClick={() => setMenuOpen(false)}
             >
-              Taleplerim
+              {t("nav.myRequests")}
             </Link>
           )}
           {showRequestLink && (
@@ -166,7 +169,7 @@ export default function NavBar() {
               className="px-5 py-3.5 text-sm font-medium hover:bg-primary-foreground/10 min-h-[44px] flex items-center"
               onClick={() => setMenuOpen(false)}
             >
-              Talep Oluştur
+              {t("nav.createRequest")}
             </Link>
           )}
           {showAdminLink && (
@@ -176,14 +179,14 @@ export default function NavBar() {
               className="px-5 py-3.5 text-sm font-medium hover:bg-primary-foreground/10 min-h-[44px] flex items-center"
               onClick={() => setMenuOpen(false)}
             >
-              Yönetim Paneli
+              {t("nav.adminDashboard")}
             </Link>
           )}
 
           {isAuthenticated && user ? (
             <>
               <div className="px-5 py-3 text-sm font-medium border-t border-primary-foreground/10 opacity-80">
-                {user.name} ({ROLE_LABELS[user.role]})
+                {user.name} ({t(`enums.role.${user.role}`)})
               </div>
               <button
                 type="button"
@@ -191,7 +194,7 @@ export default function NavBar() {
                 onClick={handleLogout}
                 className="px-5 py-3.5 text-left text-sm font-semibold hover:bg-primary-foreground/10 min-h-[44px] border-t border-primary-foreground/10"
               >
-                Çıkış Yap
+                {t("nav.logout")}
               </button>
             </>
           ) : (
@@ -202,7 +205,7 @@ export default function NavBar() {
                 className="px-5 py-3.5 text-sm font-medium hover:bg-primary-foreground/10 min-h-[44px] flex items-center border-t border-primary-foreground/10"
                 onClick={() => setMenuOpen(false)}
               >
-                Giriş Yap
+                {t("nav.login")}
               </Link>
               <Link
                 to="/register"
@@ -210,10 +213,13 @@ export default function NavBar() {
                 className="px-5 py-3.5 text-sm font-semibold hover:bg-primary-foreground/10 min-h-[44px] flex items-center border-t border-primary-foreground/10"
                 onClick={() => setMenuOpen(false)}
               >
-                Kayıt Ol
+                {t("nav.register")}
               </Link>
             </>
           )}
+          <div className="px-5 py-3 border-t border-primary-foreground/10">
+            <LanguageSwitcher />
+          </div>
         </div>
       )}
     </nav>

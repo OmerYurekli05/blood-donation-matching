@@ -13,8 +13,10 @@ import {
   Shield,
 } from "lucide-react";
 import { AuthContext } from "@/context/AuthContext";
+import { useTranslation } from "react-i18next";
 
 export default function Home() {
+  const { t } = useTranslation();
   const auth = useContext(AuthContext);
   const isAuthenticated = auth?.isAuthenticated ?? false;
   const role = auth?.user?.role;
@@ -31,20 +33,18 @@ export default function Home() {
         <div className="mx-auto max-w-5xl text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-100/70 px-4 py-1.5 text-xs sm:text-sm font-medium text-red-700 shadow-sm mb-6">
             <Droplet className="size-4 fill-red-600 text-red-600 animate-pulse" />
-            <span>Kan Bağışına Katıl · Hayat Kurtar</span>
+            <span>{t("home.badge")}</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-foreground">
-            <span className="block text-red-600">Blood Donation Matching</span>
+            <span className="block text-red-600">{t("home.title")}</span>
             <span className="block mt-2 text-2xl sm:text-4xl md:text-5xl font-bold text-foreground">
-              Acil Kan İhtiyacında Hızlı ve Akıllı Eşleştirme
+              {t("home.subtitle")}
             </span>
           </h1>
 
           <p className="mt-4 sm:mt-6 text-base sm:text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            Kan bağışçıları ile ihtiyaç sahiplerini buluşturuyoruz. Acil durumlarda bilimsel
-            uyumluluk matrisi ve mesafe analizi ile en uygun bağışçıları anında tespit edip haber
-            veriyoruz.
+            {t("home.description")}
           </p>
 
           {/* Eylem Butonları */}
@@ -55,7 +55,7 @@ export default function Home() {
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-3.5 text-base font-semibold text-white shadow-md hover:bg-red-700 active:scale-95 transition-all min-h-[44px]"
               >
                 <Heart className="size-5 fill-white text-white" />
-                <span>{isDonor ? "Panelime git" : "Bağışçı Ol"}</span>
+                <span>{isDonor ? t("home.goToDashboard") : t("home.becomeDonor")}</span>
               </Link>
             )}
 
@@ -65,7 +65,7 @@ export default function Home() {
                 className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-red-600 bg-background px-6 py-3.5 text-base font-semibold text-red-600 shadow-sm hover:bg-red-50 active:scale-95 transition-all min-h-[44px]"
               >
                 <AlertCircle className="size-5" />
-                <span>Acil Kan Talebi</span>
+                <span>{t("home.emergencyRequest")}</span>
               </Link>
             )}
 
@@ -75,7 +75,7 @@ export default function Home() {
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-3.5 text-base font-semibold text-white shadow-md hover:bg-red-700 min-h-[44px]"
               >
                 <Shield className="size-5" />
-                <span>Yönetim Paneli</span>
+                <span>{t("nav.adminDashboard")}</span>
               </Link>
             )}
           </div>
@@ -87,8 +87,8 @@ export default function Home() {
                 <MapPin className="size-5" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-foreground">Akıllı Mesafe Analizi</p>
-                <p className="text-xs text-muted-foreground">En yakın bağışçılara erişim</p>
+                <p className="text-sm font-semibold text-foreground">{t("home.distanceTitle")}</p>
+                <p className="text-xs text-muted-foreground">{t("home.distanceDescription")}</p>
               </div>
             </div>
 
@@ -97,8 +97,12 @@ export default function Home() {
                 <Shield className="size-5" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-foreground">Uyumluluk Matrisi</p>
-                <p className="text-xs text-muted-foreground">Bilimsel eritrosit eşleştirme</p>
+                <p className="text-sm font-semibold text-foreground">
+                  {t("home.compatibilityTitle")}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {t("home.compatibilityDescription")}
+                </p>
               </div>
             </div>
 
@@ -107,8 +111,10 @@ export default function Home() {
                 <Clock className="size-5" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-foreground">Anında Bildirim</p>
-                <p className="text-xs text-muted-foreground">E-posta ile hızlı haberleşme</p>
+                <p className="text-sm font-semibold text-foreground">
+                  {t("home.notificationTitle")}
+                </p>
+                <p className="text-xs text-muted-foreground">{t("home.notificationDescription")}</p>
               </div>
             </div>
           </div>
@@ -120,11 +126,10 @@ export default function Home() {
         <div className="mx-auto max-w-5xl">
           <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-              Nasıl Çalışır?
+              {t("home.howItWorks")}
             </h2>
             <p className="mt-2 text-sm sm:text-base text-muted-foreground">
-              Acil bir kan ihtiyacında hasta ile gönüllü bağışçı 4 kolay adımda eşleşir ve iletişime
-              geçer.
+              {t("home.howItWorksDescription")}
             </p>
           </div>
 
@@ -137,9 +142,11 @@ export default function Home() {
                 </span>
                 <UserPlus className="size-5 text-muted-foreground" />
               </div>
-              <h3 className="text-lg font-semibold text-foreground mb-1.5">Kaydol</h3>
+              <h3 className="text-lg font-semibold text-foreground mb-1.5">
+                {t("home.step1Title")}
+              </h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Gönüllü bağışçı veya talep eden olarak kolayca kaydolun ve konumunuzu belirleyin.
+                {t("home.step1Description")}
               </p>
             </div>
 
@@ -151,10 +158,11 @@ export default function Home() {
                 </span>
                 <FileText className="size-5 text-muted-foreground" />
               </div>
-              <h3 className="text-lg font-semibold text-foreground mb-1.5">Talep Oluştur</h3>
+              <h3 className="text-lg font-semibold text-foreground mb-1.5">
+                {t("home.step2Title")}
+              </h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Acil kan ihtiyacında hasta kan grubu, hastane adı ve gereken üniteyi girerek talep
-                oluşturun.
+                {t("home.step2Description")}
               </p>
             </div>
 
@@ -167,11 +175,10 @@ export default function Home() {
                 <MapPin className="size-5 text-muted-foreground" />
               </div>
               <h3 className="text-lg font-semibold text-foreground mb-1.5">
-                Uyumlu ve Yakın Bağışçılar Bulunur
+                {t("home.step3Title")}
               </h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Sistem, kan grubu uyumluluk kuralları ve mesafe analizi ile en uygun bağışçıları
-                anında tespit eder.
+                {t("home.step3Description")}
               </p>
             </div>
 
@@ -184,11 +191,10 @@ export default function Home() {
                 <Mail className="size-5 text-muted-foreground" />
               </div>
               <h3 className="text-lg font-semibold text-foreground mb-1.5">
-                E-posta ile Haber Verilir
+                {t("home.step4Title")}
               </h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Eşleşen gönüllü bağışçılara otomatik e-posta gönderilerek hayat kurtarma süreci
-                başlatılır.
+                {t("home.step4Description")}
               </p>
             </div>
           </div>
@@ -205,42 +211,37 @@ export default function Home() {
               </div>
               <div className="space-y-3">
                 <h2 className="text-xl sm:text-2xl font-bold text-foreground">
-                  Kan Grubu Uyumluluğu Hakkında
+                  {t("home.bloodCompatibilityTitle")}
                 </h2>
                 <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-                  Kan naklinde alıcı ve verici arasındaki eritrosit uyumu hayati önem taşır.
-                  Sistemimiz eşleştirme yaparken bilimsel uyumluluk kurallarını temel alır:
+                  {t("home.bloodCompatibilityDescription")}
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                   <div className="rounded-xl bg-card border border-border p-3.5">
                     <p className="font-semibold text-sm text-foreground flex items-center gap-1.5">
                       <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
-                      <span>0 Rh- (O negatif)</span>
+                      <span>{t("home.oNegative")}</span>
                     </p>
                     <p className="text-xs text-muted-foreground mt-1">
-                      <strong>Genel vericidir.</strong> Acil durumlarda tüm kan gruplarına eritrosit
-                      verebilir.
+                      <strong>{t("home.universalDonor")}</strong>{" "}
+                      {t("home.universalDonorDescription")}
                     </p>
                   </div>
 
                   <div className="rounded-xl bg-card border border-border p-3.5">
                     <p className="font-semibold text-sm text-foreground flex items-center gap-1.5">
                       <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
-                      <span>AB Rh+ (AB pozitif)</span>
+                      <span>{t("home.abPositive")}</span>
                     </p>
                     <p className="text-xs text-muted-foreground mt-1">
-                      <strong>Genel alıcıdır.</strong> Tüm kan gruplarından güvenle eritrosit kabul
-                      edebilir.
+                      <strong>{t("home.universalRecipient")}</strong>{" "}
+                      {t("home.universalRecipientDescription")}
                     </p>
                   </div>
                 </div>
 
-                <p className="text-xs text-muted-foreground pt-1">
-                  * Sistemimiz Sağlık Bakanlığı ve uluslararası tıp standartlarına uygun eritrosit
-                  uyumluluk matrisini otomatik olarak uygular ve sadece tıbben uygun bağışçıları
-                  listeler.
-                </p>
+                <p className="text-xs text-muted-foreground pt-1">{t("home.compatibilityNote")}</p>
               </div>
             </div>
           </div>
@@ -252,20 +253,15 @@ export default function Home() {
         className={`mt-auto py-10 px-4 sm:px-6 bg-muted/40 border-t border-border text-center ${isAuthenticated ? "hidden" : ""}`}
       >
         <div className="mx-auto max-w-2xl space-y-4">
-          <h3 className="text-xl sm:text-2xl font-bold text-foreground">
-            Her Bağış Bir Hayat Kurtarır
-          </h3>
-          <p className="text-sm text-muted-foreground">
-            Siz de sisteme kaydolarak ihtiyaç duyulduğunda yakın çevrenizdeki bir hastanın hayatını
-            kurtarabilirsiniz.
-          </p>
+          <h3 className="text-xl sm:text-2xl font-bold text-foreground">{t("home.ctaTitle")}</h3>
+          <p className="text-sm text-muted-foreground">{t("home.ctaDescription")}</p>
           <div className="pt-2">
             <Link
               to="/register"
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-3 font-semibold text-white shadow-sm hover:bg-red-700 min-h-[44px]"
             >
               <Heart className="size-4 fill-white" />
-              <span>Gönüllü Bağışçı Ol</span>
+              <span>{t("home.volunteerDonor")}</span>
             </Link>
           </div>
         </div>

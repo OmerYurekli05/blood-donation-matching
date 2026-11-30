@@ -1,7 +1,10 @@
 import { Outlet } from "react-router";
+import { useTranslation } from "react-i18next";
 import NavBar from "./NavBar";
 
 export default function Layout() {
+  const { t } = useTranslation();
+
   return (
     <div className="flex min-h-screen flex-col">
       <NavBar />
@@ -14,7 +17,7 @@ export default function Layout() {
             href="/privacy"
             className="text-sm text-muted-foreground hover:text-foreground hover:underline"
           >
-            Gizlilik
+            {t("common.privacy")}
           </a>
         </div>
       </footer>

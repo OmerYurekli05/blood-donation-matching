@@ -3,20 +3,55 @@ import { useNavigate, useSearchParams } from "react-router";
 import { useMutation } from "@tanstack/react-query";
 import {
   BLOOD_TYPES,
-  BLOOD_TYPE_LABELS,
   GENDERS,
-  GENDER_LABELS,
   type AuthResponse,
   type BloodType,
   type RegisterInput,
 } from "@bdm/shared";
 import LocationPicker, { type Coordinates } from "@/components/LocationPicker";
 import { apiClient } from "@/api/client";
-import { getApiErrorMessage } from "@/api/errors";
+import { getApiErrorInfo, resolveTranslatableError, type TranslatableError } from "@/api/errors";
 import { useAuth } from "@/context/AuthContext";
 import { buildRegisterInput } from "./registerUtils";
+import { useTranslation } from "react-i18next";
+
+/** Maps known Turkish validation messages from buildRegisterInput to register.* translation keys. */
+const VALIDATION_KEY_MAP: Record<string, string> = {
+  "Lütfen haritadan konumunuzu seçin.": "register.locationRequired",
+  "Lütfen kan grubunuzu seçin.": "register.bloodTypeRequired",
+  "Geçerli bir doğum tarihi girin.": "register.invalidBirthDate",
+  "Bağışçı 18 ile 65 yaş arasında olmalıdır.": "register.ageOutOfRange",
+  "Geçerli bir son bağış tarihi girin.": "register.invalidLastDonationDate",
+  "Son bağış tarihi gelecekte bir tarih olamaz.": "register.futureDonationDate",
+  "Bilgileri kontrol edin.": "register.validationFallback",
+  "Devam etmek için açık rıza onayı gerekli.": "register.consentRequired",
+  "Ad gerekli.": "register.nameRequired",
+  "Ad en az 2 karakter olmalı.": "register.nameMin",
+  "Ad en fazla 100 karakter olabilir.": "register.nameMax",
+  "E-posta gerekli.": "register.emailRequired",
+  "Geçerli bir e-posta adresi girin.": "register.emailInvalid",
+  "Şifre gerekli.": "register.passwordRequired",
+  "Şifre en az 8 karakter olmalı.": "register.passwordMin",
+  "Şifre en fazla 72 karakter olabilir.": "register.passwordMax",
+  "Telefon numarası 05XX XXX XX XX biçiminde olmalı.": "register.phoneInvalid",
+  "Enlem bir sayı olmalı.": "register.latitudeInvalid",
+  "Enlem -90 ile 90 arasında olmalı.": "register.latitudeRange",
+  "Boylam bir sayı olmalı.": "register.longitudeInvalid",
+  "Boylam -180 ile 180 arasında olmalı.": "register.longitudeRange",
+};
+
+function toTranslatableValidation(message: string): TranslatableError {
+  const key = VALIDATION_KEY_MAP[message];
+
+  return {
+    type: "validation",
+    key: key || "",
+    fallback: message,
+  };
+}
 
 export default function Register() {
+  const { t } = useTranslation();
   const { loginWithResponse } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -35,7 +70,7 @@ export default function Register() {
   const [lastDonationDate, setLastDonationDate] = useState<string>("");
   const [selectedLocation, setSelectedLocation] = useState<Coordinates | null>(null);
   const [hasConsent, setHasConsent] = useState(false);
-  const [validationError, setValidationError] = useState("");
+  const [validationError, setValidationError] = useState<TranslatableError | null>(null);
 
   const registerMutation = useMutation({
     mutationFn: async (data: RegisterInput) => {
@@ -54,9 +89,9 @@ export default function Register() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setValidationError("");
+    setValidationError(null);
     if (!hasConsent) {
-      setValidationError("Devam etmek için açık rıza onayı gerekli.");
+      setValidationError(toTranslatableValidation("Devam etmek için açık rıza onayı gerekli."));
       return;
     }
 
@@ -74,23 +109,29 @@ export default function Register() {
     });
 
     if (!result.success) {
-      setValidationError(result.error);
+      setValidationError(toTranslatableValidation(result.error));
       return;
     }
 
     registerMutation.mutate(result.data);
   }
 
+  const displayedValidationError = validationError?.key
+    ? t(validationError.key, {
+        defaultValue: validationError.fallback,
+      })
+    : (validationError?.fallback ?? "");
+  const apiError = registerMutation.isError ? getApiErrorInfo(registerMutation.error) : null;
+  const displayedApiError = resolveTranslatableError(apiError, t);
+
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6">
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-          {role === "donor" ? "Gönüllü Bağışçı Kaydı" : "Kan Talep Eden Kaydı"}
+          {role === "donor" ? t("register.donorTitle") : t("register.requesterTitle")}
         </h1>
         <p className="mt-1 text-muted-foreground">
-          {role === "donor"
-            ? "Kan bağışçısı olmak için bilgilerinizi doldurun ve haritadan konumunuzu seçin."
-            : "Acil kan talebinde bulunmak için bilgilerinizi doldurun."}
+          {role === "donor" ? t("register.donorDescription") : t("register.requesterDescription")}
         </p>
       </div>
 
@@ -99,7 +140,7 @@ export default function Register() {
         className="space-y-6 rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm"
       >
         <fieldset className="space-y-3">
-          <legend className="text-sm font-semibold">Kayıt Türü</legend>
+          <legend className="text-sm font-semibold">{t("register.roleFieldset")}</legend>
           <div className="grid gap-3 sm:grid-cols-2">
             <label
               htmlFor="role-donor"
@@ -118,7 +159,7 @@ export default function Register() {
                 onChange={() => setRole("donor")}
                 className="h-4 w-4 text-blue-600 focus:ring-blue-500"
               />
-              <span className="text-sm font-medium">Bağışçı olmak istiyorum</span>
+              <span className="text-sm font-medium">{t("register.roleDonor")}</span>
             </label>
 
             <label
@@ -138,7 +179,7 @@ export default function Register() {
                 onChange={() => setRole("requester")}
                 className="h-4 w-4 text-blue-600 focus:ring-blue-500"
               />
-              <span className="text-sm font-medium">Kan talep etmek istiyorum</span>
+              <span className="text-sm font-medium">{t("register.roleRequester")}</span>
             </label>
           </div>
         </fieldset>
@@ -146,7 +187,7 @@ export default function Register() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <label htmlFor="name" className="block text-sm font-medium">
-              Ad Soyad *
+              {t("register.name")}
             </label>
             <input
               id="name"
@@ -158,13 +199,13 @@ export default function Register() {
               maxLength={100}
               autoComplete="name"
               className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
-              placeholder="Adınız ve soyadınız"
+              placeholder={t("register.namePlaceholder")}
             />
           </div>
 
           <div className="space-y-2">
             <label htmlFor="email" className="block text-sm font-medium">
-              E-posta *
+              {t("register.email")}
             </label>
             <input
               id="email"
@@ -174,13 +215,13 @@ export default function Register() {
               required
               autoComplete="email"
               className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
-              placeholder="ornek@email.com"
+              placeholder={t("register.emailPlaceholder")}
             />
           </div>
 
           <div className="space-y-2">
             <label htmlFor="password" className="block text-sm font-medium">
-              Şifre *
+              {t("register.password")}
             </label>
             <input
               id="password"
@@ -192,13 +233,13 @@ export default function Register() {
               maxLength={72}
               autoComplete="new-password"
               className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
-              placeholder="En az 8 karakter"
+              placeholder={t("register.passwordPlaceholder")}
             />
           </div>
 
           <div className="space-y-2">
             <label htmlFor="phone" className="block text-sm font-medium">
-              {role === "donor" ? "Telefon *" : "Telefon (isteğe bağlı)"}
+              {role === "donor" ? t("register.phoneRequired") : t("register.phoneOptional")}
             </label>
             <input
               id="phone"
@@ -209,7 +250,7 @@ export default function Register() {
               maxLength={20}
               autoComplete="tel"
               className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
-              placeholder="05XXXXXXXXX"
+              placeholder={t("register.phonePlaceholder")}
             />
           </div>
 
@@ -217,7 +258,7 @@ export default function Register() {
             <>
               <div className="space-y-2">
                 <label htmlFor="bloodType" className="block text-sm font-medium">
-                  Kan Grubu *
+                  {t("register.bloodType")}
                 </label>
                 <select
                   id="bloodType"
@@ -227,7 +268,7 @@ export default function Register() {
                 >
                   {BLOOD_TYPES.map((type) => (
                     <option key={type} value={type}>
-                      {BLOOD_TYPE_LABELS[type]}
+                      {t(`enums.bloodType.${type}`)}
                     </option>
                   ))}
                 </select>
@@ -235,7 +276,7 @@ export default function Register() {
 
               <div className="space-y-2">
                 <label htmlFor="gender" className="block text-sm font-medium">
-                  Cinsiyet (isteğe bağlı)
+                  {t("register.gender")}
                 </label>
                 <select
                   id="gender"
@@ -243,10 +284,10 @@ export default function Register() {
                   onChange={(event) => setGender(event.target.value)}
                   className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
                 >
-                  <option value="">Belirtmek istemiyorum</option>
+                  <option value="">{t("register.genderDefault")}</option>
                   {GENDERS.map((type) => (
                     <option key={type} value={type}>
-                      {GENDER_LABELS[type]}
+                      {t(`enums.gender.${type}`)}
                     </option>
                   ))}
                 </select>
@@ -254,7 +295,7 @@ export default function Register() {
 
               <div className="space-y-2">
                 <label htmlFor="birthDate" className="block text-sm font-medium">
-                  Doğum Tarihi (isteğe bağlı)
+                  {t("register.birthDate")}
                 </label>
                 <input
                   id="birthDate"
@@ -267,7 +308,7 @@ export default function Register() {
 
               <div className="space-y-2">
                 <label htmlFor="lastDonationDate" className="block text-sm font-medium">
-                  Son Bağış Tarihi (isteğe bağlı)
+                  {t("register.lastDonationDate")}
                 </label>
                 <input
                   id="lastDonationDate"
@@ -279,7 +320,7 @@ export default function Register() {
               </div>
 
               <p className="text-xs text-muted-foreground sm:col-span-2">
-                Bu bilgiler yalnızca bağışa uygun olup olmadığınızı hesaplamak için kullanılır.
+                {t("register.donorFieldsHint")}
               </p>
             </>
           )}
@@ -290,15 +331,15 @@ export default function Register() {
             <LocationPicker
               value={selectedLocation}
               onChange={setSelectedLocation}
-              label="Bağışçı Konumu *"
-              helperText="Bulunduğunuz konumu haritadan seçin."
+              label={t("register.locationLabel")}
+              helperText={t("register.locationHelper")}
               pinColor="#2563eb"
               height="300px"
             />
 
             {selectedLocation && (
               <p className="rounded-lg bg-muted/50 p-3 text-sm">
-                Seçilen koordinatlar: {selectedLocation.latitude.toFixed(6)},{" "}
+                {t("register.selectedCoordinates")} {selectedLocation.latitude.toFixed(6)},{" "}
                 {selectedLocation.longitude.toFixed(6)}
               </p>
             )}
@@ -314,8 +355,7 @@ export default function Register() {
           />
           <div className="space-y-2 text-sm">
             <label htmlFor="kvkk-consent" className="cursor-pointer">
-              Kişisel verilerimin (konum, kan grubu ve sağlık bilgileri) kan bağışı eşleştirmesi
-              amacıyla işlenmesine açık rıza veriyorum.
+              {t("register.consentLabel")}
             </label>
             <p>
               <a
@@ -324,26 +364,26 @@ export default function Register() {
                 rel="noopener noreferrer"
                 className="font-medium text-blue-600 underline"
               >
-                Aydınlatma metni
+                {t("register.consentLink")}
               </a>
             </p>
           </div>
         </div>
-        {validationError && (
+        {displayedValidationError && (
           <p role="alert" className="text-sm text-red-600">
-            {validationError}
+            {displayedValidationError}
           </p>
         )}
 
-        {registerMutation.isError && (
+        {displayedApiError && (
           <p role="alert" className="text-sm text-red-600">
-            {getApiErrorMessage(registerMutation.error)}
+            {displayedApiError}
           </p>
         )}
 
         {registerMutation.isSuccess && (
           <p role="status" className="text-sm text-green-700">
-            Kaydınız başarıyla oluşturuldu!
+            {t("register.successMessage")}
           </p>
         )}
 
@@ -353,10 +393,10 @@ export default function Register() {
           className="w-full rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-50 min-h-[44px] text-base"
         >
           {registerMutation.isPending
-            ? "Kaydediliyor..."
+            ? t("register.submitting")
             : role === "donor"
-              ? "Bağışçı Olarak Kaydol"
-              : "Talep Eden Olarak Kaydol"}
+              ? t("register.submitDonor")
+              : t("register.submitRequester")}
         </button>
       </form>
     </div>

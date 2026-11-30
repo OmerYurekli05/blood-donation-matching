@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useState } from "react";
 import {
   Circle,
@@ -147,13 +148,16 @@ export default function LocationPicker({
   initialZoom = 12,
   height = "380px",
   disabled = false,
-  label = "Haritadan Konum Seçin",
-  helperText = "Harita üzerine tıklayarak veya iğneyi sürükleyerek konum belirleyin.",
+  label,
+  helperText,
   showInputs = true,
   showPresets = true,
   className = "",
   pinColor = "#dc2626", // Kırmızı pin (kan bağışı teması)
 }: LocationPickerProps) {
+  const { t } = useTranslation();
+  const resolvedLabel = label ?? t("locationPicker.label");
+  const resolvedHelperText = helperText ?? t("locationPicker.helperText");
   // Haritanın merkez odak noktası
   const currentCenter: [number, number] = useMemo(() => {
     if (value && Number.isFinite(value.latitude) && Number.isFinite(value.longitude)) {
@@ -187,11 +191,11 @@ export default function LocationPicker({
     const lng = parseFloat(lngDisplay);
 
     if (isNaN(lat) || lat < -90 || lat > 90) {
-      setLocationError("Enlem değeri -90 ile +90 arasında geçerli bir sayı olmalıdır.");
+      setLocationError("locationPicker.latitudeError");
       return;
     }
     if (isNaN(lng) || lng < -180 || lng > 180) {
-      setLocationError("Boylam değeri -180 ile +180 arasında geçerli bir sayı olmalıdır.");
+      setLocationError("locationPicker.longitudeError");
       return;
     }
 
@@ -204,7 +208,7 @@ export default function LocationPicker({
   // Cihazın mevcut GPS konumunu alma
   const handleGetCurrentLocation = () => {
     if (disabled || !navigator.geolocation) {
-      setLocationError("Tarayıcınız konum servisini desteklemiyor.");
+      setLocationError("locationPicker.unsupported");
       return;
     }
 
@@ -223,9 +227,9 @@ export default function LocationPicker({
       (error) => {
         setIsLocating(false);
         if (error.code === error.PERMISSION_DENIED) {
-          setLocationError("Konum izni verilmedi. Lütfen haritadan elle seçin.");
+          setLocationError("locationPicker.permissionDenied");
         } else {
-          setLocationError("Mevcut konum alınamadı. Lütfen haritadan elle seçin.");
+          setLocationError("locationPicker.locationUnavailable");
         }
       },
       { enableHighAccuracy: true, timeout: 8000 },
@@ -244,13 +248,15 @@ export default function LocationPicker({
       {/* Başlık ve Eylem Çubuğu */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          {label && (
+          {resolvedLabel && (
             <label className="text-sm font-semibold text-foreground flex items-center gap-1.5">
               <MapPin className="size-4 text-destructive" />
-              {label}
+              {resolvedLabel}
             </label>
           )}
-          {helperText && <p className="text-xs text-muted-foreground mt-0.5">{helperText}</p>}
+          {resolvedHelperText && (
+            <p className="text-xs text-muted-foreground mt-0.5">{resolvedHelperText}</p>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
@@ -261,10 +267,10 @@ export default function LocationPicker({
             onClick={handleGetCurrentLocation}
             disabled={disabled || isLocating}
             className="text-xs h-7 gap-1"
-            title="Cihazın mevcut konumunu belirle"
+            title={t("locationPicker.findLocationTitle")}
           >
             <Navigation className={`size-3.5 ${isLocating ? "animate-spin" : ""}`} />
-            {isLocating ? "Konum Alınıyor..." : "Konumumu Bul"}
+            {isLocating ? t("locationPicker.locating") : t("locationPicker.findLocation")}
           </Button>
 
           {value && (
@@ -275,10 +281,10 @@ export default function LocationPicker({
               onClick={handleClear}
               disabled={disabled}
               className="text-xs h-7 text-muted-foreground hover:text-foreground"
-              title="Seçimi temizle"
+              title={t("locationPicker.resetTitle")}
             >
               <RotateCcw className="size-3" />
-              Sıfırla
+              {t("locationPicker.reset")}
             </Button>
           )}
         </div>
@@ -287,7 +293,7 @@ export default function LocationPicker({
       {/* Hata Uyarısı */}
       {locationError && (
         <div className="text-xs text-destructive bg-destructive/10 border border-destructive/20 rounded-md p-2">
-          {locationError}
+          {t(locationError)}
         </div>
       )}
 
@@ -313,7 +319,7 @@ export default function LocationPicker({
           <MapCenterController center={currentCenter} />
           <MapResizeObserver />
 
-          {/* Seçilen Konum İşaretçisi */}
+          {/* {t("locationPicker.selectedLocation")} İşaretçisi */}
           {value && Number.isFinite(value.latitude) && Number.isFinite(value.longitude) && (
             <>
               <Marker
@@ -335,14 +341,14 @@ export default function LocationPicker({
                   <div className="text-xs space-y-1 p-0.5">
                     <p className="font-semibold text-foreground flex items-center gap-1">
                       <MapPin className="size-3.5 text-destructive inline" />
-                      Seçilen Konum
+                      {t("locationPicker.selectedLocation")}
                     </p>
                     <p className="text-muted-foreground font-mono">
                       {value.latitude.toFixed(5)}, {value.longitude.toFixed(5)}
                     </p>
                     {!disabled && (
                       <p className="text-[10px] text-muted-foreground italic">
-                        İğneyi sürükleyerek konumu ayarlayabilirsiniz.
+                        {t("locationPicker.dragHint")}
                       </p>
                     )}
                   </div>
@@ -377,7 +383,7 @@ export default function LocationPicker({
           ) : (
             <div className="bg-background/85 backdrop-blur-md border border-border px-3 py-1.5 rounded-lg shadow-sm text-xs text-muted-foreground flex items-center gap-1.5">
               <Crosshair className="size-3.5 text-muted-foreground" />
-              Konum seçmek için haritaya tıklayın
+              {t("locationPicker.clickHint")}
             </div>
           )}
         </div>
@@ -386,7 +392,9 @@ export default function LocationPicker({
       {/* Ön Tanımlı Referans Konumları (Demo ve Hızlı Seçim Kolaylığı) */}
       {showPresets && !disabled && (
         <div className="space-y-1.5">
-          <span className="text-[11px] font-medium text-muted-foreground">Hızlı Konum Seçimi:</span>
+          <span className="text-[11px] font-medium text-muted-foreground">
+            {t("locationPicker.quickSelect")}
+          </span>
           <div className="flex flex-wrap gap-1.5">
             {PRESET_LOCATIONS.map((preset) => {
               const isSelected =
@@ -417,7 +425,9 @@ export default function LocationPicker({
       {showInputs && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
           <div>
-            <label className="text-[11px] text-muted-foreground block mb-1">Enlem (Latitude)</label>
+            <label className="text-[11px] text-muted-foreground block mb-1">
+              {t("locationPicker.latitude")}
+            </label>
             <input
               type="number"
               step="0.000001"
@@ -432,7 +442,7 @@ export default function LocationPicker({
           </div>
           <div>
             <label className="text-[11px] text-muted-foreground block mb-1">
-              Boylam (Longitude)
+              {t("locationPicker.longitude")}
             </label>
             <input
               type="number"
