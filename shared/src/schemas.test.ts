@@ -7,6 +7,7 @@ import {
   respondMatchSchema,
   updateAvailabilitySchema,
   updateDonorProfileSchema,
+  updateMatchStatusSchema,
   updateRequestStatusSchema,
 } from "./schemas.ts";
 
@@ -184,5 +185,14 @@ describe("respondMatchSchema ve respondMatchQuerySchema", () => {
     expect(respondMatchQuerySchema.safeParse({ token: "abc", answer: "invalid" }).success).toBe(
       false,
     );
+  });
+});
+
+describe("updateMatchStatusSchema (M8)", () => {
+  it("yalnızca status: 'donated' gövdesini kabul eder", () => {
+    expect(updateMatchStatusSchema.safeParse({ status: "donated" }).success).toBe(true);
+    expect(updateMatchStatusSchema.safeParse({ status: "accepted" }).success).toBe(false);
+    expect(updateMatchStatusSchema.safeParse({}).success).toBe(false);
+    expect(updateMatchStatusSchema.safeParse({ status: "donated", extra: 1 }).success).toBe(false);
   });
 });

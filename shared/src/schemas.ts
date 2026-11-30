@@ -120,6 +120,13 @@ export const updateRequestStatusSchema = z.strictObject({
 });
 export type UpdateRequestStatusInput = z.infer<typeof updateRequestStatusSchema>;
 
+export const updateMatchStatusSchema = z.strictObject({
+  status: z.literal("donated", {
+    error: "Eşleşme durumu 'donated' olmalı.",
+  }),
+});
+export type UpdateMatchStatusInput = z.infer<typeof updateMatchStatusSchema>;
+
 export const updateDonorProfileSchema = z
   .strictObject({
     name: nameSchema.optional(),

@@ -1,6 +1,7 @@
 import type {
   BloodRequestDto,
   CreateRequestInput,
+  MatchDto,
   MatchesResponse,
   RouteResponse,
 } from "@bdm/shared";
@@ -353,6 +354,121 @@ export async function updateRequestStatus(
   }
 
   return toBloodRequestDto(updated);
+}
+
+/**
+ * Kabul etmiş bir eşleşmeyi "donated" olarak işaretler (M8):
+ * - Talep yoksa ya da talep eden uyuşmuyorsa 404 NOT_FOUND.
+ * - Eşleşme bu talebe ait değilse 404 NOT_FOUND.
+ * - Eşleşme status "accepted" değilse 409 INVALID_STATUS.
+ * - Transaction içinde eşleşme "donated" olur (respondedAt korunur), bağışçının lastDonationDate'i
+ *   bugüne (UTC gün) çekilir; toplam donated sayısı >= unitsNeeded ise talep "fulfilled" ve kalan
+ *   pending/notified eşleşmeler "expired" yapılır.
+ */
+export async function markDonated(
+  requestId: string,
+  matchId: string,
+  requesterId: string,
+): Promise<MatchDto> {
+  const request = await prisma.bloodRequest.findUnique({
+    where: { id: requestId },
+    select: { id: true, requesterId: true, unitsNeeded: true, status: true },
+  });
+
+  if (!request || request.requesterId !== requesterId) {
+    throw new HttpError(404, "NOT_FOUND", "Talep bulunamadı.");
+  }
+
+  const existingMatch = await prisma.match.findFirst({
+    where: { id: matchId, requestId },
+    select: { id: true, donorId: true, status: true },
+  });
+
+  if (!existingMatch) {
+    throw new HttpError(404, "NOT_FOUND", "Eşleşme bulunamadı.");
+  }
+
+  if (existingMatch.status !== "accepted") {
+    throw new HttpError(
+      409,
+      "INVALID_STATUS",
+      "Yalnızca kabul eden bağışçı için bağış işaretlenebilir.",
+    );
+  }
+
+  const now = new Date();
+  const todayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+
+  const { updatedMatch, becameFulfilled } = await prisma.$transaction(async (tx) => {
+    const updatedCount = await tx.match.updateMany({
+      where: { id: matchId, requestId, status: "accepted" },
+      data: { status: "donated" },
+    });
+    if (updatedCount.count === 0) {
+      throw new HttpError(
+        409,
+        "INVALID_STATUS",
+        "Yalnızca kabul eden bağışçı için bağış işaretlenebilir.",
+      );
+    }
+
+    await tx.donor.update({
+      where: { userId: existingMatch.donorId },
+      data: { lastDonationDate: todayUtc },
+    });
+
+    const donatedCount = await tx.match.count({
+      where: { requestId, status: "donated" },
+    });
+
+    let fulfilledNow = false;
+    if (donatedCount >= request.unitsNeeded && request.status === "open") {
+      await tx.bloodRequest.update({
+        where: { id: requestId },
+        data: { status: "fulfilled" },
+      });
+
+      await tx.match.updateMany({
+        where: {
+          requestId,
+          status: { in: ["pending", "notified"] },
+        },
+        data: { status: "expired" },
+      });
+      fulfilledNow = true;
+    }
+
+    const fresh = await tx.match.findUniqueOrThrow({
+      where: { id: matchId },
+      include: { donor: { include: { user: { select: { name: true, phone: true } } } } },
+    });
+
+    return { updatedMatch: fresh, becameFulfilled: fulfilledNow };
+  });
+
+  if (becameFulfilled) {
+    await notifyRequesterFulfilled(requestId);
+  }
+
+  return {
+    id: updatedMatch.id,
+    rank: updatedMatch.rank,
+    status: updatedMatch.status,
+    notifiedAt: updatedMatch.notifiedAt?.toISOString() ?? null,
+    distanceKm: updatedMatch.distanceKm,
+    roadDistanceKm: updatedMatch.roadDistanceKm,
+    roadDurationMin: updatedMatch.roadDurationMin,
+    distanceSource: updatedMatch.distanceSource,
+    score: updatedMatch.score,
+    donor: {
+      id: updatedMatch.donor.userId,
+      name: updatedMatch.donor.user.name,
+      bloodType: updatedMatch.donor.bloodType,
+      latitude: updatedMatch.donor.latitude,
+      longitude: updatedMatch.donor.longitude,
+      phone: updatedMatch.donor.user.phone ?? null,
+    },
+  };
 }
 
 export { closeExpiredRequests, startExpirationJob } from "./expiration.ts";

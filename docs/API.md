@@ -345,6 +345,7 @@ Aşağıdaki tablo final kapsamında eklenen ve eklenecek uçları özetler. Uyg
 | --- | --- | --- |
 | `GET /api/requests` | Kendi taleplerimi listele (B11) | `requester` |
 | `PATCH /api/requests/:id/status` | Talebi kapat ya da iptal et (B11) | `requester` (sahibi) |
+| `PATCH /api/requests/:id/matches/:matchId` | Bağış yapıldı işaretle ve son bağış tarihini güncelle (M8) | `requester` (sahibi) |
 | `GET /api/donors/me`, `PUT /api/donors/me` | Bağışçı profili (B5) | `donor` |
 | `PATCH /api/donors/me/availability` | Müsaitlik anahtarı (B5) | `donor` |
 | `GET /api/donors/me/matches` | Bağışçıya gelen talepler (B5) | `donor` |
@@ -443,6 +444,57 @@ Yalnızca `status: "open"` olan talepler kapatılabilir; zaten kapatılmış (`f
 ```
 
 **Hatalar:** `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND`, `409 INVALID_STATUS`
+
+---
+
+### `PATCH /api/requests/:id/matches/:matchId`
+
+Korumalı, yalnızca talebin sahibi olan `requester` (M8). Talebi kabul etmiş (`status: "accepted"`) bir bağışçı hastaneye gidip bağış yaptığında talep eden bu eşleşmeyi `donated` olarak işaretler.
+
+Sunucu tek bir veritabanı işleminde (`$transaction`):
+1. Eşleşmeyi `donated` yapar (`respondedAt` korunur).
+2. Bağışçının `lastDonationDate` alanını bugünün UTC tarihine çeker (X2 uygunluk kuralıyla bağışçı sonraki 90/120 gün boyunca yeni taleplerde çıkmaz).
+3. Bu talepte `donated` sayısını sayar; `unitsNeeded` değerine ulaşıldıysa talebi `fulfilled` yapar ve kalan `pending`/`notified` eşleşmeleri `expired` olarak kapatır.
+
+**İstek**
+
+```json
+{
+  "status": "donated"
+}
+```
+
+| Alan | Tip | Kural |
+| --- | --- | --- |
+| `status` | metin | Zorunlu, yalnızca `"donated"` |
+
+**200**
+
+```json
+{
+  "match": {
+    "id": "cm4k3a1c90009ld8i9j0k1l2",
+    "rank": 1,
+    "status": "donated",
+    "notifiedAt": "2026-10-25T14:30:02.000Z",
+    "distanceKm": 2.4,
+    "roadDistanceKm": 3.1,
+    "roadDurationMin": 7,
+    "distanceSource": "osrm",
+    "score": 0.912,
+    "donor": {
+      "id": "cm4k2x9v00003ld8a1b2c3d4",
+      "name": "Ayşe Yılmaz",
+      "bloodType": "O_NEG",
+      "latitude": 37.0017,
+      "longitude": 35.3289,
+      "phone": "+905551112233"
+    }
+  }
+}
+```
+
+**Hatalar:** `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND` (talep/eşleşme yok ya da başka talep edene ait), `409 INVALID_STATUS` (eşleşme `accepted` durumunda değil)
 
 ---
 
@@ -766,8 +818,9 @@ Bu belgedeki gövdeler `shared/src/` içinde şu adlarla tanımlanır; frontend 
 | `updateDonorProfileSchema` | `PUT /api/donors/me`, bağışçı profili (B5, F5) |
 | `updateAvailabilitySchema` | `PATCH /api/donors/me/availability`, müsaitlik anahtarı (B5, F5) |
 | `respondMatchSchema`, `respondMatchQuerySchema` | `POST /api/matches/:id/respond` ve `GET /api/matches/respond` (N4+N5, F9) |
+| `updateMatchStatusSchema` | `PATCH /api/requests/:id/matches/:matchId`, bağış yapıldı işareti (M8, F14) |
 | `adminUsersQuerySchema`, `adminRequestsQuerySchema` | `GET /api/admin/users`, `GET /api/admin/requests` sorgu parametreleri (B13, F11) |
-| `AuthResponse`, `MeResponse`, `UserDto`, `BloodRequestDto`, `MatchDto`, `MatchesResponse`, `DonorMatchDto`, `DonorMatchesResponse`, `RespondMatchResponse`, `PaginatedResponse`, `AdminUserDto`, `AdminRequestDto`, `AdminStatsDto`, `ApiError` tipleri | Yanıt tipleri; frontend'in API istemcisi (F2) bunları kullanır |
+| `AuthResponse`, `MeResponse`, `UserDto`, `BloodRequestDto`, `MatchDto`, `MatchResponse`, `MatchesResponse`, `DonorMatchDto`, `DonorMatchesResponse`, `RespondMatchResponse`, `PaginatedResponse`, `AdminUserDto`, `AdminRequestDto`, `AdminStatsDto`, `ApiError` tipleri | Yanıt tipleri; frontend'in API istemcisi (F2) bunları kullanır |
 
 ## Veritabanına yansıyan eklemeler
 

@@ -6,6 +6,7 @@ import type {
   BloodRequestListResponse,
   BloodRequestResponse,
   BloodType,
+  MatchResponse,
   MatchesResponse,
 } from "@bdm/shared";
 import { createApp } from "../src/app.ts";
@@ -1118,5 +1119,250 @@ describe("Taleplerim ve talep durumu yönetimi (B11)", () => {
     expect(await res.json()).toEqual({
       error: { code: "NOT_FOUND", message: "Talep bulunamadı." },
     });
+  });
+});
+
+describe("Bağış yapıldı işareti (M8): PATCH /api/requests/:id/matches/:matchId", () => {
+  const M8_SPOT = { latitude: 40.7, longitude: 43.4 };
+  let m8RequesterId: string;
+  let m8RequesterToken: string;
+  let otherRequesterToken: string;
+  let m8DonorToken: string;
+
+  beforeAll(async () => {
+    const reqUser = await prisma.user.create({
+      data: {
+        name: "M8 Talep Eden",
+        email: "m8-requester@requests.test",
+        passwordHash: "test",
+        role: "requester",
+      },
+    });
+    m8RequesterId = reqUser.id;
+    m8RequesterToken = signToken({ id: reqUser.id, role: "requester" });
+
+    const otherUser = await prisma.user.create({
+      data: {
+        name: "M8 Başka Talep Eden",
+        email: "m8-other-requester@requests.test",
+        passwordHash: "test",
+        role: "requester",
+      },
+    });
+    otherRequesterToken = signToken({ id: otherUser.id, role: "requester" });
+
+    const donorUser = await createTestDonor("m8-role-donor", "A_POS", 0, false, EMPTY_SPOT);
+    m8DonorToken = signToken({ id: donorUser, role: "donor" });
+  });
+
+  function patchMatch(requestId: string, matchId: string, body: unknown, token = m8RequesterToken) {
+    return fetch(`${baseUrl}/requests/${requestId}/matches/${matchId}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json", ...authHeader(token) },
+      body: JSON.stringify(body),
+    });
+  }
+
+  it("accepted eşleşmeyi donated yapar, lastDonationDate'i bugüne çeker ve bağışçı yeni uyumlu talepte çıkmaz", async () => {
+    const donorId = await createTestDonor("m8-donated", "O_NEG", 0.5, true, M8_SPOT);
+    await prisma.user.update({
+      where: { id: donorId },
+      data: { phone: "+905557778899" },
+    });
+
+    const req = await prisma.bloodRequest.create({
+      data: {
+        requesterId: m8RequesterId,
+        patientBloodType: "A_POS",
+        unitsNeeded: 2,
+        hospitalName: "M8 Test Hastanesi",
+        ...M8_SPOT,
+        urgency: "critical",
+        status: "open",
+        searchRadiusKm: 5,
+        expiresAt: new Date(Date.now() + 48 * 3600 * 1000),
+      },
+    });
+    createdIds.push(req.id);
+
+    const respondedAt = new Date("2026-11-30T10:00:00.000Z");
+    const match = await prisma.match.create({
+      data: {
+        requestId: req.id,
+        donorId,
+        rank: 1,
+        distanceKm: 0.5,
+        distanceSource: "haversine",
+        status: "accepted",
+        notifiedAt: new Date("2026-11-30T09:50:00.000Z"),
+        respondedAt,
+      },
+    });
+
+    const res = await patchMatch(req.id, match.id, { status: "donated" });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as MatchResponse;
+    expect(body.match).toMatchObject({
+      id: match.id,
+      rank: 1,
+      status: "donated",
+      donor: {
+        id: donorId,
+        bloodType: "O_NEG",
+        phone: "+905557778899",
+      },
+    });
+
+    // respondedAt korunur, lastDonationDate bugün (UTC) olur
+    const savedMatch = await prisma.match.findUniqueOrThrow({ where: { id: match.id } });
+    expect(savedMatch.status).toBe("donated");
+    expect(savedMatch.respondedAt?.toISOString()).toBe(respondedAt.toISOString());
+
+    const savedDonor = await prisma.donor.findUniqueOrThrow({ where: { userId: donorId } });
+    const todayIso = new Date().toISOString().slice(0, 10);
+    expect(savedDonor.lastDonationDate?.toISOString().slice(0, 10)).toBe(todayIso);
+
+    // Henüz 1/2 ünite karşılandığı için talep açık kalır
+    const savedReq = await prisma.bloodRequest.findUniqueOrThrow({ where: { id: req.id } });
+    expect(savedReq.status).toBe("open");
+
+    // X2 uygunluk kuralı: aynı noktada yeni uyumlu talep açılınca bağışçı çıkmaz
+    const nextReqRes = await postRequest(
+      { ...validBody, ...M8_SPOT, unitsNeeded: 1 },
+      authHeader(otherRequesterToken),
+    );
+    expect(nextReqRes.status).toBe(201);
+    const { request: nextReq } = (await nextReqRes.json()) as BloodRequestResponse;
+    const matchesRes = await getAuthed(
+      `${baseUrl}/requests/${nextReq.id}/matches`,
+      otherRequesterToken,
+    );
+    const { matches } = (await matchesRes.json()) as MatchesResponse;
+    expect(matches.map((m) => m.donor.id)).not.toContain(donorId);
+  });
+
+  it("donated sayısı unitsNeeded'a ulaşınca talebi fulfilled ve bekleyen eşleşmeleri expired yapar", async () => {
+    const donorAccepted = await createTestDonor("m8-full-acc", "A_POS", 1, false, EMPTY_SPOT);
+    const donorNotified = await createTestDonor("m8-full-not", "A_POS", 2, false, EMPTY_SPOT);
+    const donorPending = await createTestDonor("m8-full-pen", "A_POS", 3, false, EMPTY_SPOT);
+
+    const req = await prisma.bloodRequest.create({
+      data: {
+        requesterId: m8RequesterId,
+        patientBloodType: "A_POS",
+        unitsNeeded: 1,
+        hospitalName: "M8 Dolacak Hastane",
+        ...EMPTY_SPOT,
+        urgency: "high",
+        status: "open",
+        searchRadiusKm: 10,
+        expiresAt: new Date(Date.now() + 48 * 3600 * 1000),
+      },
+    });
+    createdIds.push(req.id);
+
+    const acceptedMatch = await prisma.match.create({
+      data: {
+        requestId: req.id,
+        donorId: donorAccepted,
+        rank: 1,
+        distanceKm: 1,
+        distanceSource: "haversine",
+        status: "accepted",
+        notifiedAt: new Date(),
+        respondedAt: new Date(),
+      },
+    });
+    const notifiedMatch = await prisma.match.create({
+      data: {
+        requestId: req.id,
+        donorId: donorNotified,
+        rank: 2,
+        distanceKm: 2,
+        distanceSource: "haversine",
+        status: "notified",
+        notifiedAt: new Date(),
+      },
+    });
+    const pendingMatch = await prisma.match.create({
+      data: {
+        requestId: req.id,
+        donorId: donorPending,
+        rank: 3,
+        distanceKm: 3,
+        distanceSource: "haversine",
+        status: "pending",
+      },
+    });
+
+    const notesBefore = await prisma.notification.count({ where: { userId: m8RequesterId } });
+
+    const res = await patchMatch(req.id, acceptedMatch.id, { status: "donated" });
+    expect(res.status).toBe(200);
+
+    const updatedReq = await prisma.bloodRequest.findUniqueOrThrow({ where: { id: req.id } });
+    expect(updatedReq.status).toBe("fulfilled");
+
+    const remaining = await prisma.match.findMany({
+      where: { id: { in: [notifiedMatch.id, pendingMatch.id] } },
+    });
+    expect(remaining.every((m) => m.status === "expired")).toBe(true);
+
+    // N8: talep karşılanınca talep edene bildirim gider ve kaydedilir
+    const notesAfter = await prisma.notification.count({ where: { userId: m8RequesterId } });
+    expect(notesAfter).toBe(notesBefore + 1);
+  });
+
+  it("notified eşleşmede 409 INVALID_STATUS, başkasının talebinde 404 ve bağışçı rolünde 403 döner", async () => {
+    const donorId = await createTestDonor("m8-notified", "A_POS", 1, false, EMPTY_SPOT);
+    const req = await prisma.bloodRequest.create({
+      data: {
+        requesterId: m8RequesterId,
+        patientBloodType: "A_POS",
+        unitsNeeded: 1,
+        hospitalName: "M8 Hata Hastanesi",
+        ...EMPTY_SPOT,
+        urgency: "normal",
+        status: "open",
+        searchRadiusKm: 5,
+        expiresAt: new Date(Date.now() + 48 * 3600 * 1000),
+      },
+    });
+    createdIds.push(req.id);
+
+    const notifiedMatch = await prisma.match.create({
+      data: {
+        requestId: req.id,
+        donorId,
+        rank: 1,
+        distanceKm: 1,
+        distanceSource: "haversine",
+        status: "notified",
+        notifiedAt: new Date(),
+      },
+    });
+
+    const res409 = await patchMatch(req.id, notifiedMatch.id, { status: "donated" });
+    expect(res409.status).toBe(409);
+    expect(await res409.json()).toEqual({
+      error: {
+        code: "INVALID_STATUS",
+        message: "Yalnızca kabul eden bağışçı için bağış işaretlenebilir.",
+      },
+    });
+
+    const res404 = await patchMatch(
+      req.id,
+      notifiedMatch.id,
+      { status: "donated" },
+      otherRequesterToken,
+    );
+    expect(res404.status).toBe(404);
+
+    const res403 = await patchMatch(req.id, notifiedMatch.id, { status: "donated" }, m8DonorToken);
+    expect(res403.status).toBe(403);
+
+    const res400 = await patchMatch(req.id, notifiedMatch.id, { status: "accepted" });
+    expect(res400.status).toBe(400);
   });
 });
