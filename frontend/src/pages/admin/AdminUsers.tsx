@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { BLOOD_TYPE_LABELS, ROLE_LABELS, ROLES, type Role } from "@bdm/shared";
+import { useTranslation } from "react-i18next";
+import { ROLES, type Role } from "@bdm/shared";
 import { useAdminUsers } from "@/api/admin";
 import Pagination from "@/components/admin/Pagination";
 import QueryState from "@/components/admin/QueryState";
@@ -7,6 +8,7 @@ import { formatDate } from "@/components/admin/format";
 
 // "Kullanıcılar" sekmesi: rol süzgeçli, sayfalı kullanıcı tablosu (GET /api/admin/users).
 export default function AdminUsers() {
+  const { t } = useTranslation();
   const [role, setRole] = useState<Role | undefined>(undefined);
   const [page, setPage] = useState(1);
   const { data, isPending, error, refetch } = useAdminUsers({ role, page });
@@ -19,16 +21,16 @@ export default function AdminUsers() {
   return (
     <div className="space-y-4">
       <label className="flex items-center gap-2 text-sm">
-        Rol:
+        {t("admin.roleFilter")}
         <select
           value={role ?? ""}
           onChange={(event) => changeRole(event.target.value)}
           className="min-h-[44px] rounded-lg border border-border bg-background px-3"
         >
-          <option value="">Tümü</option>
+          <option value="">{t("admin.all")}</option>
           {ROLES.map((r) => (
             <option key={r} value={r}>
-              {ROLE_LABELS[r]}
+              {t(`enums.role.${r}`)}
             </option>
           ))}
         </select>
@@ -38,7 +40,7 @@ export default function AdminUsers() {
         <QueryState
           isPending={isPending}
           error={error}
-          loadingText="Kullanıcılar yükleniyor..."
+          loadingText={t("admin.usersLoading")}
           onRetry={() => void refetch()}
         />
       ) : (
@@ -47,12 +49,12 @@ export default function AdminUsers() {
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="bg-muted/50">
                 <tr>
-                  <th className="px-3 py-2">Ad</th>
-                  <th className="px-3 py-2">E-posta</th>
-                  <th className="px-3 py-2">Rol</th>
-                  <th className="px-3 py-2">Kan grubu</th>
-                  <th className="px-3 py-2">Müsait</th>
-                  <th className="px-3 py-2">Kayıt</th>
+                  <th className="px-3 py-2">{t("admin.name")}</th>
+                  <th className="px-3 py-2">{t("admin.email")}</th>
+                  <th className="px-3 py-2">{t("admin.role")}</th>
+                  <th className="px-3 py-2">{t("admin.bloodType")}</th>
+                  <th className="px-3 py-2">{t("admin.available")}</th>
+                  <th className="px-3 py-2">{t("admin.registered")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -60,12 +62,12 @@ export default function AdminUsers() {
                   <tr key={user.id} className="border-t border-border">
                     <td className="px-3 py-2 font-medium">{user.name}</td>
                     <td className="px-3 py-2">{user.email}</td>
-                    <td className="px-3 py-2">{ROLE_LABELS[user.role]}</td>
+                    <td className="px-3 py-2">{t(`enums.role.${user.role}`)}</td>
                     <td className="px-3 py-2">
-                      {user.donor ? BLOOD_TYPE_LABELS[user.donor.bloodType] : "—"}
+                      {user.donor ? t(`enums.bloodType.${user.donor.bloodType}`) : "—"}
                     </td>
                     <td className="px-3 py-2">
-                      {user.donor ? (user.donor.isAvailable ? "Evet" : "Hayır") : "—"}
+                      {user.donor ? t(user.donor.isAvailable ? "admin.yes" : "admin.no") : "—"}
                     </td>
                     <td className="px-3 py-2">{formatDate(user.createdAt)}</td>
                   </tr>
@@ -73,7 +75,7 @@ export default function AdminUsers() {
               </tbody>
             </table>
             {data.items.length === 0 && (
-              <p className="p-4 text-muted-foreground">Bu süzgece uyan kullanıcı yok.</p>
+              <p className="p-4 text-muted-foreground">{t("admin.usersEmpty")}</p>
             )}
           </div>
           <Pagination page={page} pages={data.pages} total={data.total} onPageChange={setPage} />

@@ -1,15 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams, Link } from "react-router";
-import {
-  BLOOD_TYPE_LABELS,
-  URGENCY_LABELS,
-  REQUEST_STATUS_LABELS,
-  type BloodRequestResponse,
-  type MatchDto,
-  type MatchesResponse,
-} from "@bdm/shared";
+import { useTranslation } from "react-i18next";
+import { formatCoordinates, formatDate, formatKm, formatNumber } from "@/i18n/format";
+import type { BloodRequestResponse, MatchDto, MatchesResponse } from "@bdm/shared";
 import { apiClient } from "@/api/client";
-import { getApiErrorMessage } from "@/api/errors";
+import { getApiErrorInfo, resolveTranslatableError } from "@/api/errors";
 import { ResultMap } from "@/components";
 import MatchCard from "@/components/MatchCard";
 import { summarizeMatches } from "./requestDetailUtils";
@@ -17,8 +12,14 @@ import { summarizeMatches } from "./requestDetailUtils";
 const AUTO_REFRESH_INTERVAL_MS = 15_000;
 
 export default function RequestDetail() {
+  const { t } = useTranslation();
+
   const { id } = useParams<{ id: string }>();
   const queryClient = useQueryClient();
+
+  function translateError(error: unknown): string {
+    return resolveTranslatableError(getApiErrorInfo(error), t);
+  }
 
   const { data, isPending, isError, error, refetch } = useQuery({
     queryKey: ["request", id],
@@ -68,11 +69,15 @@ export default function RequestDetail() {
 
   function handleMarkDonated(match: MatchDto) {
     const confirmed = window.confirm(
-      `${match.donor.name} adlı bağışçının bağış yaptığını onaylıyor musunuz?`,
+      t("requestDetail.confirmDonation", {
+        name: match.donor.name,
+      }),
     );
+
     if (!confirmed) {
       return;
     }
+
     markDonatedMutation.mutate(match.id);
   }
 
@@ -80,7 +85,7 @@ export default function RequestDetail() {
     return (
       <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
         <p role="alert" className="text-red-600">
-          Talep kimliği bulunamadı.
+          {t("requestDetail.missingId")}
         </p>
       </div>
     );
@@ -89,7 +94,7 @@ export default function RequestDetail() {
   if (isPending) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
-        <p role="status">Talep bilgileri yükleniyor...</p>
+        <p role="status">{t("requestDetail.loading")}</p>
       </div>
     );
   }
@@ -97,16 +102,16 @@ export default function RequestDetail() {
   if (isError) {
     return (
       <div className="mx-auto max-w-4xl space-y-4 px-4 py-6 sm:px-6">
-        <h1 className="text-2xl font-bold">Talep Detayı</h1>
+        <h1 className="text-2xl font-bold">{t("requestDetail.title")}</h1>
         <p role="alert" className="text-red-600">
-          {getApiErrorMessage(error)}
+          {translateError(error)}
         </p>
         <button
           type="button"
           onClick={() => void refetch()}
           className="min-h-[44px] rounded-lg bg-blue-600 px-4 py-2.5 text-white"
         >
-          Tekrar Dene
+          {t("requestDetail.retry")}
         </button>
       </div>
     );
@@ -114,18 +119,23 @@ export default function RequestDetail() {
 
   const request = data;
   const sortedMatches = matchesData ? [...matchesData.matches].sort((a, b) => a.rank - b.rank) : [];
+
   const summary = summarizeMatches(sortedMatches);
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6">
       <div className="space-y-2">
         <Link to="/requests" className="text-sm font-medium text-blue-600 hover:underline">
-          ← Taleplerime dön
+          {t("requestDetail.back")}
         </Link>
 
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Kan Talebi Detayı</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          {t("requestDetail.bloodRequestTitle")}
+        </h1>
 
-        <p className="break-all text-sm text-muted-foreground">Talep numarası: {request.id}</p>
+        <p className="break-all text-sm text-muted-foreground">
+          {t("requestDetail.requestId", { id: request.id })}
+        </p>
       </div>
 
       <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
@@ -133,38 +143,68 @@ export default function RequestDetail() {
           <h2 className="text-xl font-bold sm:text-2xl">{request.hospitalName}</h2>
 
           <span className="rounded-full bg-muted px-4 py-2 text-sm font-semibold">
-            {REQUEST_STATUS_LABELS[request.status]}
+            {t(`enums.requestStatus.${request.status}`)}
           </span>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
           <DetailItem
-            label="İhtiyaç Duyulan Kan Grubu"
-            value={BLOOD_TYPE_LABELS[request.patientBloodType]}
+            label={t("requestDetail.bloodType")}
+            value={t(`enums.bloodType.${request.patientBloodType}`)}
           />
 
-          <DetailItem label="İhtiyaç Duyulan Ünite" value={`${request.unitsNeeded} ünite`} />
+          <DetailItem
+            label={t("requestDetail.unitsNeeded")}
+            value={t("requestDetail.units", {
+              count: request.unitsNeeded,
+              units: formatNumber(request.unitsNeeded),
+            })}
+          />
 
-          <DetailItem label="Aciliyet Seviyesi" value={URGENCY_LABELS[request.urgency]} />
+          <DetailItem
+            label={t("requestDetail.urgency")}
+            value={t(`enums.urgency.${request.urgency}`)}
+          />
 
-          <DetailItem label="Eşleşen Bağışçı Sayısı" value={String(request.matchCount)} />
+          <DetailItem
+            label={t("requestDetail.matchCount")}
+            value={formatNumber(request.matchCount)}
+          />
 
-          <DetailItem label="Arama Yarıçapı" value={`${request.searchRadiusKm} km`} />
+          <DetailItem
+            label={t("requestDetail.searchRadius")}
+            value={formatKm(request.searchRadiusKm)}
+          />
 
-          <DetailItem label="Talep Durumu" value={REQUEST_STATUS_LABELS[request.status]} />
+          <DetailItem
+            label={t("requestDetail.status")}
+            value={t(`enums.requestStatus.${request.status}`)}
+          />
 
-          <DetailItem label="Oluşturulma Tarihi" value={formatDate(request.createdAt)} />
+          <DetailItem
+            label={t("requestDetail.createdAt")}
+            value={formatDate(request.createdAt, { dateStyle: "long", timeStyle: "short" })}
+          />
 
-          <DetailItem label="Son Geçerlilik Tarihi" value={formatDate(request.expiresAt)} />
+          <DetailItem
+            label={t("requestDetail.expiresAt")}
+            value={formatDate(request.expiresAt, { dateStyle: "long", timeStyle: "short" })}
+          />
         </div>
       </div>
 
       <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
-        <h2 className="mb-4 text-lg font-semibold sm:text-xl">Hastane Konumu</h2>
+        <h2 className="mb-4 text-lg font-semibold sm:text-xl">
+          {t("requestDetail.hospitalLocation")}
+        </h2>
 
         <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-          <span>Enlem: {request.latitude.toFixed(6)}</span>
-          <span>Boylam: {request.longitude.toFixed(6)}</span>
+          <span>
+            {t("locationPicker.latitude")}: {formatCoordinates(request.latitude, 6)}
+          </span>
+          <span>
+            {t("locationPicker.longitude")}: {formatCoordinates(request.longitude, 6)}
+          </span>
         </div>
 
         <a
@@ -173,7 +213,7 @@ export default function RequestDetail() {
           rel="noopener noreferrer"
           className="mt-4 inline-flex min-h-[44px] items-center rounded-lg bg-blue-600 px-4 py-2.5 font-medium text-white hover:bg-blue-700"
         >
-          Konumu Haritada Aç
+          {t("requestDetail.openMap")}
         </a>
       </div>
 
@@ -188,47 +228,47 @@ export default function RequestDetail() {
       {/* Eşleşen Bağışçılar (H3 + F14) */}
       <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
         <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold sm:text-xl">Eşleşen Bağışçılar</h2>
+          <h2 className="text-lg font-semibold sm:text-xl">{t("requestDetail.matchedDonors")}</h2>
+
           {request.status === "open" && (
-            <span className="text-xs text-muted-foreground">15 sn&apos;de bir yenilenir</span>
+            <span className="text-xs text-muted-foreground">{t("requestDetail.autoRefresh")}</span>
           )}
         </div>
+
         <p className="mb-4 text-sm text-muted-foreground">
-          En yakın adaylar için OSRM ile yol mesafesi ve tahmini süre hesaplanır; diğerleri kuş
-          uçuşudur.
+          {t("requestDetail.distanceDescription")}
         </p>
 
         {isMatchesPending && (
           <p role="status" className="text-sm text-muted-foreground">
-            Bağışçılar yükleniyor...
+            {t("requestDetail.loadingDonors")}
           </p>
         )}
 
         {isMatchesError && (
           <div className="space-y-3">
             <p role="alert" className="text-sm text-red-600">
-              {getApiErrorMessage(matchesError)}
+              {translateError(matchesError)}
             </p>
             <button
               type="button"
               onClick={() => void refetchMatches()}
               className="min-h-[44px] rounded-lg bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700"
             >
-              Tekrar Dene
+              {t("requestDetail.retry")}
             </button>
           </div>
         )}
 
         {markDonatedMutation.isError && (
           <p role="alert" className="mb-4 text-sm text-red-600">
-            {getApiErrorMessage(markDonatedMutation.error)}
+            {translateError(markDonatedMutation.error)}
           </p>
         )}
 
         {!isMatchesPending && !isMatchesError && sortedMatches.length === 0 && (
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-            50 km içinde uyumlu bağışçı bulunamadı. Yeni uygun bağışçı kaydolursa otomatik olarak
-            bildirim gönderilecek.
+            {t("requestDetail.noDonors")}
           </div>
         )}
 
@@ -238,8 +278,12 @@ export default function RequestDetail() {
               data-testid="match-summary"
               className="mb-4 rounded-xl bg-muted/60 px-4 py-2.5 text-sm font-medium text-foreground"
             >
-              {summary.notified} kişiye bildirim gitti · {summary.accepted} kabul ·{" "}
-              {summary.declined} ret · {summary.pending} sırada bekliyor
+              {t("requestDetail.summary", {
+                notified: formatNumber(summary.notified),
+                accepted: formatNumber(summary.accepted),
+                declined: formatNumber(summary.declined),
+                pending: formatNumber(summary.pending),
+              })}
             </p>
 
             <div className="space-y-4">
@@ -268,11 +312,4 @@ function DetailItem({ label, value }: { label: string; value: string }) {
       <p className="text-base font-semibold">{value}</p>
     </div>
   );
-}
-
-function formatDate(value: string): string {
-  return new Intl.DateTimeFormat("tr-TR", {
-    dateStyle: "long",
-    timeStyle: "short",
-  }).format(new Date(value));
 }

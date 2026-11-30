@@ -14,6 +14,7 @@ import { getApiErrorInfo, resolveTranslatableError, type TranslatableError } fro
 import { useAuth } from "@/context/AuthContext";
 import { buildRegisterInput } from "./registerUtils";
 import { useTranslation } from "react-i18next";
+import { formatCoordinates } from "@/i18n/format";
 
 /** Maps known Turkish validation messages from buildRegisterInput to register.* translation keys. */
 const VALIDATION_KEY_MAP: Record<string, string> = {
@@ -339,8 +340,9 @@ export default function Register() {
 
             {selectedLocation && (
               <p className="rounded-lg bg-muted/50 p-3 text-sm">
-                {t("register.selectedCoordinates")} {selectedLocation.latitude.toFixed(6)},{" "}
-                {selectedLocation.longitude.toFixed(6)}
+                {t("register.selectedCoordinates")}{" "}
+                {formatCoordinates(selectedLocation.latitude, 6)} ·{" "}
+                {formatCoordinates(selectedLocation.longitude, 6)}
               </p>
             )}
           </>

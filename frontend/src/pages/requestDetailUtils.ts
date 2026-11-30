@@ -38,13 +38,4 @@ export function summarizeMatches(matches: readonly MatchDto[]): MatchSummary {
   return { notified, accepted, declined, pending };
 }
 
-/**
- * ISO tarih metnini tr-TR saat biçimine (HH:MM) çevirir.
- */
-export function formatNotificationTime(isoDate: string): string {
-  return new Intl.DateTimeFormat("tr-TR", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(new Date(isoDate));
-}
+export { formatTime as formatNotificationTime } from "@/i18n/format";

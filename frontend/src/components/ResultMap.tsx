@@ -2,15 +2,12 @@ import { useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Circle, MapContainer, Marker, Polyline, Popup, TileLayer, useMap } from "react-leaflet";
 import L from "leaflet";
-import {
-  BLOOD_TYPE_LABELS,
-  URGENCY_LABELS,
-  type BloodType,
-  type RouteResponse,
-  type Urgency,
-} from "@bdm/shared";
+import type { RouteResponse } from "@bdm/shared";
+import { useTranslation } from "react-i18next";
 import { MapPin, Navigation, ShieldAlert, Users } from "lucide-react";
 import { apiClient } from "@/api/client";
+import { formatKm, formatNumber } from "@/i18n/format";
+import MapZoomControl from "./MapZoomControl";
 
 export interface ResultMapDonor {
   id: string;
@@ -145,6 +142,7 @@ function MapResizeObserver() {
 }
 
 function DonorRoute({ request, match }: { request: ResultMapRequest; match: ResultMapMatch }) {
+  const { t } = useTranslation();
   const { donor } = match;
   const { data, isError } = useQuery({
     queryKey: [
@@ -184,8 +182,10 @@ function DonorRoute({ request, match }: { request: ResultMapRequest; match: Resu
     >
       <Popup>
         {route
-          ? `${route.distanceKm.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} km · ${route.durationMin} dk`
-          : "Yol rotası alınamadı"}
+          ? `${formatKm(route.distanceKm)} · ${t("resultMap.minutes", {
+              count: formatNumber(route.durationMin),
+            })}`
+          : t("resultMap.routeUnavailable")}
       </Popup>
     </Polyline>
   );
@@ -203,6 +203,7 @@ export default function ResultMap({
   height = "420px",
   className = "",
 }: ResultMapProps) {
+  const { t } = useTranslation();
   const requestPosition: [number, number] = [request.latitude, request.longitude];
   const radiusMeters = request.searchRadiusKm * 1000;
 
@@ -213,7 +214,7 @@ export default function ResultMap({
       {/* Harita Başlığı */}
       <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-5 py-3">
         <MapPin className="h-5 w-5 text-red-600" />
-        <h3 className="font-semibold text-foreground">Eşleştirme Sonuç Haritası</h3>
+        <h3 className="font-semibold text-foreground">{t("resultMap.title")}</h3>
       </div>
 
       {/* Harita Kapsayıcısı */}
@@ -221,12 +222,14 @@ export default function ResultMap({
         <MapContainer
           center={requestPosition}
           zoom={12}
+          zoomControl={false}
           scrollWheelZoom={false}
           style={{ width: "100%", height: "100%" }}
           className="z-0"
         >
+          <MapZoomControl />
           <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları'
+            attribution={`&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> ${t("resultMap.contributors")}`}
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
 
@@ -253,7 +256,7 @@ export default function ResultMap({
           />
 
           {/* Talep / Hastane İşaretçisi (Kırmızı) */}
-          <Marker position={requestPosition} icon={createRequestPin()}>
+          <Marker position={requestPosition} icon={createRequestPin()} title={request.hospitalName}>
             <Popup>
               <div className="space-y-1 p-1 text-xs">
                 <div className="flex items-center gap-1 font-bold text-red-600">
@@ -261,16 +264,23 @@ export default function ResultMap({
                   <span>{request.hospitalName}</span>
                 </div>
                 <p>
-                  <strong>İhtiyaç:</strong>{" "}
-                  {BLOOD_TYPE_LABELS[request.patientBloodType as BloodType] ??
-                    request.patientBloodType}{" "}
-                  · {request.unitsNeeded} ünite
+                  <strong>{t("resultMap.need")}</strong>{" "}
+                  {t(`enums.bloodType.${request.patientBloodType}`, {
+                    defaultValue: request.patientBloodType,
+                  })}{" "}
+                  ·{" "}
+                  {t("requestDetail.units", {
+                    count: request.unitsNeeded,
+                    units: formatNumber(request.unitsNeeded),
+                  })}
                 </p>
                 <p>
-                  <strong>Aciliyet:</strong>{" "}
-                  {URGENCY_LABELS[request.urgency as Urgency] ?? request.urgency}
+                  <strong>{t("resultMap.urgency")}</strong>{" "}
+                  {t(`enums.urgency.${request.urgency}`, { defaultValue: request.urgency })}
                 </p>
-                <p className="text-muted-foreground">Arama Yarıçapı: {request.searchRadiusKm} km</p>
+                <p className="text-muted-foreground">
+                  {t("resultMap.searchRadius")} {formatKm(request.searchRadiusKm)}
+                </p>
               </div>
             </Popup>
           </Marker>
@@ -281,39 +291,36 @@ export default function ResultMap({
               key={match.id}
               position={[match.donor.latitude, match.donor.longitude]}
               icon={createDonorPin(match.rank, match.status)}
+              title={match.donor.name}
             >
               <Popup>
                 <div className="space-y-1 p-1 text-xs">
                   <div className="flex items-center gap-1.5 font-bold text-blue-600">
                     <Users className="h-4 w-4" />
                     <span>
-                      #{match.rank} {match.donor.name}
+                      #{formatNumber(match.rank)} {match.donor.name}
                     </span>
                   </div>
                   <p>
-                    <strong>Kan Grubu:</strong>{" "}
-                    {BLOOD_TYPE_LABELS[match.donor.bloodType as BloodType] ?? match.donor.bloodType}
+                    <strong>{t("matchCard.bloodType")}</strong>{" "}
+                    {t(`enums.bloodType.${match.donor.bloodType}`, {
+                      defaultValue: match.donor.bloodType,
+                    })}
                   </p>
 
                   {match.roadDistanceKm !== null ? (
                     <p className="flex items-center gap-1 font-semibold text-emerald-700">
                       <Navigation className="h-3 w-3" />
                       <span>
-                        Yol:{" "}
-                        {match.roadDistanceKm.toLocaleString("tr-TR", {
-                          maximumFractionDigits: 1,
-                        })}{" "}
-                        km
-                        {match.roadDurationMin !== null ? ` (~${match.roadDurationMin} dk)` : ""}
+                        {t("resultMap.road")} {formatKm(match.roadDistanceKm)}
+                        {match.roadDurationMin !== null &&
+                          ` (~${t("resultMap.minutes", { count: formatNumber(match.roadDurationMin) })})`}
                       </span>
                     </p>
                   ) : (
                     <p>
-                      <strong>Kuş Uçuşu:</strong>{" "}
-                      {match.distanceKm.toLocaleString("tr-TR", {
-                        maximumFractionDigits: 1,
-                      })}{" "}
-                      km
+                      <strong>{t("resultMap.straightDistance")}</strong>{" "}
+                      {formatKm(match.distanceKm)}
                     </p>
                   )}
                 </div>
@@ -327,22 +334,22 @@ export default function ResultMap({
       <div className="flex flex-wrap items-center gap-4 border-t border-border bg-muted/40 px-5 py-3 text-xs font-medium text-muted-foreground">
         <div className="flex items-center gap-1.5">
           <span className="h-3 w-3 rounded-full bg-red-600 ring-2 ring-red-200" />
-          <span>Talep ({request.hospitalName})</span>
+          <span>{t("resultMap.request", { name: request.hospitalName })}</span>
         </div>
 
         <div className="flex items-center gap-1.5">
           <span className="h-3 w-3 rounded-full bg-blue-600 ring-2 ring-blue-200" />
-          <span>Bağışçılar ({matches.length})</span>
+          <span>{t("resultMap.donors", { count: formatNumber(matches.length) })}</span>
         </div>
 
         <div className="flex items-center gap-1.5">
           <span className="h-3 w-3 rounded-full bg-green-600 ring-2 ring-green-200" />
-          <span>Kabul etti</span>
+          <span>{t("resultMap.accepted")}</span>
         </div>
 
         <div className="flex items-center gap-1.5">
           <span className="inline-block h-3 w-3 rounded-full border border-dashed border-red-500 bg-red-500/20" />
-          <span>Yarıçap ({request.searchRadiusKm} km)</span>
+          <span>{t("resultMap.radius", { distance: formatNumber(request.searchRadiusKm) })}</span>
         </div>
       </div>
     </div>

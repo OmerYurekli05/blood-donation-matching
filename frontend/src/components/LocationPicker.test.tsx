@@ -22,6 +22,7 @@ vi.mock("react-leaflet", () => ({
     </div>
   ),
   TileLayer: () => <div data-testid="tile-layer" />,
+  ZoomControl: () => null,
   Marker: ({ children, position }: { children?: React.ReactNode; position?: unknown }) => (
     <div data-testid="marker" data-position={JSON.stringify(position)}>
       {children}

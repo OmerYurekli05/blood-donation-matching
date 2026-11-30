@@ -1,20 +1,16 @@
 import { useState } from "react";
-import {
-  BLOOD_TYPE_LABELS,
-  REQUEST_STATUS_LABELS,
-  REQUEST_STATUSES,
-  URGENCY_LABELS,
-  type AdminRequestDto,
-  type RequestStatus,
-} from "@bdm/shared";
+import { useTranslation } from "react-i18next";
+import { REQUEST_STATUSES, type AdminRequestDto, type RequestStatus } from "@bdm/shared";
 import { useAdminRequests, useDeleteRequest } from "@/api/admin";
-import { getApiErrorMessage } from "@/api/errors";
+import { getApiErrorInfo, resolveTranslatableError } from "@/api/errors";
+import { formatNumber } from "@/i18n/format";
 import Pagination from "@/components/admin/Pagination";
 import QueryState from "@/components/admin/QueryState";
 import { formatDate } from "@/components/admin/format";
 
 // "Talepler" sekmesi: durum süzgeçli, sayfalı talep tablosu ve sahte talebi silme.
 export default function AdminRequests() {
+  const { t } = useTranslation();
   const [status, setStatus] = useState<RequestStatus | undefined>(undefined);
   const [page, setPage] = useState(1);
   const { data, isPending, error, refetch } = useAdminRequests({ status, page });
@@ -26,9 +22,10 @@ export default function AdminRequests() {
   }
 
   function confirmAndDelete(request: AdminRequestDto) {
-    const question =
-      `"${request.hospitalName}" talebi ve ${request.matchCount} eşleşmesi kalıcı olarak silinsin mi? ` +
-      "Bu işlem geri alınamaz.";
+    const question = t("admin.confirmDelete", {
+      hospital: request.hospitalName,
+      matches: formatNumber(request.matchCount),
+    });
     if (!window.confirm(question)) {
       return;
     }
@@ -45,16 +42,16 @@ export default function AdminRequests() {
   return (
     <div className="space-y-4">
       <label className="flex items-center gap-2 text-sm">
-        Durum:
+        {t("admin.statusFilter")}
         <select
           value={status ?? ""}
           onChange={(event) => changeStatus(event.target.value)}
           className="min-h-[44px] rounded-lg border border-border bg-background px-3"
         >
-          <option value="">Tümü</option>
+          <option value="">{t("admin.all")}</option>
           {REQUEST_STATUSES.map((s) => (
             <option key={s} value={s}>
-              {REQUEST_STATUS_LABELS[s]}
+              {t(`enums.requestStatus.${s}`)}
             </option>
           ))}
         </select>
@@ -62,7 +59,7 @@ export default function AdminRequests() {
 
       {deleteRequest.isError && (
         <p role="alert" className="text-sm text-red-600">
-          {getApiErrorMessage(deleteRequest.error)}
+          {resolveTranslatableError(getApiErrorInfo(deleteRequest.error), t)}
         </p>
       )}
 
@@ -70,7 +67,7 @@ export default function AdminRequests() {
         <QueryState
           isPending={isPending}
           error={error}
-          loadingText="Talepler yükleniyor..."
+          loadingText={t("admin.requestsLoading")}
           onRetry={() => void refetch()}
         />
       ) : (
@@ -79,16 +76,16 @@ export default function AdminRequests() {
             <table className="w-full min-w-[820px] text-left text-sm">
               <thead className="bg-muted/50">
                 <tr>
-                  <th className="px-3 py-2">Hastane</th>
-                  <th className="px-3 py-2">Kan grubu</th>
-                  <th className="px-3 py-2">Ünite</th>
-                  <th className="px-3 py-2">Aciliyet</th>
-                  <th className="px-3 py-2">Durum</th>
-                  <th className="px-3 py-2">Eşleşme</th>
-                  <th className="px-3 py-2">Talep eden</th>
-                  <th className="px-3 py-2">Tarih</th>
+                  <th className="px-3 py-2">{t("admin.hospital")}</th>
+                  <th className="px-3 py-2">{t("admin.bloodType")}</th>
+                  <th className="px-3 py-2">{t("admin.units")}</th>
+                  <th className="px-3 py-2">{t("admin.urgency")}</th>
+                  <th className="px-3 py-2">{t("admin.status")}</th>
+                  <th className="px-3 py-2">{t("admin.matches")}</th>
+                  <th className="px-3 py-2">{t("admin.requester")}</th>
+                  <th className="px-3 py-2">{t("admin.date")}</th>
                   <th className="px-3 py-2">
-                    <span className="sr-only">İşlem</span>
+                    <span className="sr-only">{t("admin.action")}</span>
                   </th>
                 </tr>
               </thead>
@@ -96,11 +93,13 @@ export default function AdminRequests() {
                 {data.items.map((request) => (
                   <tr key={request.id} className="border-t border-border">
                     <td className="px-3 py-2 font-medium">{request.hospitalName}</td>
-                    <td className="px-3 py-2">{BLOOD_TYPE_LABELS[request.patientBloodType]}</td>
-                    <td className="px-3 py-2">{request.unitsNeeded}</td>
-                    <td className="px-3 py-2">{URGENCY_LABELS[request.urgency]}</td>
-                    <td className="px-3 py-2">{REQUEST_STATUS_LABELS[request.status]}</td>
-                    <td className="px-3 py-2">{request.matchCount}</td>
+                    <td className="px-3 py-2">
+                      {t(`enums.bloodType.${request.patientBloodType}`)}
+                    </td>
+                    <td className="px-3 py-2">{formatNumber(request.unitsNeeded)}</td>
+                    <td className="px-3 py-2">{t(`enums.urgency.${request.urgency}`)}</td>
+                    <td className="px-3 py-2">{t(`enums.requestStatus.${request.status}`)}</td>
+                    <td className="px-3 py-2">{formatNumber(request.matchCount)}</td>
                     <td className="px-3 py-2">{request.requester.name}</td>
                     <td className="px-3 py-2">{formatDate(request.createdAt)}</td>
                     <td className="px-3 py-2 text-right">
@@ -108,10 +107,10 @@ export default function AdminRequests() {
                         type="button"
                         disabled={deleteRequest.isPending}
                         onClick={() => confirmAndDelete(request)}
-                        aria-label={`${request.hospitalName} talebini sil`}
+                        aria-label={t("admin.deleteLabel", { hospital: request.hospitalName })}
                         className="min-h-[36px] rounded-lg bg-red-600 px-3 py-1.5 text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        Sil
+                        {t("admin.delete")}
                       </button>
                     </td>
                   </tr>
@@ -119,7 +118,7 @@ export default function AdminRequests() {
               </tbody>
             </table>
             {data.items.length === 0 && (
-              <p className="p-4 text-muted-foreground">Bu süzgece uyan talep yok.</p>
+              <p className="p-4 text-muted-foreground">{t("admin.requestsEmpty")}</p>
             )}
           </div>
           <Pagination page={page} pages={data.pages} total={data.total} onPageChange={setPage} />

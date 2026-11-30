@@ -3,9 +3,7 @@ import { useNavigate } from "react-router";
 import { useMutation } from "@tanstack/react-query";
 import {
   BLOOD_TYPES,
-  BLOOD_TYPE_LABELS,
   URGENCIES,
-  URGENCY_LABELS,
   type BloodType,
   type CreateRequestInput,
   type Urgency,
@@ -13,10 +11,13 @@ import {
 import type { BloodRequestResponse } from "@bdm/shared";
 import LocationPicker, { type Coordinates } from "@/components/LocationPicker";
 import { apiClient } from "@/api/client";
-import { getApiErrorMessage } from "@/api/errors";
+import { getApiErrorInfo, resolveTranslatableError, type TranslatableError } from "@/api/errors";
+import { useTranslation } from "react-i18next";
+import { formatCoordinates } from "@/i18n/format";
 import { buildCreateRequestInput } from "./createRequestUtils";
 
 export default function CreateRequest() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const [patientBloodType, setPatientBloodType] = useState<BloodType>("A_POS");
@@ -24,7 +25,7 @@ export default function CreateRequest() {
   const [hospitalName, setHospitalName] = useState("");
   const [urgency, setUrgency] = useState<Urgency>("critical");
   const [hospitalLocation, setHospitalLocation] = useState<Coordinates | null>(null);
-  const [validationError, setValidationError] = useState("");
+  const [validationError, setValidationError] = useState<TranslatableError | null>(null);
 
   const createMutation = useMutation({
     mutationFn: async (data: CreateRequestInput) => {
@@ -38,7 +39,7 @@ export default function CreateRequest() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setValidationError("");
+    setValidationError(null);
 
     const result = buildCreateRequestInput({
       patientBloodType,
@@ -49,7 +50,7 @@ export default function CreateRequest() {
     });
 
     if (!result.success) {
-      setValidationError(result.error);
+      setValidationError({ type: "validation", key: result.errorKey, fallback: result.error });
       return;
     }
 
@@ -60,11 +61,9 @@ export default function CreateRequest() {
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6">
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-          Acil Kan Talebi Oluştur
+          {t("createRequest.title")}
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Hasta için acil kan talebi oluşturun ve en yakın uyumlu bağışçıları bulun.
-        </p>
+        <p className="mt-1 text-sm text-muted-foreground">{t("createRequest.description")}</p>
       </div>
 
       <form
@@ -75,7 +74,7 @@ export default function CreateRequest() {
           {/* Hasta Kan Grubu */}
           <div className="space-y-2">
             <label htmlFor="patientBloodType" className="block text-sm font-medium">
-              Hasta Kan Grubu *
+              {t("createRequest.bloodType")}
             </label>
             <select
               id="patientBloodType"
@@ -85,7 +84,7 @@ export default function CreateRequest() {
             >
               {BLOOD_TYPES.map((type) => (
                 <option key={type} value={type}>
-                  {BLOOD_TYPE_LABELS[type]}
+                  {t(`enums.bloodType.${type}`)}
                 </option>
               ))}
             </select>
@@ -94,7 +93,7 @@ export default function CreateRequest() {
           {/* Gereken Ünite */}
           <div className="space-y-2">
             <label htmlFor="unitsNeeded" className="block text-sm font-medium">
-              Gereken Ünite *
+              {t("createRequest.units")}
             </label>
             <input
               id="unitsNeeded"
@@ -112,7 +111,7 @@ export default function CreateRequest() {
           {/* Hastane Adı */}
           <div className="space-y-2 sm:col-span-2">
             <label htmlFor="hospitalName" className="block text-sm font-medium">
-              Hastane Adı *
+              {t("createRequest.hospital")}
             </label>
             <input
               id="hospitalName"
@@ -123,14 +122,14 @@ export default function CreateRequest() {
               minLength={2}
               maxLength={150}
               className="w-full rounded-lg border border-input bg-background p-3 min-h-[44px] text-base"
-              placeholder="Örn: Balcalı Hastanesi"
+              placeholder={t("createRequest.hospitalPlaceholder")}
             />
           </div>
 
           {/* Aciliyet */}
           <div className="space-y-2 sm:col-span-2">
             <label htmlFor="urgency" className="block text-sm font-medium">
-              Aciliyet *
+              {t("createRequest.urgency")}
             </label>
             <select
               id="urgency"
@@ -140,7 +139,7 @@ export default function CreateRequest() {
             >
               {URGENCIES.map((u) => (
                 <option key={u} value={u}>
-                  {URGENCY_LABELS[u]}
+                  {t(`enums.urgency.${u}`)}
                 </option>
               ))}
             </select>
@@ -151,8 +150,8 @@ export default function CreateRequest() {
         <LocationPicker
           value={hospitalLocation}
           onChange={setHospitalLocation}
-          label="Hastane / Talep Konumu *"
-          helperText="Kanın ulaştırılacağı hastanenin veya kliniğin konumunu haritadan seçin."
+          label={t("createRequest.location")}
+          helperText={t("createRequest.locationHelp")}
           pinColor="#dc2626"
           height="300px"
           className="[&_[data-testid=map-container]]:md:!h-[400px]"
@@ -160,9 +159,10 @@ export default function CreateRequest() {
 
         {hospitalLocation && (
           <div className="mt-4 p-3 bg-muted/50 rounded-lg text-sm flex flex-wrap items-center justify-between gap-2">
-            <span className="text-muted-foreground">Seçilen Hastane Konumu:</span>
+            <span className="text-muted-foreground">{t("createRequest.selectedLocation")}</span>
             <span className="font-mono font-medium text-foreground break-all">
-              {hospitalLocation.latitude.toFixed(6)}, {hospitalLocation.longitude.toFixed(6)}
+              {formatCoordinates(hospitalLocation.latitude, 6)} ·{" "}
+              {formatCoordinates(hospitalLocation.longitude, 6)}
             </span>
           </div>
         )}
@@ -170,14 +170,14 @@ export default function CreateRequest() {
         {/* Doğrulama hatası */}
         {validationError && (
           <p role="alert" className="text-sm text-red-600">
-            {validationError}
+            {t(`createRequest.${validationError.key}`, { defaultValue: validationError.fallback })}
           </p>
         )}
 
         {/* Sunucu hatası */}
         {createMutation.isError && (
           <p role="alert" className="text-sm text-red-600">
-            {getApiErrorMessage(createMutation.error)}
+            {resolveTranslatableError(getApiErrorInfo(createMutation.error), t)}
           </p>
         )}
 
@@ -186,7 +186,7 @@ export default function CreateRequest() {
           disabled={createMutation.isPending}
           className="w-full rounded-lg bg-red-600 px-5 py-3 font-semibold text-white hover:bg-red-700 disabled:opacity-50 min-h-[44px] text-base"
         >
-          {createMutation.isPending ? "Oluşturuluyor..." : "Talep Oluştur"}
+          {t(createMutation.isPending ? "createRequest.submitting" : "createRequest.submit")}
         </button>
       </form>
     </div>

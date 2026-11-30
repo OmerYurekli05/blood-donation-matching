@@ -1,4 +1,5 @@
-import { MATCH_STATUS_LABELS, type MatchStatus } from "@bdm/shared";
+import type { MatchStatus } from "@bdm/shared";
+import { useTranslation } from "react-i18next";
 
 const STATUS_STYLE: Record<MatchStatus, string> = {
   pending: "border-slate-200 bg-slate-100 text-slate-700",
@@ -14,12 +15,14 @@ export interface MatchStatusBadgeProps {
 }
 
 export default function MatchStatusBadge({ status }: MatchStatusBadgeProps) {
+  const { t } = useTranslation();
+
   return (
     <span
       data-status={status}
       className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLE[status]}`}
     >
-      {MATCH_STATUS_LABELS[status]}
+      {t(`enums.matchStatus.${status}`)}
     </span>
   );
 }
