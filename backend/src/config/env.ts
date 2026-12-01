@@ -31,12 +31,17 @@ export const envSchema = z
     SMTP_USER: z.string().optional(),
     SMTP_PASS: z.string().optional(),
     SMTP_FROM: z.string().optional(),
+    // "send": e-posta gönderilir (SMTP_USER/SMTP_PASS doluysa o sunucu, değilse Ethereal deneme kutusu).
+    // "log": e-posta gönderilmez, yalnızca sunucu günlüğüne yazılır. SMTP portları kapalı olan
+    // ortamlar içindir (Render ücretsiz planı, X3); eşleşmeler yine "notified" olur.
+    EMAIL_MODE: z.enum(["send", "log"]).default("send"),
     OSRM_URL: z.url().default("https://router.project-osrm.org"),
     // Yalnızca vekil sunucu arkasında (Render) "true" yapılır; bkz. app.ts.
     TRUST_PROXY: z.stringbool().default(false),
   })
   .superRefine((data, ctx) => {
-    if (data.NODE_ENV === "production") {
+    // Günlük modunda e-posta gönderilmediği için SMTP bilgisi gerekmez.
+    if (data.NODE_ENV === "production" && data.EMAIL_MODE === "send") {
       if (!data.SMTP_USER?.trim()) {
         ctx.addIssue({
           code: "custom",

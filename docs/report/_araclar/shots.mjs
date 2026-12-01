@@ -88,6 +88,13 @@ async function respond(rank, answer) {
 const accepted = await respond(1, "accept");
 const declined = await respond(3, "decline");
 
+// 2. sıradaki bağışçı yanıt vermedi: panelinde kabul / ret butonları görünür (F9)
+const waitingMatch = m1.matches.find((m) => m.rank === 2);
+const waiting = {
+  token: await login(emailOf[waitingMatch.donor.name]),
+  name: waitingMatch.donor.name,
+};
+
 const R2 = (
   await api("POST", "/requests", {
     token: requester,
@@ -166,6 +173,16 @@ await withBrowser(async (p) => {
   await p.goto(WEB + "/respond?result=accepted&hospital=" + encodeURIComponent(R1.hospitalName));
   await p.shot(out("f_respond.png"));
 
+  // E-postadaki bağlantının açtığı onay sayfası (#127). Görüntü için örnek token yeterli;
+  // durum yalnızca butona basılınca değişir.
+  await p.goto(
+    WEB +
+      "/respond/confirm?token=ornek&answer=accept&hospital=" +
+      encodeURIComponent(R1.hospitalName),
+  );
+  await p.idle(800);
+  await p.shot(out("f_respond_confirm.png"));
+
   // Talep eden
   await asUser(requester);
   await p.goto(WEB + "/requests/new");
@@ -200,12 +217,27 @@ await withBrowser(async (p) => {
   await p.idle(3000);
   await p.shot(out("f_donor.png"), { fullPage: true });
 
+  // Bağışçı (henüz yanıt vermemiş): gelen talepte kabul / ret butonları (F9)
+  await asUser(waiting.token);
+  await p.goto(WEB + "/donor");
+  await p.waitText("Gelen Talepler");
+  await p.idle(3000);
+  await p.shot(out("f_donor_incoming.png"), { fullPage: true });
+
   // Yönetici
   await asUser(admin);
   await p.goto(WEB + "/admin");
   await p.waitText("Yönetim Paneli");
   await p.idle(2500);
   await p.shot(out("f_admin.png"), { fullPage: true });
+
+  // İngilizce arayüz (I18N): dil seçimi localStorage'da "bdm.lang"
+  await asUser(requester);
+  await p.eval(`localStorage.setItem("bdm.lang", "en")`);
+  await p.goto(WEB + `/requests/${R1.id}`);
+  await p.idle(4000);
+  await p.shot(out("f_request_detail_en.png"), { fullPage: true });
+  await p.eval(`localStorage.setItem("bdm.lang", "tr")`); // sonraki ekranlar yine Türkçe
 
   // Mobil
   await asUser(null);

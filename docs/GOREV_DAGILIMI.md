@@ -240,6 +240,8 @@ Her görevin GitHub'da bir issue'su var; issue'larda yapılacaklar, kabul ölç�
 
 Tamamlananlar: B4 giriş/JWT ([#34](https://github.com/OmerYurekli05/blood-donation-matching/issues/34)) ve B15 eşleşme durumu ([#35](https://github.com/OmerYurekli05/blood-donation-matching/issues/35)), ikisi de Ömer.
 
+**Durum (1 Aralık):** Deniz, Eda ve Barış'ın bütün final issue'ları kapandı ve `main`'e birleşti (son PR #128). Son kontrolde (T3) 483 test geçti, sistem uçtan uca denendi. Açık kalanlar: [#129](https://github.com/OmerYurekli05/blood-donation-matching/issues/129) bağışçı panelinin çevirisi (Deniz, 6 Aralık) ve X3 yayını (Ömer). X3'ün kodu hazır: Render ücretsiz planında SMTP kapalı olduğu için API `EMAIL_MODE=log` ile çalışır ([docs/YAYIN.md](YAYIN.md)); yayına alma, ücretsiz veritabanının 30 günlük süresi sunumu kapsasın diye sunum tarihine yakın yapılacak.
+
 **Final raporu (29 Kasım):** taslak hazır, `docs/report/CEN317_Final_Report_49_taslak.md` kaynağından `docs/report/_araclar/build_final.py` ile üretiliyor (`.docx` ve `.pdf`). Henüz bitmemiş görevlerin yerleri sarı yer tutucuyla bırakıldı; liste taslağın sonundaki "BEKLEYENLER" bölümünde. Görevler birleştikçe doldurulur, 6 Aralık'tan sonra rapor tamamlanır.
 
 ### Yük özeti
