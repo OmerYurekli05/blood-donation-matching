@@ -277,7 +277,9 @@ def code_tables(key, lines, splits, colour=True):
             part = part[:-1]
         if not part:
             continue
-        trpr = "<w:trPr><w:cantSplit/></w:trPr>" if k > 0 else ""
+        # cantSplit kullanılmaz: sayfadan uzun bir parça bütünüyle sonraki sayfaya itilir ve boş sayfa kalır.
+        # Kısa kuyruklar next_split'teki MIN_TAIL kuralıyla zaten önlenir.
+        trpr = ""
         cell, block = [], False
         for l in part:
             st = l.strip()
@@ -304,7 +306,7 @@ def extract(path, names):
     blocks = []
     for name in names:
         start = next(
-            (i for i, l in enumerate(src) if re.match(rf"^export (?:async )?(?:function|const) {re.escape(name)}\b", l)),
+            (i for i, l in enumerate(src) if re.match(rf"^(?:export )?(?:async )?(?:function|const) {re.escape(name)}\b", l)),
             None,
         )
         if start is None:
@@ -510,7 +512,8 @@ def build(state, teslim):
                 first_h1 = False
                 toc.append((text, pg("h:" + text), 0, True))
             else:
-                main.append(heading(text))
+                # Ek B ve Ek C yeni sayfadan başlar (Ek A, APPENDICES başlığıyla birlikte zaten yeni sayfada)
+                main.append(heading(text, page_break=text.startswith(("Appendix B", "Appendix C"))))
                 toc.append((text, pg("h:" + text), level - 1 if not text.startswith("Appendix") else 1, False))
         elif kind == "p":
             if section == "REFERENCES":
