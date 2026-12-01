@@ -329,3 +329,15 @@ Uygulamanın internetteki sürümü Render'dadır; `main`'e birleşen her deği�
 ## Antigravity sorun çıkarırsa
 
 Repo editörden bağımsızdır. Antigravity'de bir sorun yaşarsan aynı klasörü VS Code (https://code.visualstudio.com) ile açabilirsin. Git komutları aynı kalır.
+
+## Mesafe deneyi (M9)
+
+OSRM ile Haversine karşılaştırmasını yeniden ölçmek için repo kökünde çalıştır:
+
+```powershell
+npm run experiment:distance -w @bdm/backend
+```
+
+Betik elle çalıştırılır ve veritabanı gerektirmez. Varsayılan olarak genel OSRM sunucusuna bağlanır. Başka bir OSRM sunucusu kullanmak için terminalde `OSRM_URL` ayarlanabilir. İstekler sırayla ve aralarında en az 1100 ms olacak şekilde gönderilir.
+
+Komut, [CSV ham verisini](report/final/mesafe-deneyi.csv) ve [rapor özetini](report/final/mesafe-deneyi.md) yeniden yazar. Ölçüm tarihi ve sunucu gecikmesi her çalıştırmada değişebilir.

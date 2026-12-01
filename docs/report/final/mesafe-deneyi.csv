@@ -1,0 +1,161 @@
+hospital,osm_object,donor_id,haversine_km,road_km,road_to_haversine,osrm_elapsed_ms,osrm_status
+"Ç.Ü. Balcalı Hastanesi",way/401149826,D01,1.120881,2.19,1.953820,459.76,ok
+"Ç.Ü. Balcalı Hastanesi",way/401149826,D02,1.730260,3.80,2.196202,459.76,ok
+"Ç.Ü. Balcalı Hastanesi",way/401149826,D03,1.678261,3.84,2.288083,459.76,ok
+"Ç.Ü. Balcalı Hastanesi",way/401149826,D04,2.382623,7.29,3.059653,459.76,ok
+"Ç.Ü. Balcalı Hastanesi",way/401149826,D05,6.201617,11.46,1.847905,459.76,ok
+"Ç.Ü. Balcalı Hastanesi",way/401149826,D06,3.821563,7.82,2.046283,459.76,ok
+"Ç.Ü. Balcalı Hastanesi",way/401149826,D07,4.930882,6.31,1.279690,459.76,ok
+"Ç.Ü. Balcalı Hastanesi",way/401149826,D08,4.831362,6.46,1.337097,459.76,ok
+"Ç.Ü. Balcalı Hastanesi",way/401149826,D09,7.445543,12.10,1.625133,459.76,ok
+"Ç.Ü. Balcalı Hastanesi",way/401149826,D10,7.869942,9.09,1.155028,459.76,ok
+"Ç.Ü. Balcalı Hastanesi",way/401149826,D11,7.897289,10.89,1.378954,459.76,ok
+"Ç.Ü. Balcalı Hastanesi",way/401149826,D12,6.800173,8.46,1.244086,459.76,ok
+"Ç.Ü. Balcalı Hastanesi",way/401149826,D13,9.302249,12.87,1.383536,459.76,ok
+"Ç.Ü. Balcalı Hastanesi",way/401149826,D14,10.656527,16.48,1.546470,459.76,ok
+"Ç.Ü. Balcalı Hastanesi",way/401149826,D15,8.139957,14.37,1.765366,459.76,ok
+"Ç.Ü. Balcalı Hastanesi",way/401149826,D16,22.711436,30.59,1.346899,459.76,ok
+"Ç.Ü. Balcalı Hastanesi",way/401149826,D17,24.397755,32.76,1.342746,459.76,ok
+"Ç.Ü. Balcalı Hastanesi",way/401149826,D18,34.867196,52.99,1.519767,459.76,ok
+"Ç.Ü. Balcalı Hastanesi",way/401149826,D19,44.534818,55.00,1.234989,459.76,ok
+"Ç.Ü. Balcalı Hastanesi",way/401149826,D20,40.076740,51.42,1.283038,459.76,ok
+"Adana Şehir Hastanesi",way/330200468,D01,3.021988,6.45,2.134357,96.27,ok
+"Adana Şehir Hastanesi",way/330200468,D02,5.005043,8.25,1.648337,96.27,ok
+"Adana Şehir Hastanesi",way/330200468,D03,3.407619,5.09,1.493712,96.27,ok
+"Adana Şehir Hastanesi",way/330200468,D04,4.150414,11.74,2.828633,96.27,ok
+"Adana Şehir Hastanesi",way/330200468,D05,5.240197,10.10,1.927408,96.27,ok
+"Adana Şehir Hastanesi",way/330200468,D06,3.775607,6.46,1.710983,96.27,ok
+"Adana Şehir Hastanesi",way/330200468,D07,1.981672,4.94,2.492844,96.27,ok
+"Adana Şehir Hastanesi",way/330200468,D08,3.204521,5.10,1.591502,96.27,ok
+"Adana Şehir Hastanesi",way/330200468,D09,6.496553,10.74,1.653184,96.27,ok
+"Adana Şehir Hastanesi",way/330200468,D10,4.586124,8.51,1.855597,96.27,ok
+"Adana Şehir Hastanesi",way/330200468,D11,5.092690,7.23,1.419682,96.27,ok
+"Adana Şehir Hastanesi",way/330200468,D12,3.815876,7.10,1.860647,96.27,ok
+"Adana Şehir Hastanesi",way/330200468,D13,6.873961,9.01,1.310744,96.27,ok
+"Adana Şehir Hastanesi",way/330200468,D14,7.990737,15.26,1.909711,96.27,ok
+"Adana Şehir Hastanesi",way/330200468,D15,7.256542,10.57,1.456617,96.27,ok
+"Adana Şehir Hastanesi",way/330200468,D16,19.418498,29.38,1.512990,96.27,ok
+"Adana Şehir Hastanesi",way/330200468,D17,24.295169,28.02,1.153316,96.27,ok
+"Adana Şehir Hastanesi",way/330200468,D18,36.109605,51.63,1.429813,96.27,ok
+"Adana Şehir Hastanesi",way/330200468,D19,42.482606,53.64,1.262634,96.27,ok
+"Adana Şehir Hastanesi",way/330200468,D20,41.101649,50.05,1.217713,96.27,ok
+"Seyhan Devlet Hastanesi",way/199748600,D01,4.812364,9.27,1.926288,88.85,ok
+"Seyhan Devlet Hastanesi",way/199748600,D02,7.058505,11.06,1.566904,88.85,ok
+"Seyhan Devlet Hastanesi",way/199748600,D03,6.199174,9.25,1.492134,88.85,ok
+"Seyhan Devlet Hastanesi",way/199748600,D04,5.196872,14.55,2.799761,88.85,ok
+"Seyhan Devlet Hastanesi",way/199748600,D05,3.436629,4.82,1.402537,88.85,ok
+"Seyhan Devlet Hastanesi",way/199748600,D06,3.573957,5.12,1.432586,88.85,ok
+"Seyhan Devlet Hastanesi",way/199748600,D07,1.003356,4.31,4.295584,88.85,ok
+"Seyhan Devlet Hastanesi",way/199748600,D08,1.713546,2.62,1.528993,88.85,ok
+"Seyhan Devlet Hastanesi",way/199748600,D09,4.427828,6.72,1.517674,88.85,ok
+"Seyhan Devlet Hastanesi",way/199748600,D10,3.232000,4.38,1.355198,88.85,ok
+"Seyhan Devlet Hastanesi",way/199748600,D11,5.982610,7.58,1.267006,88.85,ok
+"Seyhan Devlet Hastanesi",way/199748600,D12,1.360727,2.38,1.749065,88.85,ok
+"Seyhan Devlet Hastanesi",way/199748600,D13,8.061846,9.26,1.148620,88.85,ok
+"Seyhan Devlet Hastanesi",way/199748600,D14,5.133272,9.54,1.858464,88.85,ok
+"Seyhan Devlet Hastanesi",way/199748600,D15,9.645583,12.09,1.253423,88.85,ok
+"Seyhan Devlet Hastanesi",way/199748600,D16,17.959383,26.54,1.477779,88.85,ok
+"Seyhan Devlet Hastanesi",way/199748600,D17,26.715035,30.95,1.158524,88.85,ok
+"Seyhan Devlet Hastanesi",way/199748600,D18,34.860270,48.66,1.395858,88.85,ok
+"Seyhan Devlet Hastanesi",way/199748600,D19,39.564533,43.75,1.105788,88.85,ok
+"Seyhan Devlet Hastanesi",way/199748600,D20,43.891385,49.61,1.130290,88.85,ok
+"Adana 5 Ocak Devlet Hastanesi",way/1530534703,D01,11.912843,18.72,1.571413,90.11,ok
+"Adana 5 Ocak Devlet Hastanesi",way/1530534703,D02,14.052453,20.52,1.460243,90.11,ok
+"Adana 5 Ocak Devlet Hastanesi",way/1530534703,D03,13.765549,18.71,1.359190,90.11,ok
+"Adana 5 Ocak Devlet Hastanesi",way/1530534703,D04,11.643240,24.01,2.062141,90.11,ok
+"Adana 5 Ocak Devlet Hastanesi",way/1530534703,D05,7.309770,10.92,1.493891,90.11,ok
+"Adana 5 Ocak Devlet Hastanesi",way/1530534703,D06,9.562127,16.06,1.679543,90.11,ok
+"Adana 5 Ocak Devlet Hastanesi",way/1530534703,D07,8.568931,13.41,1.564956,90.11,ok
+"Adana 5 Ocak Devlet Hastanesi",way/1530534703,D08,8.075375,13.52,1.674226,90.11,ok
+"Adana 5 Ocak Devlet Hastanesi",way/1530534703,D09,6.591592,9.30,1.410888,90.11,ok
+"Adana 5 Ocak Devlet Hastanesi",way/1530534703,D10,7.803311,7.98,1.022643,90.11,ok
+"Adana 5 Ocak Devlet Hastanesi",way/1530534703,D11,11.758271,13.42,1.141324,90.11,ok
+"Adana 5 Ocak Devlet Hastanesi",way/1530534703,D12,6.940022,8.15,1.174348,90.11,ok
+"Adana 5 Ocak Devlet Hastanesi",way/1530534703,D13,13.672114,14.54,1.063479,90.11,ok
+"Adana 5 Ocak Devlet Hastanesi",way/1530534703,D14,2.815382,3.18,1.129509,90.11,ok
+"Adana 5 Ocak Devlet Hastanesi",way/1530534703,D15,16.591819,18.42,1.110186,90.11,ok
+"Adana 5 Ocak Devlet Hastanesi",way/1530534703,D16,15.798669,31.11,1.969153,90.11,ok
+"Adana 5 Ocak Devlet Hastanesi",way/1530534703,D17,33.257248,34.27,1.030452,90.11,ok
+"Adana 5 Ocak Devlet Hastanesi",way/1530534703,D18,32.956537,43.71,1.326292,90.11,ok
+"Adana 5 Ocak Devlet Hastanesi",way/1530534703,D19,31.969287,34.66,1.084166,90.11,ok
+"Adana 5 Ocak Devlet Hastanesi",way/1530534703,D20,51.150201,57.76,1.129223,90.11,ok
+"Yüreğir Devlet Hastanesi",way/401152646,D01,4.948126,8.31,1.679424,105.28,ok
+"Yüreğir Devlet Hastanesi",way/401152646,D02,6.806752,10.11,1.485290,105.28,ok
+"Yüreğir Devlet Hastanesi",way/401152646,D03,4.710697,8.30,1.761947,105.28,ok
+"Yüreğir Devlet Hastanesi",way/401152646,D04,6.091812,13.60,2.232505,105.28,ok
+"Yüreğir Devlet Hastanesi",way/401152646,D05,6.439881,10.64,1.652204,105.28,ok
+"Yüreğir Devlet Hastanesi",way/401152646,D06,5.488381,8.50,1.548726,105.28,ok
+"Yüreğir Devlet Hastanesi",way/401152646,D07,2.356730,3.01,1.277193,105.28,ok
+"Yüreğir Devlet Hastanesi",way/401152646,D08,4.381644,6.69,1.526824,105.28,ok
+"Yüreğir Devlet Hastanesi",way/401152646,D09,7.584705,11.28,1.487204,105.28,ok
+"Yüreğir Devlet Hastanesi",way/401152646,D10,3.274132,5.42,1.655401,105.28,ok
+"Yüreğir Devlet Hastanesi",way/401152646,D11,3.197036,6.51,2.036261,105.28,ok
+"Yüreğir Devlet Hastanesi",way/401152646,D12,3.462576,4.80,1.386251,105.28,ok
+"Yüreğir Devlet Hastanesi",way/401152646,D13,5.105159,8.49,1.663024,105.28,ok
+"Yüreğir Devlet Hastanesi",way/401152646,D14,7.647723,12.82,1.676316,105.28,ok
+"Yüreğir Devlet Hastanesi",way/401152646,D15,6.391502,11.02,1.724164,105.28,ok
+"Yüreğir Devlet Hastanesi",way/401152646,D16,17.691495,26.92,1.521635,105.28,ok
+"Yüreğir Devlet Hastanesi",way/401152646,D17,23.439568,30.58,1.304632,105.28,ok
+"Yüreğir Devlet Hastanesi",way/401152646,D18,37.716983,52.17,1.383197,105.28,ok
+"Yüreğir Devlet Hastanesi",way/401152646,D19,42.308118,47.02,1.111371,105.28,ok
+"Yüreğir Devlet Hastanesi",way/401152646,D20,40.809468,49.23,1.206338,105.28,ok
+"Özel Ortadoğu Hastanesi",way/368930430,D01,5.063203,8.77,1.732105,89.75,ok
+"Özel Ortadoğu Hastanesi",way/368930430,D02,7.278289,10.57,1.452264,89.75,ok
+"Özel Ortadoğu Hastanesi",way/368930430,D03,6.063760,8.76,1.444648,89.75,ok
+"Özel Ortadoğu Hastanesi",way/368930430,D04,5.664712,14.06,2.482033,89.75,ok
+"Özel Ortadoğu Hastanesi",way/368930430,D05,4.324920,5.42,1.253202,89.75,ok
+"Özel Ortadoğu Hastanesi",way/368930430,D06,4.250446,6.79,1.597479,89.75,ok
+"Özel Ortadoğu Hastanesi",way/368930430,D07,0.771782,3.46,4.483131,89.75,ok
+"Özel Ortadoğu Hastanesi",way/368930430,D08,2.512784,3.15,1.253590,89.75,ok
+"Özel Ortadoğu Hastanesi",way/368930430,D09,5.311563,7.79,1.466612,89.75,ok
+"Özel Ortadoğu Hastanesi",way/368930430,D10,2.517013,3.53,1.402456,89.75,ok
+"Özel Ortadoğu Hastanesi",way/368930430,D11,5.098789,6.73,1.319921,89.75,ok
+"Özel Ortadoğu Hastanesi",way/368930430,D12,1.152858,1.95,1.691449,89.75,ok
+"Özel Ortadoğu Hastanesi",way/368930430,D13,7.182714,8.40,1.169474,89.75,ok
+"Özel Ortadoğu Hastanesi",way/368930430,D14,5.368378,9.12,1.698837,89.75,ok
+"Özel Ortadoğu Hastanesi",way/368930430,D15,8.930645,11.23,1.257468,89.75,ok
+"Özel Ortadoğu Hastanesi",way/368930430,D16,17.416861,25.69,1.475007,89.75,ok
+"Özel Ortadoğu Hastanesi",way/368930430,D17,25.968462,31.04,1.195296,89.75,ok
+"Özel Ortadoğu Hastanesi",way/368930430,D18,35.750135,52.38,1.465169,89.75,ok
+"Özel Ortadoğu Hastanesi",way/368930430,D19,39.971795,43.32,1.083764,89.75,ok
+"Özel Ortadoğu Hastanesi",way/368930430,D20,43.302650,49.69,1.147505,89.75,ok
+"Dr. Ekrem Tok Ruh Sağlığı ve Hastalıkları Hastanesi",way/368894042,D01,7.810188,16.52,2.115186,99.45,ok
+"Dr. Ekrem Tok Ruh Sağlığı ve Hastalıkları Hastanesi",way/368894042,D02,9.405043,18.32,1.947891,99.45,ok
+"Dr. Ekrem Tok Ruh Sağlığı ve Hastalıkları Hastanesi",way/368894042,D03,10.368287,16.50,1.591391,99.45,ok
+"Dr. Ekrem Tok Ruh Sağlığı ve Hastalıkları Hastanesi",way/368894042,D04,6.850875,16.31,2.380718,99.45,ok
+"Dr. Ekrem Tok Ruh Sağlığı ve Hastalıkları Hastanesi",way/368894042,D05,2.994726,3.85,1.285593,99.45,ok
+"Dr. Ekrem Tok Ruh Sağlığı ve Hastalıkları Hastanesi",way/368894042,D06,5.122645,7.07,1.380146,99.45,ok
+"Dr. Ekrem Tok Ruh Sağlığı ve Hastalıkları Hastanesi",way/368894042,D07,6.985050,12.05,1.725113,99.45,ok
+"Dr. Ekrem Tok Ruh Sağlığı ve Hastalıkları Hastanesi",way/368894042,D08,5.046498,6.05,1.198851,99.45,ok
+"Dr. Ekrem Tok Ruh Sağlığı ve Hastalıkları Hastanesi",way/368894042,D09,1.754626,2.60,1.481797,99.45,ok
+"Dr. Ekrem Tok Ruh Sağlığı ve Hastalıkları Hastanesi",way/368894042,D10,8.797716,10.25,1.165075,99.45,ok
+"Dr. Ekrem Tok Ruh Sağlığı ve Hastalıkları Hastanesi",way/368894042,D11,12.122735,16.64,1.372628,99.45,ok
+"Dr. Ekrem Tok Ruh Sağlığı ve Hastalıkları Hastanesi",way/368894042,D12,6.770048,8.05,1.189061,99.45,ok
+"Dr. Ekrem Tok Ruh Sağlığı ve Hastalıkları Hastanesi",way/368894042,D13,14.209080,18.62,1.310430,99.45,ok
+"Dr. Ekrem Tok Ruh Sağlığı ve Hastalıkları Hastanesi",way/368894042,D14,6.374202,9.19,1.441749,99.45,ok
+"Dr. Ekrem Tok Ruh Sağlığı ve Hastalıkları Hastanesi",way/368894042,D15,15.478116,21.14,1.365799,99.45,ok
+"Dr. Ekrem Tok Ruh Sağlığı ve Hastalıkları Hastanesi",way/368894042,D16,21.490186,33.38,1.553267,99.45,ok
+"Dr. Ekrem Tok Ruh Sağlığı ve Hastalıkları Hastanesi",way/368894042,D17,32.527172,38.20,1.174403,99.45,ok
+"Dr. Ekrem Tok Ruh Sağlığı ve Hastalıkları Hastanesi",way/368894042,D18,28.912840,39.43,1.363754,99.45,ok
+"Dr. Ekrem Tok Ruh Sağlığı ve Hastalıkları Hastanesi",way/368894042,D19,36.105957,41.40,1.146625,99.45,ok
+"Dr. Ekrem Tok Ruh Sağlığı ve Hastalıkları Hastanesi",way/368894042,D20,48.953570,56.86,1.161509,99.45,ok
+"Başkent Hastanesi",way/931548486,D01,8.434275,17.35,2.057083,92.55,ok
+"Başkent Hastanesi",way/931548486,D02,10.166403,19.15,1.883655,92.55,ok
+"Başkent Hastanesi",way/931548486,D03,10.905126,17.34,1.590078,92.55,ok
+"Başkent Hastanesi",way/931548486,D04,7.598706,17.86,2.350400,92.55,ok
+"Başkent Hastanesi",way/931548486,D05,3.395388,5.21,1.534434,92.55,ok
+"Başkent Hastanesi",way/931548486,D06,5.733241,8.43,1.470373,92.55,ok
+"Başkent Hastanesi",way/931548486,D07,7.056621,12.89,1.826653,92.55,ok
+"Başkent Hastanesi",way/931548486,D08,5.303508,10.85,2.045816,92.55,ok
+"Başkent Hastanesi",way/931548486,D09,2.113373,3.21,1.518899,92.55,ok
+"Başkent Hastanesi",way/931548486,D10,8.493999,12.56,1.478691,92.55,ok
+"Başkent Hastanesi",way/931548486,D11,12.024302,17.47,1.452891,92.55,ok
+"Başkent Hastanesi",way/931548486,D12,6.553303,8.89,1.356568,92.55,ok
+"Başkent Hastanesi",way/931548486,D13,14.119946,19.45,1.377484,92.55,ok
+"Başkent Hastanesi",way/931548486,D14,5.548992,7.76,1.398452,92.55,ok
+"Başkent Hastanesi",way/931548486,D15,15.682090,21.98,1.401599,92.55,ok
+"Başkent Hastanesi",way/931548486,D16,20.643341,35.69,1.728887,92.55,ok
+"Başkent Hastanesi",way/931548486,D17,32.763165,39.04,1.191582,92.55,ok
+"Başkent Hastanesi",way/931548486,D18,29.324005,39.75,1.355545,92.55,ok
+"Başkent Hastanesi",way/931548486,D19,35.243765,39.98,1.134385,92.55,ok
+"Başkent Hastanesi",way/931548486,D20,49.449508,57.69,1.166645,92.55,ok
