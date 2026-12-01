@@ -31,4 +31,4 @@
 
 İlk beş karşılaştırmasına 20 yol mesafesi de dönen hastaneler alındı. Her iki yöntem de 20 adayın tamamından kendi ilk beşini seçti. Eşit mesafelerde seed sırası korundu.
 
-[CSV ham verisi](mesafe-deneyi.csv) ile saçılım grafiği oluşturmak için `haversine_km` sütununu X, `road_km` sütununu Y ekseninde kullan ve boş yol mesafelerini dışarıda bırak. `y = x` referans çizgisi iki mesafenin eşit olduğu noktaları gösterir.
+[CSV ham verisinden](mesafe-deneyi.csv) oluşturulabilecek saçılım grafiğinde `haversine_km` sütunu X ekseninde, `road_km` sütunu Y ekseninde yer alır. Yol mesafesi eksik olan çiftler grafiğe dahil edilmez. `y = x` referans çizgisi iki mesafenin eşit olduğu noktaları gösterir.
