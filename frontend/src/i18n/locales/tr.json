@@ -80,6 +80,24 @@
     "home": "Ana sayfaya dön",
     "dashboard": "Bağışçı paneli"
   },
+  "respondConfirm": {
+    "accept": {
+      "badge": "Kabul onayı",
+      "titleWithHospital": "{{hospital}} için kan bağışı talebini kabul etmek istiyor musunuz?",
+      "titleGeneric": "Bu kan bağışı talebini kabul etmek istiyor musunuz?",
+      "description": "Onayladığınızda kabul yanıtınız kaydedilecek ve telefon numaranız talep edenle paylaşılacaktır.",
+      "confirm": "Evet, bağış yapabilirim"
+    },
+    "decline": {
+      "badge": "Ret onayı",
+      "titleWithHospital": "{{hospital}} için kan bağışı talebini reddetmek istiyor musunuz?",
+      "titleGeneric": "Bu kan bağışı talebini reddetmek istiyor musunuz?",
+      "description": "Onayladığınızda bu talep için müsait olmadığınız kaydedilecektir.",
+      "confirm": "Evet, bu sefer yapamam"
+    },
+    "submitting": "Kaydediliyor...",
+    "cancel": "Vazgeç"
+  },
   "protectedRoute": {
     "loading": "Yükleniyor...",
     "forbidden": "Yetkisiz Erişim",

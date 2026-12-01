@@ -9,6 +9,7 @@ import CreateRequest from "@/pages/CreateRequest";
 import RequestDetail from "@/pages/RequestDetail";
 import MyRequests from "@/pages/MyRequests";
 import DonorDashboard from "@/pages/DonorDashboard";
+import RespondConfirm from "@/pages/RespondConfirm";
 import RespondResult from "@/pages/RespondResult";
 import Admin from "@/pages/Admin";
 
@@ -21,6 +22,7 @@ const router = createBrowserRouter([
       { path: "/register", element: <Register /> },
       { path: "/privacy", element: <Privacy /> },
       { path: "/respond", element: <RespondResult /> },
+      { path: "/respond/confirm", element: <RespondConfirm /> },
       {
         element: <ProtectedRoute allowedRoles={["requester"]} />,
         children: [

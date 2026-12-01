@@ -2,7 +2,12 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import jwt from "jsonwebtoken";
-import type { ApiError, BloodRequestResponse, RespondMatchResponse } from "@bdm/shared";
+import type {
+  ApiError,
+  BloodRequestResponse,
+  RespondMatchByTokenResponse,
+  RespondMatchResponse,
+} from "@bdm/shared";
 import { createApp } from "../src/app.ts";
 import { env } from "../src/config/env.ts";
 import { prisma } from "../src/lib/prisma.ts";
@@ -280,43 +285,47 @@ describe("respondToMatch servisi (N4+N5)", () => {
   });
 });
 
-describe("GET /api/matches/respond (e-postadan tek tık yanıt yönlendirmesi)", () => {
+describe("GET /api/matches/respond (durum değiştirmeden onay sayfasına yönlendirme)", () => {
   const expectedBase = env.APP_URL.replace(/\/$/, "");
 
   async function getRespond(query: string) {
     return fetch(`${baseUrl}/matches/respond${query}`, { redirect: "manual" });
   }
 
-  it("geçerli accept linkinde 302 ile accepted + hospital yönlendirmesi yapar, ikinci tıklamada already döner", async () => {
+  it("geçerli accept ve decline linkleri açılınca durumu değiştirmez, /respond/confirm sayfasına yönlendirir", async () => {
     const { request, match } = await createMatchFixture({ hospitalName: "Balcalı Hastanesi" });
     const token = signMatchResponseToken(match.id, request.expiresAt);
 
-    const res1 = await getRespond(`?token=${encodeURIComponent(token)}&answer=accept`);
-    expect(res1.status).toBe(302);
-    const loc1 = new URL(res1.headers.get("location")!);
-    expect(`${loc1.origin}${loc1.pathname}`).toBe(`${expectedBase}/respond`);
-    expect(loc1.searchParams.get("result")).toBe("accepted");
-    expect(loc1.searchParams.get("hospital")).toBe("Balcalı Hastanesi");
+    // E-posta güvenlik tarayıcısı her iki linki peş peşe açsa bile durum değişmemeli
+    const resAccept = await getRespond(`?token=${encodeURIComponent(token)}&answer=accept`);
+    expect(resAccept.status).toBe(302);
+    const locAccept = new URL(resAccept.headers.get("location")!);
+    expect(`${locAccept.origin}${locAccept.pathname}`).toBe(`${expectedBase}/respond/confirm`);
+    expect(locAccept.searchParams.get("token")).toBe(token);
+    expect(locAccept.searchParams.get("answer")).toBe("accept");
+    expect(locAccept.searchParams.get("hospital")).toBe("Balcalı Hastanesi");
 
-    // İkinci kez tıklama: durum değişmemeli, already yönlendirmesi dönmeli
-    const res2 = await getRespond(`?token=${encodeURIComponent(token)}&answer=decline`);
-    expect(res2.status).toBe(302);
-    const loc2 = new URL(res2.headers.get("location")!);
-    expect(loc2.searchParams.get("result")).toBe("already");
+    const resDecline = await getRespond(`?token=${encodeURIComponent(token)}&answer=decline`);
+    expect(resDecline.status).toBe(302);
+    const locDecline = new URL(resDecline.headers.get("location")!);
+    expect(`${locDecline.origin}${locDecline.pathname}`).toBe(`${expectedBase}/respond/confirm`);
+    expect(locDecline.searchParams.get("answer")).toBe("decline");
+    expect(locDecline.searchParams.get("hospital")).toBe("Balcalı Hastanesi");
 
     const saved = await prisma.match.findUniqueOrThrow({ where: { id: match.id } });
-    expect(saved.status).toBe("accepted");
-    expect(saved.respondedAt).not.toBeNull();
+    expect(saved.status).toBe("notified");
+    expect(saved.respondedAt).toBeNull();
   });
 
-  it("geçerli decline linkinde 302 ile declined yönlendirmesi yapar", async () => {
-    const { request, match } = await createMatchFixture();
+  it("zaten yanıtlanmış eşleşmede doğrudan /respond?result=already yönlendirmesi yapar", async () => {
+    const { request, match } = await createMatchFixture({ matchStatus: "accepted" });
     const token = signMatchResponseToken(match.id, request.expiresAt);
 
     const res = await getRespond(`?token=${encodeURIComponent(token)}&answer=decline`);
     expect(res.status).toBe(302);
     const loc = new URL(res.headers.get("location")!);
-    expect(loc.searchParams.get("result")).toBe("declined");
+    expect(`${loc.origin}${loc.pathname}`).toBe(`${expectedBase}/respond`);
+    expect(loc.searchParams.get("result")).toBe("already");
   });
 
   it("süresi dolmuş token veya kapalı talepte 302 ile expired yönlendirmesi yapar", async () => {
@@ -349,6 +358,80 @@ describe("GET /api/matches/respond (e-postadan tek tık yanıt yönlendirmesi)",
       expect(res.status).toBe(302);
       expect(new URL(res.headers.get("location")!).searchParams.get("result")).toBe("invalid");
     }
+  });
+});
+
+describe("POST /api/matches/respond (onay sayfasından imzalı token ile yanıt)", () => {
+  async function postRespondByToken(body: unknown) {
+    return fetch(`${baseUrl}/matches/respond`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  }
+
+  it("geçerli accept isteğinde eşleşmeyi accepted yapar, ikinci istekte already döner", async () => {
+    const { request, match } = await createMatchFixture({ hospitalName: "Balcalı Hastanesi" });
+    const token = signMatchResponseToken(match.id, request.expiresAt);
+
+    const res1 = await postRespondByToken({ token, answer: "accept" });
+    expect(res1.status).toBe(200);
+    const body1 = (await res1.json()) as RespondMatchByTokenResponse;
+    expect(body1.result).toBe("accepted");
+    expect(body1.hospitalName).toBe("Balcalı Hastanesi");
+    expect(body1.match?.status).toBe("accepted");
+
+    const res2 = await postRespondByToken({ token, answer: "decline" });
+    expect(res2.status).toBe(200);
+    const body2 = (await res2.json()) as RespondMatchByTokenResponse;
+    expect(body2.result).toBe("already");
+
+    const saved = await prisma.match.findUniqueOrThrow({ where: { id: match.id } });
+    expect(saved.status).toBe("accepted");
+    expect(saved.respondedAt).not.toBeNull();
+  });
+
+  it("geçerli decline isteğinde eşleşmeyi declined yapar", async () => {
+    const { request, match } = await createMatchFixture();
+    const token = signMatchResponseToken(match.id, request.expiresAt);
+
+    const res = await postRespondByToken({ token, answer: "decline" });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as RespondMatchByTokenResponse;
+    expect(body.result).toBe("declined");
+
+    const saved = await prisma.match.findUniqueOrThrow({ where: { id: match.id } });
+    expect(saved.status).toBe("declined");
+  });
+
+  it("süresi dolmuş token veya kapalı talepte result: expired döner", async () => {
+    const { match } = await createMatchFixture();
+    const expiredToken = signMatchResponseToken(match.id, new Date(Date.now() - 60 * 1000));
+    const res1 = await postRespondByToken({ token: expiredToken, answer: "accept" });
+    expect(res1.status).toBe(200);
+    expect(((await res1.json()) as RespondMatchByTokenResponse).result).toBe("expired");
+
+    const closed = await createMatchFixture({ requestStatus: "cancelled" });
+    const closedToken = signMatchResponseToken(closed.match.id, closed.request.expiresAt);
+    const res2 = await postRespondByToken({ token: closedToken, answer: "accept" });
+    expect(res2.status).toBe(200);
+    expect(((await res2.json()) as RespondMatchByTokenResponse).result).toBe("expired");
+  });
+
+  it("geçersiz token ile result: invalid, eksik/hatalı gövdede 400 VALIDATION_ERROR döner", async () => {
+    for (const badToken of [
+      "bozuk.token",
+      donorToken,
+      signMatchResponseToken("olmayan-id", new Date(Date.now() + 3600 * 1000)),
+    ]) {
+      const res = await postRespondByToken({ token: badToken, answer: "accept" });
+      expect(res.status).toBe(200);
+      expect(((await res.json()) as RespondMatchByTokenResponse).result).toBe("invalid");
+    }
+
+    const badBody = await postRespondByToken({ token: "", answer: "evet" });
+    expect(badBody.status).toBe(400);
+    expect(((await badBody.json()) as ApiError).error.code).toBe("VALIDATION_ERROR");
   });
 });
 
@@ -465,8 +548,27 @@ describe("Uçtan uca bildirim e-postası yanıt linkleri (N3 + N4)", () => {
     );
     expect(clickRes.status).toBe(302);
     const location = new URL(clickRes.headers.get("location")!);
-    expect(location.searchParams.get("result")).toBe("accepted");
+    expect(location.pathname).toBe("/respond/confirm");
+    expect(location.searchParams.get("token")).toBe(token);
+    expect(location.searchParams.get("answer")).toBe("accept");
     expect(location.searchParams.get("hospital")).toBe("Çukurova Hastanesi");
+
+    // GET tek başına durumu değiştirmemeli
+    const matchesBeforeConfirm = await prisma.match.findMany({ where: { requestId: request.id } });
+    expect(matchesBeforeConfirm).toHaveLength(1);
+    expect(matchesBeforeConfirm[0].status).toBe("notified");
+    expect(matchesBeforeConfirm[0].respondedAt).toBeNull();
+
+    // Onay butonunun gönderdiği POST isteği durumu accepted yapmalı
+    const confirmRes = await fetch(`${baseUrl}/matches/respond`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ token, answer: "accept" }),
+    });
+    expect(confirmRes.status).toBe(200);
+    const confirmBody = (await confirmRes.json()) as RespondMatchByTokenResponse;
+    expect(confirmBody.result).toBe("accepted");
+    expect(confirmBody.hospitalName).toBe("Çukurova Hastanesi");
 
     const matches = await prisma.match.findMany({ where: { requestId: request.id } });
     expect(matches).toHaveLength(1);

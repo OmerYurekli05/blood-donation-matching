@@ -154,6 +154,13 @@ export interface RespondMatchResponse {
   };
 }
 
+export interface RespondMatchByTokenResponse {
+  result: MatchResponseResult;
+  hospitalName?: string;
+  match?: RespondMatchResponse["match"];
+  request?: RespondMatchResponse["request"];
+}
+
 // --- Admin paneli (B13) ---
 
 // Sayfalı liste yanıtı. pages, toplam sayfa sayısıdır (liste boşsa 0).

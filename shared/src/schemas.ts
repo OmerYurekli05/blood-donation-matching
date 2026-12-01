@@ -165,6 +165,9 @@ export const respondMatchQuerySchema = z.strictObject({
 });
 export type RespondMatchQuery = z.infer<typeof respondMatchQuerySchema>;
 
+export const respondMatchByTokenSchema = respondMatchQuerySchema;
+export type RespondMatchByTokenInput = z.infer<typeof respondMatchByTokenSchema>;
+
 // --- Admin paneli (B13): liste sorgu parametreleri ---
 // Sorgu metni (?page=2) sayıya çevrilir. Verilmeyen değerler varsayılana düşer.
 

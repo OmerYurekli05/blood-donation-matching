@@ -627,6 +627,11 @@ Korumalı, yalnızca `donor`. Bağışçıya bildirim gitmiş (`notified`, `acce
 
 Korumasız (e-postadaki imzalı tek eşleşme token'ı ile çalışır, N4+N5). Bağışçı e-postadaki "Bağış yapabilirim" (`accept`) veya "Bu sefer yapamam" (`decline`) butonuna tıkladığında çağrılır.
 
+E-posta güvenlik tarayıcılarının (örn. kurumsal Outlook / Defender Safe Links) bağlantıları önceden açarak bağışçının haberi olmadan durum değiştirmesini önlemek için **bu `GET` ucu veritabanında hiçbir değişiklik yapmaz**. Token ve eşleşme durumu salt-okunur doğrulanır:
+
+- Geçerli ve yanıt bekleyen (`notified`) bir eşleşmeyse frontend onay sayfasına `302 Found` yönlendirir: `APP_URL/respond/confirm?token=...&answer=...&hospital=...`
+- Geçersiz, süresi dolmuş ya da zaten yanıtlanmışsa doğrudan sonuç sayfasına `302 Found` yönlendirir: `APP_URL/respond?result=...` (`already`, `expired` veya `invalid`).
+
 **Sorgu parametreleri**
 
 | Parametre | Tip | Kural |
@@ -634,17 +639,60 @@ Korumasız (e-postadaki imzalı tek eşleşme token'ı ile çalışır, N4+N5). 
 | `token` | metin | Zorunlu, eşleşmeye özel imzalı JWT (`purpose: "match-response"`, süresi talebin `expiresAt` zamanına kadar). Giriş token'ı olarak kullanılamaz |
 | `answer` | `accept` \| `decline` | Zorunlu |
 
-**302 Yönlendirme**
+---
 
-Sonuç her durumda frontend `/respond` sayfasına `302 Found` ile yönlendirilir (`APP_URL/respond?result=...`):
+### `POST /api/matches/respond`
 
-| `result` | Ne zaman | Ek parametre |
+Korumasız (imzalı tek eşleşme token'ı ile çalışır). Frontend `/respond/confirm` onay sayfasındaki butona basıldığında çağrılır ve gerçek durum değişikliğini (`respondToMatch`) uygular.
+
+**İstek**
+
+```json
+{
+  "token": "<imzalı-match-response-jwt>",
+  "answer": "accept"
+}
+```
+
+| Alan | Tip | Kural |
 | --- | --- | --- |
-| `accepted` | Eşleşme `notified` → `accepted` oldu, `respondedAt` doldu | `hospital` (hastane adı) |
-| `declined` | Eşleşme `notified` → `declined` oldu, `respondedAt` doldu | – |
+| `token` | metin | Zorunlu, imzalı eşleşme yanıt JWT'si |
+| `answer` | `accept` \| `decline` | Zorunlu |
+
+**200**
+
+```json
+{
+  "result": "accepted",
+  "hospitalName": "Balcalı Hastanesi",
+  "match": {
+    "id": "cm4k3a1c90009ld8i9j0k1l2",
+    "status": "accepted",
+    "respondedAt": "2026-10-25T14:35:00.000Z"
+  },
+  "request": {
+    "id": "cm4k3a1b20007ld8e5f6g7h8",
+    "hospitalName": "Balcalı Hastanesi",
+    "patientBloodType": "A_POS",
+    "unitsNeeded": 2,
+    "urgency": "critical",
+    "status": "open",
+    "expiresAt": "2026-10-27T14:30:00.000Z"
+  }
+}
+```
+
+| `result` | Ne zaman | Ek alanlar |
+| --- | --- | --- |
+| `accepted` | Eşleşme `notified` → `accepted` oldu, `respondedAt` doldu | `hospitalName`, `match`, `request` |
+| `declined` | Eşleşme `notified` → `declined` oldu, `respondedAt` doldu | `hospitalName`, `match`, `request` |
 | `already` | Eşleşmeye daha önce yanıt verilmiş (durum değiştirilmez) | – |
 | `expired` | Token süresi dolmuş, talep `open` değil ya da talebin süresi dolmuş | – |
-| `invalid` | Token/parametre eksik, imzası geçersiz, `purpose` uyumsuz ya da eşleşme bulunamadı | – |
+| `invalid` | Token imzası geçersiz, `purpose` uyumsuz ya da eşleşme bulunamadı | – |
+
+Frontend alınan `result` (ve `accepted` ise `hospitalName`) bilgisiyle `/respond?result=...` sonuç sayfasına yönlendirir.
+
+**Hatalar:** `400 VALIDATION_ERROR` (gövdede `token` eksik ya da `answer` geçersiz)
 
 ---
 
