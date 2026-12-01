@@ -53,7 +53,7 @@ Eşleşmeler "bildirim bekliyor" (`pending`) olarak oluşur. Talep oluşunca en 
 | Test | [email.test.ts](backend/tests/email.test.ts), [requester-notification.test.ts](backend/tests/requester-notification.test.ts), [requests.test.ts](backend/tests/requests.test.ts) (gönderim, `pending` / `notified`), [match-response.test.ts](backend/tests/match-response.test.ts), [privacy.test.ts](backend/tests/privacy.test.ts), [DonorDashboard.test.tsx](frontend/src/pages/DonorDashboard.test.tsx) |
 | Ekran | [Bağışçıya gelen e-posta](docs/report/sekiller/final/c_email.png), [e-posta onay sayfası](docs/report/sekiller/final/c_respond_confirm.png), [panelde gelen talep](docs/report/sekiller/final/c_donor_incoming.png), [talep edene "bağışçı kabul etti" e-postası](docs/report/sekiller/final/c_email_requester.png) |
 
-Bütün testler: `npm test` (483 test: shared 36, backend 322, frontend 125). API sözleşmesi: [docs/API.md](docs/API.md).
+Bütün testler: `npm test` (485 test: shared 36, backend 322, frontend 127). API sözleşmesi: [docs/API.md](docs/API.md).
 
 ## Teknoloji yığını
 

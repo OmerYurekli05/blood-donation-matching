@@ -1,21 +1,30 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  BLOOD_TYPE_LABELS,
+  BLOOD_TYPES,
   updateDonorProfileSchema,
   type UserDto,
   type UpdateDonorProfileInput,
 } from "@bdm/shared";
+import { useTranslation } from "react-i18next";
 import { apiClient } from "@/api/client";
 import { getApiErrorMessage } from "@/api/errors";
 import IncomingRequests from "@/components/IncomingRequests";
 import LocationPicker, { type Coordinates } from "@/components/LocationPicker";
+import { formatDate } from "@/i18n/format";
 
 interface DonorProfileResponse {
   user: UserDto;
 }
 
+// Doğum ve son bağış tarihi "YYYY-AA-GG" biçiminde gelir. UTC ile biçimlenir ki saat dilimi
+// günü kaydırmasın: "1999-04-12" → TR "12 Nisan 1999", EN "April 12, 1999".
+function formatDayOnly(isoDate: string): string {
+  return formatDate(isoDate, { dateStyle: "long", timeZone: "UTC" });
+}
+
 export default function DonorDashboard() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState("");
@@ -46,7 +55,7 @@ export default function DonorDashboard() {
       const validation = updateDonorProfileSchema.safeParse(profileData);
 
       if (!validation.success) {
-        throw new Error(validation.error.issues[0]?.message ?? "Profil bilgilerini kontrol edin.");
+        throw new Error(validation.error.issues[0]?.message ?? t("donorDashboard.checkProfile"));
       }
 
       const response = await apiClient.put<DonorProfileResponse>("/donors/me", validation.data);
@@ -129,7 +138,7 @@ export default function DonorDashboard() {
     },
   });
   if (isPending) {
-    return <p className="p-6">Bağışçı bilgileri yükleniyor...</p>;
+    return <p className="p-6">{t("donorDashboard.loading")}</p>;
   }
 
   if (isError) {
@@ -140,36 +149,47 @@ export default function DonorDashboard() {
     );
   }
 
+  const donor = data.user.donor;
+  const notSpecified = t("donorDashboard.notSpecified");
+
   return (
     <main className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6">
-      <h1 className="text-2xl font-bold sm:text-3xl">Bağışçı Panelim</h1>
+      <h1 className="text-2xl font-bold sm:text-3xl">{t("donorDashboard.title")}</h1>
 
       <section className="rounded-lg border p-5">
-        <h2 className="text-xl font-semibold">Profil Bilgilerim</h2>
+        <h2 className="text-xl font-semibold">{t("donorDashboard.profileTitle")}</h2>
         <button
           type="button"
           onClick={handleEditProfile}
           className="mt-3 rounded-lg border px-4 py-2 hover:bg-muted"
         >
-          Profili Düzenle
+          {t("donorDashboard.editProfile")}
         </button>
-        <p className="mt-3">Ad: {data.user.name}</p>
-        <p>E-posta: {data.user.email}</p>
-        <p>Telefon: {data.user.phone ?? "Belirtilmemiş"}</p>
-        <p>
-          Kan grubu:{" "}
-          {data.user.donor ? BLOOD_TYPE_LABELS[data.user.donor.bloodType] : "Belirtilmemiş"}
+        <p className="mt-3">
+          {t("donorDashboard.name")}: {data.user.name}
         </p>
         <p>
-          Cinsiyet:{" "}
-          {data.user.donor?.gender === "male"
-            ? "Erkek"
-            : data.user.donor?.gender === "female"
-              ? "Kadın"
-              : "Belirtilmemiş"}
+          {t("donorDashboard.email")}: {data.user.email}
         </p>
-        <p>Doğum tarihi: {data.user.donor?.birthDate ?? "Belirtilmemiş"}</p>
-        <p>Son bağış tarihi: {data.user.donor?.lastDonationDate ?? "Belirtilmemiş"}</p>
+        <p>
+          {t("donorDashboard.phone")}: {data.user.phone ?? notSpecified}
+        </p>
+        <p>
+          {t("donorDashboard.bloodType")}:{" "}
+          {donor ? t(`enums.bloodType.${donor.bloodType}`) : notSpecified}
+        </p>
+        <p>
+          {t("donorDashboard.gender")}:{" "}
+          {donor?.gender ? t(`enums.gender.${donor.gender}`) : notSpecified}
+        </p>
+        <p>
+          {t("donorDashboard.birthDate")}:{" "}
+          {donor?.birthDate ? formatDayOnly(donor.birthDate) : notSpecified}
+        </p>
+        <p>
+          {t("donorDashboard.lastDonationDate")}:{" "}
+          {donor?.lastDonationDate ? formatDayOnly(donor.lastDonationDate) : notSpecified}
+        </p>
         {!isEditing && data.user.donor?.latitude != null && data.user.donor?.longitude != null && (
           <LocationPicker
             value={{
@@ -179,8 +199,8 @@ export default function DonorDashboard() {
             disabled
             showInputs={false}
             showPresets={false}
-            label="Kayıtlı Konumum"
-            helperText="Konumunuzu profili düzenleyerek değiştirebilirsiniz."
+            label={t("donorDashboard.savedLocation")}
+            helperText={t("donorDashboard.savedLocationHelp")}
             height="200px"
             className="mt-4"
           />
@@ -193,10 +213,10 @@ export default function DonorDashboard() {
             }}
             className="mt-6 space-y-4 border-t pt-5"
           >
-            <h3 className="text-lg font-semibold">Profilimi Düzenle</h3>
+            <h3 className="text-lg font-semibold">{t("donorDashboard.editTitle")}</h3>
 
             <div>
-              <label htmlFor="name">Ad Soyad</label>
+              <label htmlFor="name">{t("donorDashboard.fullName")}</label>
               <input
                 id="name"
                 value={name}
@@ -207,7 +227,7 @@ export default function DonorDashboard() {
             </div>
 
             <div>
-              <label htmlFor="phone">Telefon</label>
+              <label htmlFor="phone">{t("donorDashboard.phone")}</label>
               <input
                 id="phone"
                 value={phone}
@@ -217,37 +237,37 @@ export default function DonorDashboard() {
             </div>
 
             <div>
-              <label htmlFor="bloodType">Kan Grubu</label>
+              <label htmlFor="bloodType">{t("donorDashboard.bloodTypeLabel")}</label>
               <select
                 id="bloodType"
                 value={bloodType}
                 onChange={(event) => setBloodType(event.target.value)}
                 className="w-full rounded-lg border p-3"
               >
-                {Object.entries(BLOOD_TYPE_LABELS).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
+                {BLOOD_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {t(`enums.bloodType.${type}`)}
                   </option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label htmlFor="gender">Cinsiyet</label>
+              <label htmlFor="gender">{t("donorDashboard.gender")}</label>
               <select
                 id="gender"
                 value={gender}
                 onChange={(event) => setGender(event.target.value)}
                 className="w-full rounded-lg border p-3"
               >
-                <option value="">Belirtilmemiş</option>
-                <option value="male">Erkek</option>
-                <option value="female">Kadın</option>
+                <option value="">{notSpecified}</option>
+                <option value="male">{t("enums.gender.male")}</option>
+                <option value="female">{t("enums.gender.female")}</option>
               </select>
             </div>
 
             <div>
-              <label htmlFor="birthDate">Doğum Tarihi</label>
+              <label htmlFor="birthDate">{t("donorDashboard.birthDateLabel")}</label>
               <input
                 id="birthDate"
                 type="date"
@@ -258,7 +278,7 @@ export default function DonorDashboard() {
             </div>
 
             <div>
-              <label htmlFor="lastDonationDate">Son Bağış Tarihi</label>
+              <label htmlFor="lastDonationDate">{t("donorDashboard.lastDonationDateLabel")}</label>
               <input
                 id="lastDonationDate"
                 type="date"
@@ -271,8 +291,8 @@ export default function DonorDashboard() {
               <LocationPicker
                 value={selectedLocation}
                 onChange={setSelectedLocation}
-                label="Bağış Konumum"
-                helperText="Haritaya tıklayarak bağış konumunuzu seçebilirsiniz."
+                label={t("donorDashboard.donationLocation")}
+                helperText={t("donorDashboard.donationLocationHelp")}
                 height="280px"
               />
             </div>
@@ -291,7 +311,7 @@ export default function DonorDashboard() {
               }}
               className="rounded-lg border px-5 py-3"
             >
-              İptal
+              {t("donorDashboard.cancel")}
             </button>
 
             <button
@@ -299,16 +319,19 @@ export default function DonorDashboard() {
               disabled={updateProfileMutation.isPending}
               className="rounded-lg bg-primary px-5 py-3 text-primary-foreground disabled:opacity-50"
             >
-              {updateProfileMutation.isPending ? "Kaydediliyor..." : "Değişiklikleri Kaydet"}
+              {updateProfileMutation.isPending
+                ? t("donorDashboard.saving")
+                : t("donorDashboard.save")}
             </button>
           </form>
         )}
       </section>
       <section className="rounded-lg border p-5">
-        <h2 className="text-xl font-semibold">Müsaitlik Durumum</h2>
+        <h2 className="text-xl font-semibold">{t("donorDashboard.availabilityTitle")}</h2>
 
         <p className="mt-3">
-          Durum: {data.user.donor?.isAvailable ? "Müsaitim" : "Müsait değilim"}
+          {t("donorDashboard.status")}:{" "}
+          {donor?.isAvailable ? t("donorDashboard.available") : t("donorDashboard.unavailable")}
         </p>
 
         <button
@@ -318,10 +341,10 @@ export default function DonorDashboard() {
           className="mt-4 rounded-lg bg-primary px-4 py-3 text-primary-foreground disabled:opacity-50"
         >
           {availabilityMutation.isPending
-            ? "Güncelleniyor..."
-            : data.user.donor?.isAvailable
-              ? "Müsait Değilim"
-              : "Müsaitim"}
+            ? t("donorDashboard.updating")
+            : donor?.isAvailable
+              ? t("donorDashboard.setUnavailable")
+              : t("donorDashboard.setAvailable")}
         </button>
 
         {availabilityMutation.isError && (
