@@ -1,19 +1,15 @@
-import {
-  BLOOD_TYPE_LABELS,
-  BLOOD_TYPES,
-  MATCH_STATUS_LABELS,
-  MATCH_STATUSES,
-  REQUEST_STATUS_LABELS,
-  REQUEST_STATUSES,
-} from "@bdm/shared";
+import { BLOOD_TYPES, MATCH_STATUSES, REQUEST_STATUSES } from "@bdm/shared";
+import { useTranslation } from "react-i18next";
 import { useAdminStats } from "@/api/admin";
 import BarChart from "@/components/admin/BarChart";
 import QueryState from "@/components/admin/QueryState";
 import StatCard from "@/components/admin/StatCard";
 import { formatKm, formatPercent } from "@/components/admin/format";
+import { formatNumber } from "@/i18n/format";
 
 // "Özet" sekmesi: sistemin anlık durumu (GET /api/admin/stats).
 export default function AdminOverview() {
+  const { t } = useTranslation();
   const { data: stats, isPending, error, refetch } = useAdminStats();
 
   if (!stats) {
@@ -21,7 +17,7 @@ export default function AdminOverview() {
       <QueryState
         isPending={isPending}
         error={error}
-        loadingText="İstatistikler yükleniyor..."
+        loadingText={t("admin.statsLoading")}
         onRetry={() => void refetch()}
       />
     );
@@ -30,45 +26,48 @@ export default function AdminOverview() {
   return (
     <div className="space-y-6">
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-3">
-        <StatCard label="Toplam bağışçı" value={stats.usersByRole.donor} />
-        <StatCard label="Müsait bağışçı" value={stats.availableDonors} />
-        <StatCard label="Açık talep" value={stats.requestsByStatus.open} />
+        <StatCard label={t("admin.donorsTotal")} value={formatNumber(stats.usersByRole.donor)} />
+        <StatCard label={t("admin.donorsAvailable")} value={formatNumber(stats.availableDonors)} />
         <StatCard
-          label="Kabul oranı"
+          label={t("admin.openRequests")}
+          value={formatNumber(stats.requestsByStatus.open)}
+        />
+        <StatCard
+          label={t("admin.acceptance")}
           value={formatPercent(stats.acceptanceRate)}
-          hint="Bildirim gidenlerden kabul eden"
+          hint={t("admin.acceptanceHint")}
         />
         <StatCard
-          label="E-posta başarısı"
+          label={t("admin.emailSuccess")}
           value={formatPercent(stats.emailSuccessRate)}
-          hint="Gönderilen / denenen"
+          hint={t("admin.emailHint")}
         />
         <StatCard
-          label="Ortalama eşleşme mesafesi"
-          value={formatKm(stats.averageMatchDistanceKm)}
-          hint="Kuş uçuşu"
+          label={t("admin.averageDistance")}
+          value={formatKm(stats.averageMatchDistanceKm, 3)}
+          hint={t("admin.straightLine")}
         />
       </dl>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <BarChart
-          title="Kan grubuna göre bağışçı"
+          title={t("admin.donorsByBlood")}
           items={BLOOD_TYPES.map((type) => ({
-            label: BLOOD_TYPE_LABELS[type],
+            label: t(`enums.bloodType.${type}`),
             value: stats.donorsByBloodType[type],
           }))}
         />
         <BarChart
-          title="Duruma göre talep"
+          title={t("admin.requestsByStatus")}
           items={REQUEST_STATUSES.map((status) => ({
-            label: REQUEST_STATUS_LABELS[status],
+            label: t(`enums.requestStatus.${status}`),
             value: stats.requestsByStatus[status],
           }))}
         />
         <BarChart
-          title="Duruma göre eşleşme"
+          title={t("admin.matchesByStatus")}
           items={MATCH_STATUSES.map((status) => ({
-            label: MATCH_STATUS_LABELS[status],
+            label: t(`enums.matchStatus.${status}`),
             value: stats.matchesByStatus[status],
           }))}
         />

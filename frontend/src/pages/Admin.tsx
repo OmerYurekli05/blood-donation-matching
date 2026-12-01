@@ -1,4 +1,5 @@
 import { useSearchParams } from "react-router";
+import { useTranslation } from "react-i18next";
 import AdminOverview from "@/pages/admin/AdminOverview";
 import AdminRequests from "@/pages/admin/AdminRequests";
 import AdminUsers from "@/pages/admin/AdminUsers";
@@ -6,9 +7,9 @@ import AdminUsers from "@/pages/admin/AdminUsers";
 // Admin paneli (F11). Seçili sekme adreste tutulur (?tab=users); sayfa yenilenince kaybolmaz
 // ve bağlantı paylaşılabilir.
 const TABS = [
-  { id: "overview", label: "Özet", Content: AdminOverview },
-  { id: "users", label: "Kullanıcılar", Content: AdminUsers },
-  { id: "requests", label: "Talepler", Content: AdminRequests },
+  { id: "overview", Content: AdminOverview },
+  { id: "users", Content: AdminUsers },
+  { id: "requests", Content: AdminRequests },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
@@ -18,6 +19,7 @@ function findTab(id: string | null) {
 }
 
 export default function Admin() {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = findTab(searchParams.get("tab"));
 
@@ -27,9 +29,9 @@ export default function Admin() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
-      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Yönetim Paneli</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("admin.title")}</h1>
 
-      <div role="tablist" aria-label="Yönetim paneli bölümleri" className="flex gap-2 border-b">
+      <div role="tablist" aria-label={t("admin.sections")} className="flex gap-2 border-b">
         {TABS.map((tab) => {
           const isActive = tab.id === activeTab.id;
           return (
@@ -47,7 +49,7 @@ export default function Admin() {
                   : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
-              {tab.label}
+              {t(`admin.${tab.id}`)}
             </button>
           );
         })}

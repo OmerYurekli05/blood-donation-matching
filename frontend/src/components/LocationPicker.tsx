@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { formatCoordinates } from "@/i18n/format";
 import { useEffect, useMemo, useState } from "react";
 import {
   Circle,
@@ -12,6 +13,7 @@ import {
 import L from "leaflet";
 import { Crosshair, MapPin, Navigation, RotateCcw } from "lucide-react";
 import { Button } from "./ui/button";
+import MapZoomControl from "./MapZoomControl";
 import { type Coordinates, DEFAULT_ADANA_CENTER, PRESET_LOCATIONS } from "./location-constants";
 
 export type { Coordinates };
@@ -305,13 +307,15 @@ export default function LocationPicker({
         <MapContainer
           center={currentCenter}
           zoom={initialZoom}
+          zoomControl={false}
           scrollWheelZoom={!disabled}
           dragging={!disabled}
           style={{ width: "100%", height: "100%", zIndex: 1 }}
         >
+          <MapZoomControl />
           {/* OpenStreetMap Standart Karo Katmanı (Ücretsiz, API Key Gerekmez) */}
           <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            attribution={`&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> ${t("resultMap.contributors")}`}
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
 
@@ -344,7 +348,8 @@ export default function LocationPicker({
                       {t("locationPicker.selectedLocation")}
                     </p>
                     <p className="text-muted-foreground font-mono">
-                      {value.latitude.toFixed(5)}, {value.longitude.toFixed(5)}
+                      {formatCoordinates(value.latitude, 5)} ·{" "}
+                      {formatCoordinates(value.longitude, 5)}
                     </p>
                     {!disabled && (
                       <p className="text-[10px] text-muted-foreground italic">
@@ -377,7 +382,7 @@ export default function LocationPicker({
             <div className="bg-background/90 backdrop-blur-md border border-border px-3 py-1.5 rounded-lg shadow-sm text-xs font-medium flex items-center gap-2">
               <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
               <span>
-                {value.latitude.toFixed(4)}, {value.longitude.toFixed(4)}
+                {formatCoordinates(value.latitude, 4)} · {formatCoordinates(value.longitude, 4)}
               </span>
             </div>
           ) : (

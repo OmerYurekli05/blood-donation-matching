@@ -40,6 +40,7 @@ vi.mock("react-leaflet", () => ({
     </div>
   ),
   TileLayer: () => <div data-testid="tile-layer" />,
+  ZoomControl: () => null,
   Polyline: ({
     children,
     positions,

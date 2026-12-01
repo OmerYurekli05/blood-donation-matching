@@ -1,3 +1,5 @@
+import { formatNumber } from "@/i18n/format";
+
 export interface BarChartItem {
   label: string;
   value: number;
@@ -29,7 +31,9 @@ export default function BarChart({ title, items }: BarChartProps) {
                   style={{ width: `${widthPercent}%` }}
                 />
               </span>
-              <span className="text-right text-sm font-medium tabular-nums">{item.value}</span>
+              <span className="text-right text-sm font-medium tabular-nums">
+                {formatNumber(item.value)}
+              </span>
             </li>
           );
         })}

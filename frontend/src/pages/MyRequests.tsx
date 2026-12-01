@@ -1,15 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router";
-import {
-  BLOOD_TYPE_LABELS,
-  URGENCY_LABELS,
-  REQUEST_STATUS_LABELS,
-  type BloodRequestDto,
-} from "@bdm/shared";
+import type { BloodRequestDto } from "@bdm/shared";
+import { useTranslation } from "react-i18next";
+import { formatDate, formatNumber } from "@/i18n/format";
 import { apiClient } from "@/api/client";
-import { getApiErrorMessage } from "@/api/errors";
+import { getApiErrorInfo, resolveTranslatableError } from "@/api/errors";
 
 export default function MyRequests() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   const updateStatusMutation = useMutation({
@@ -41,7 +39,7 @@ export default function MyRequests() {
   if (isPending) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
-        <p role="status">Talepleriniz yükleniyor...</p>
+        <p role="status">{t("myRequests.loading")}</p>
       </div>
     );
   }
@@ -49,16 +47,16 @@ export default function MyRequests() {
   if (isError) {
     return (
       <div className="mx-auto max-w-4xl space-y-4 px-4 py-6 sm:px-6">
-        <h1 className="text-2xl font-bold">Taleplerim</h1>
+        <h1 className="text-2xl font-bold">{t("myRequests.title")}</h1>
         <p role="alert" className="text-red-600">
-          {getApiErrorMessage(error)}
+          {resolveTranslatableError(getApiErrorInfo(error), t)}
         </p>
         <button
           type="button"
           onClick={() => void refetch()}
           className="min-h-[44px] rounded-lg bg-blue-600 px-4 py-2.5 text-white hover:bg-blue-700"
         >
-          Tekrar Dene
+          {t("common.retry")}
         </button>
       </div>
     );
@@ -67,13 +65,13 @@ export default function MyRequests() {
   if (requests.length === 0) {
     return (
       <div className="mx-auto max-w-4xl space-y-5 px-4 py-6 sm:px-6">
-        <h1 className="text-2xl font-bold">Taleplerim</h1>
-        <p className="text-muted-foreground">Henüz talep oluşturmadınız.</p>
+        <h1 className="text-2xl font-bold">{t("myRequests.title")}</h1>
+        <p className="text-muted-foreground">{t("myRequests.empty")}</p>
         <Link
           to="/requests/new"
           className="inline-flex min-h-[44px] items-center rounded-lg bg-blue-600 px-4 py-2.5 font-medium text-white hover:bg-blue-700"
         >
-          Talep Oluştur
+          {t("createRequest.submit")}
         </Link>
       </div>
     );
@@ -82,20 +80,20 @@ export default function MyRequests() {
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Taleplerim</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("myRequests.title")}</h1>
 
         <Link
           to="/requests/new"
           className="inline-flex min-h-[44px] items-center rounded-lg bg-blue-600 px-4 py-2.5 font-medium text-white hover:bg-blue-700"
         >
-          + Talep Oluştur
+          + {t("createRequest.submit")}
         </Link>
       </div>
 
       <div className="space-y-4">
         {updateStatusMutation.isError && (
           <p role="alert" className="text-sm text-red-600">
-            {getApiErrorMessage(updateStatusMutation.error)}
+            {resolveTranslatableError(getApiErrorInfo(updateStatusMutation.error), t)}
           </p>
         )}
         {[...requests]
@@ -119,26 +117,26 @@ export default function MyRequests() {
                           : "bg-orange-100 text-orange-800"
                   }`}
                 >
-                  {REQUEST_STATUS_LABELS[request.status]}
+                  {t(`enums.requestStatus.${request.status}`)}
                 </span>
               </div>
 
               <div className="grid gap-3 text-sm sm:grid-cols-2">
                 <p>
-                  <strong>Kan Grubu:</strong> {BLOOD_TYPE_LABELS[request.patientBloodType]}
+                  <strong>{t("matchCard.bloodType")}</strong>{" "}
+                  {t(`enums.bloodType.${request.patientBloodType}`)}
                 </p>
                 <p>
-                  <strong>Ünite:</strong> {request.unitsNeeded}
+                  <strong>{t("myRequests.units")}</strong> {formatNumber(request.unitsNeeded)}
                 </p>
                 <p>
-                  <strong>Aciliyet:</strong> {URGENCY_LABELS[request.urgency]}
+                  <strong>{t("resultMap.urgency")}</strong> {t(`enums.urgency.${request.urgency}`)}
                 </p>
                 <p>
-                  <strong>Eşleşen Bağışçı:</strong> {request.matchCount}
+                  <strong>{t("myRequests.matches")}</strong> {formatNumber(request.matchCount)}
                 </p>
                 <p>
-                  <strong>Oluşturulma:</strong>{" "}
-                  {new Date(request.createdAt).toLocaleDateString("tr-TR")}
+                  <strong>{t("myRequests.created")}</strong> {formatDate(request.createdAt)}
                 </p>
               </div>
 
@@ -146,7 +144,7 @@ export default function MyRequests() {
                 to={`/requests/${request.id}`}
                 className="inline-flex min-h-[44px] items-center text-sm font-semibold text-blue-600 hover:underline"
               >
-                Talep Detayını Gör →
+                {t("myRequests.details")} →
               </Link>
               {request.status === "open" && (
                 <div className="flex flex-wrap gap-3">
@@ -154,11 +152,7 @@ export default function MyRequests() {
                     type="button"
                     disabled={updateStatusMutation.isPending}
                     onClick={() => {
-                      if (
-                        window.confirm(
-                          "Bu talebi karşılandı olarak kapatmak istediğinize emin misiniz?",
-                        )
-                      ) {
+                      if (window.confirm(t("myRequests.confirmFulfill"))) {
                         updateStatusMutation.mutate({
                           id: request.id,
                           status: "fulfilled",
@@ -167,14 +161,14 @@ export default function MyRequests() {
                     }}
                     className="min-h-[44px] rounded-lg bg-green-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    Karşılandı olarak kapat
+                    {t("myRequests.fulfill")}
                   </button>
 
                   <button
                     type="button"
                     disabled={updateStatusMutation.isPending}
                     onClick={() => {
-                      if (window.confirm("Bu talebi iptal etmek istediğinize emin misiniz?")) {
+                      if (window.confirm(t("myRequests.confirmCancel"))) {
                         updateStatusMutation.mutate({
                           id: request.id,
                           status: "cancelled",
@@ -183,7 +177,7 @@ export default function MyRequests() {
                     }}
                     className="min-h-[44px] rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    İptal et
+                    {t("myRequests.cancel")}
                   </button>
                 </div>
               )}
