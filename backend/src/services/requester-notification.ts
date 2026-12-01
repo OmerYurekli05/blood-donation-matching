@@ -6,6 +6,7 @@ import {
   renderDonorAcceptedEmail,
   renderNoMatchEmail,
   renderRequestFulfilledEmail,
+  resolveSenderAddress,
   type RenderedEmail,
 } from "./email.ts";
 
@@ -17,7 +18,7 @@ async function sendAndRecordRequesterEmail(options: {
   customTransporter?: Transporter;
   contextLabel: string;
 }): Promise<void> {
-  const from = env.SMTP_FROM || '"Kan Bağışı Sistemi" <noreply@kanbagisi.local>';
+  const from = resolveSenderAddress();
 
   try {
     const transporter = options.customTransporter || (await getTransporter());
@@ -30,7 +31,7 @@ async function sendAndRecordRequesterEmail(options: {
     });
 
     const previewUrl = nodemailer.getTestMessageUrl(info);
-    if (previewUrl && process.env.NODE_ENV !== "production") {
+    if (previewUrl && env.NODE_ENV === "development") {
       console.log(`[E-posta Önizleme] ${options.requesterEmail}: ${previewUrl}`);
     }
 

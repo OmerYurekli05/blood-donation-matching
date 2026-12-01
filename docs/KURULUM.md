@@ -253,6 +253,56 @@ Commit mesajları: `feat:` yeni özellik, `fix:` hata düzeltme, `docs:` doküma
 
 ---
 
+## Gerçek e-posta (Gmail)
+
+Geliştirmede `backend/.env` içindeki `SMTP_USER` ve `SMTP_PASS` boş bırakıldığında e-postalar otomatik olarak **Ethereal** deneme kutusuna gider ve önizleme bağlantısı geliştirme ortamında terminale yazılır. Gerçek posta kutularına e-posta göndermek (ör. sunum demosu) veya `NODE_ENV=production` ile çalışmak için Gmail SMTP yapılandırması gerekir.
+
+> **Not:** Render'ın ücretsiz planında SMTP portları (25, 465, 587) kapalıdır ([YAYIN.md](YAYIN.md)). Gerçek e-posta gönderimi yerel bilgisayardan veya SMTP'ye izin veren bir sunucudan yapılır.
+
+### 1. Google hesabında 2 adımlı doğrulamayı aç
+
+1. Google Hesabı yönetim ekranına git: https://myaccount.google.com/security
+2. **Google'da oturum açma** altında **2 Adımlı Doğrulama** seçeneğini etkinleştir.
+
+### 2. Uygulama şifresi (App Password) oluştur
+
+Normal Gmail şifresi SMTP bağlantısında çalışmaz; 16 haneli **Uygulama Şifresi** gerekir.
+
+1. 2 adımlı doğrulama açıkken **Uygulama şifreleri** sayfasına git: https://myaccount.google.com/apppasswords
+2. Uygulama adı olarak örneğin `Kan Bagisi Sistemi` yaz ve **Oluştur**'a bas.
+3. Ekranda çıkan 16 karakterlik şifreyi kopyala (aradaki boşlukları silerek tek parça yazabilirsin). Bu şifre bir daha gösterilmez; yalnızca yerel `backend/.env` dosyasına yaz, **asla repoya commit etme**.
+
+### 3. `backend/.env` ayarlarını doldur
+
+```dotenv
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=ornek@gmail.com
+SMTP_PASS=xxxxxxxxxxxxxxxx
+SMTP_FROM="Kan Bağışı Sistemi" <ornek@gmail.com>
+```
+
+- `SMTP_FROM` boş bırakılırsa sistem otomatik olarak `SMTP_USER` adresini gönderen olarak kullanır.
+- Gmail, oturum açılan `SMTP_USER` hesabından farklı bir alan adına ait `From` adresini reddeder veya gönderen adresini otomatik olarak `SMTP_USER` ile değiştirir. Bu nedenle `SMTP_FROM` içindeki e-posta adresi `SMTP_USER` ile eşleşmelidir.
+- E-postalardaki kabul/ret linkleri `APP_URL` (veya tanımlıysa `API_URL`) üzerinden üretilir.
+
+### 4. Gönderimi test et
+
+Proje kök klasöründe:
+
+```powershell
+npm run email:demo -w @bdm/backend -- --to alici@ornek.com
+```
+
+`--to` parametresi verilmezse örnek e-posta doğrudan `SMTP_USER` adresine gönderilir.
+
+### Günlük sınır ve spam notu
+
+- **Günlük gönderim sınırı:** Standart ücretsiz Gmail hesaplarında günlük sınır yaklaşık **~500 e-posta/gün** (Google Workspace hesaplarında ~2.000) civarındadır. Test ve demo sırasında bu sınırı aşmamaya dikkat et.
+- **Spam klasörü:** İlk gönderimler, özellikle konu satırındaki aciliyet ifadeleri veya yerel `localhost` bağlantıları nedeniyle **Spam / Gereksiz** klasörüne düşebilir. Gelen kutusunda görünmezse Spam klasörünü kontrol et, **"Spam değil"** olarak işaretle ve hem HTML hem düz metin içeriğinin düzgün göründüğünü doğrula.
+
+---
+
 ## Canlı demo
 
 Uygulamanın internetteki sürümü Render'dadır; `main`'e birleşen her değişiklik kendiliğinden yayınlanır. Adres, demo hesaplar ve ücretsiz planın sınırları (ilk açılış ~1 dakika, canlı sürümde e-posta gitmez): [YAYIN.md](YAYIN.md). Kendi bilgisayarında geliştirirken buna dokunman gerekmez.

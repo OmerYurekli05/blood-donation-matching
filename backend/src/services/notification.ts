@@ -107,7 +107,7 @@ async function notifyRequestMatches(
             const match = matchesToNotify[index];
             if (result.status === "fulfilled") {
               const sendResult = result.value;
-              if (sendResult.previewUrl && process.env.NODE_ENV !== "production") {
+              if (sendResult.previewUrl && env.NODE_ENV === "development") {
                 console.log(
                   `[E-posta Önizleme] ${match.donor.user.email}: ${sendResult.previewUrl}`,
                 );
