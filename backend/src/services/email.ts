@@ -58,7 +58,29 @@ export interface RequestFulfilledEmailPayload {
   donatedCount: number;
 }
 
+const DEFAULT_DEV_FROM = '"Kan Bağışı Sistemi" <noreply@kanbagisi.local>';
+
 let cachedTransporter: Transporter | null = null;
+
+/**
+ * Gönderen (From) adresini belirler.
+ * SMTP_FROM tanımlı değilse SMTP_USER kullanılır.
+ * Not: Gmail SMTP kullanıldığında From adresi SMTP_USER ile aynı hesapta/alan adında
+ * olmalıdır; aksi halde Gmail gönderimi reddeder veya adresi oturum açılan hesapla değiştirir.
+ */
+export function resolveSenderAddress(config?: { smtpFrom?: string; smtpUser?: string }): string {
+  const smtpFrom = (config ? config.smtpFrom : env.SMTP_FROM)?.trim();
+  if (smtpFrom) {
+    return smtpFrom;
+  }
+
+  const smtpUser = (config ? config.smtpUser : env.SMTP_USER)?.trim();
+  if (smtpUser) {
+    return smtpUser;
+  }
+
+  return DEFAULT_DEV_FROM;
+}
 
 /**
  * HTML enjeksiyonunu önlemek için özel HTML karakterlerini kaçırır (& < > " ').
@@ -73,6 +95,39 @@ export function escapeHtml(str: string): string {
 }
 
 /**
+ * Gerçek SMTP taşıyıcısını oluşturur ve bağlantıyı transporter.verify() ile bir kez doğrular.
+ * Doğrulama başarısız olursa açıklayıcı günlük yazar ancak uygulamayı çökertmez.
+ */
+export async function createVerifiedSmtpTransporter(options: {
+  host: string;
+  port: number;
+  user: string;
+  pass: string;
+}): Promise<Transporter> {
+  const transporter = nodemailer.createTransport({
+    host: options.host,
+    port: options.port,
+    secure: options.port === 465,
+    auth: {
+      user: options.user,
+      pass: options.pass,
+    },
+  });
+
+  try {
+    await transporter.verify();
+  } catch (error) {
+    console.error(
+      `[SMTP Doğrulama Hatası] ${options.host}:${options.port} sunucusuna bağlanılamadı (kullanıcı: ${options.user}). ` +
+        "SMTP_HOST, SMTP_PORT, SMTP_USER ve uygulama şifresini (SMTP_PASS) kontrol edin:",
+      error,
+    );
+  }
+
+  return transporter;
+}
+
+/**
  * Nodemailer taşıyıcısını (transporter) oluşturur veya önbellekten döner.
  * Ortam değişkenlerinde (env.ts) SMTP_USER ve SMTP_PASS tanımlıysa o sunucuyu kullanır;
  * tanımlı değilse geliştirme için otomatik olarak Ethereal test hesabı oluşturur.
@@ -82,16 +137,15 @@ export async function getTransporter(forceNew = false): Promise<Transporter> {
     return cachedTransporter;
   }
 
-  if (env.SMTP_USER && env.SMTP_PASS) {
-    const port = env.SMTP_PORT || 587;
-    cachedTransporter = nodemailer.createTransport({
-      host: env.SMTP_HOST || "smtp.gmail.com",
-      port,
-      secure: port === 465,
-      auth: {
-        user: env.SMTP_USER,
-        pass: env.SMTP_PASS,
-      },
+  const smtpUser = env.SMTP_USER?.trim();
+  const smtpPass = env.SMTP_PASS?.trim();
+
+  if (smtpUser && smtpPass) {
+    cachedTransporter = await createVerifiedSmtpTransporter({
+      host: env.SMTP_HOST?.trim() || "smtp.gmail.com",
+      port: env.SMTP_PORT || 587,
+      user: smtpUser,
+      pass: smtpPass,
     });
   } else {
     // Geliştirme ve test ortamı: Ethereal sahte posta kutusu
@@ -264,7 +318,7 @@ export async function sendEmergencyRequestEmail(
   const urgencyLabel = URGENCY_LABELS[payload.urgency] || payload.urgency;
 
   const transporter = customTransporter || (await getTransporter());
-  const from = env.SMTP_FROM || '"Kan Bağışı Sistemi" <noreply@kanbagisi.local>';
+  const from = resolveSenderAddress();
   const subject = `[ACİL - ${urgencyLabel.toLocaleUpperCase("tr-TR")}] ${bloodTypeLabel} Kan İhtiyacı - ${payload.hospitalName}`;
 
   const text = renderEmergencyEmailText(payload);

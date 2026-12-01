@@ -1,18 +1,61 @@
+import { z } from "zod";
 import { env } from "../config/env.ts";
 import type { EmergencyEmailPayload } from "../services/email.ts";
-import { sendEmergencyRequestEmail } from "../services/email.ts";
+import { resolveSenderAddress, sendEmergencyRequestEmail } from "../services/email.ts";
+
+function parseRecipientArg(argv: string[]): string | undefined {
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === "--to") {
+      const value = argv[i + 1]?.trim();
+      if (!value || value.startsWith("--")) {
+        throw new Error(
+          "--to parametresi için bir e-posta adresi belirtmelisiniz (örn. --to alici@ornek.com).",
+        );
+      }
+      return value;
+    }
+    if (arg.startsWith("--to=")) {
+      const value = arg.slice("--to=".length).trim();
+      if (!value) {
+        throw new Error(
+          "--to parametresi için bir e-posta adresi belirtmelisiniz (örn. --to=alici@ornek.com).",
+        );
+      }
+      return value;
+    }
+  }
+  return undefined;
+}
 
 async function main() {
-  const isRealSmtp = Boolean(env.SMTP_USER && env.SMTP_PASS);
+  let cliRecipient: string | undefined;
+  try {
+    cliRecipient = parseRecipientArg(process.argv.slice(2));
+    if (cliRecipient) {
+      const validated = z.email().safeParse(cliRecipient);
+      if (!validated.success) {
+        throw new Error(`Geçersiz e-posta adresi: "${cliRecipient}"`);
+      }
+    }
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    console.error("Kullanım: npm run email:demo -w @bdm/backend -- --to <eposta@ornek.com>");
+    process.exit(1);
+  }
+
+  const smtpUser = env.SMTP_USER?.trim();
+  const smtpPass = env.SMTP_PASS?.trim();
+  const isRealSmtp = Boolean(smtpUser && smtpPass);
 
   console.log("==================================================");
-  console.log("   KAN BAĞIŞI EŞLEŞTİRME SİSTEMİ - N1 DEMO");
+  console.log("   KAN BAĞIŞI EŞLEŞTİRME SİSTEMİ - E-POSTA DEMO");
   console.log(`   ${isRealSmtp ? "SMTP" : "Ethereal"} Acil Kan Talebi E-posta Gönderimi`);
   console.log("==================================================\n");
 
   if (isRealSmtp) {
     console.log(
-      `[Bilgi] .env içindeki SMTP sunucusu kullanılıyor (${env.SMTP_HOST || "smtp.gmail.com"}:${env.SMTP_PORT || 587}, Gönderen: ${env.SMTP_FROM || "varsayılan"}).\n`,
+      `[Bilgi] .env içindeki SMTP sunucusu kullanılıyor (${env.SMTP_HOST?.trim() || "smtp.gmail.com"}:${env.SMTP_PORT || 587}, Gönderen: ${resolveSenderAddress()}).\n`,
     );
   } else {
     console.log(
@@ -20,8 +63,11 @@ async function main() {
     );
   }
 
+  const recipient =
+    cliRecipient ?? (isRealSmtp && smtpUser ? smtpUser : "gonullu.bagisci@ethereal.email");
+
   const samplePayload: EmergencyEmailPayload = {
-    to: isRealSmtp && env.SMTP_USER ? env.SMTP_USER : "gonullu.bagisci@ethereal.email",
+    to: recipient,
     donorName: "Mehmet Demir",
     patientBloodType: "B_POS",
     unitsNeeded: 3,

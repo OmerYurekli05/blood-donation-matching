@@ -1,15 +1,17 @@
+import nodemailer, { type Transporter } from "nodemailer";
 import { describe, expect, it, vi } from "vitest";
 import type { EmergencyEmailPayload } from "../src/services/email.ts";
 import {
+  createVerifiedSmtpTransporter,
   escapeHtml,
   renderDonorAcceptedEmail,
   renderEmergencyEmailHtml,
   renderEmergencyEmailText,
   renderNoMatchEmail,
   renderRequestFulfilledEmail,
+  resolveSenderAddress,
   sendEmergencyRequestEmail,
 } from "../src/services/email.ts";
-import type { Transporter } from "nodemailer";
 
 describe("E-posta Servisi (N1)", () => {
   const samplePayload: EmergencyEmailPayload = {
@@ -243,6 +245,85 @@ describe("E-posta Servisi (N1)", () => {
       expect(rendered.text).not.toContain("+90");
       expect(rendered.html).toContain("Adana Şehir Hastanesi");
       expect(rendered.html).not.toContain("+90");
+    });
+  });
+
+  describe("Gerçek SMTP Yapılandırması (N2)", () => {
+    it("resolveSenderAddress SMTP_FROM varsa onu, yoksa SMTP_USER'ı, ikisi de yoksa varsayılanı döner", () => {
+      expect(
+        resolveSenderAddress({
+          smtpFrom: '"Kan Bağışı Sistemi" <ornek@gmail.com>',
+          smtpUser: "ornek@gmail.com",
+        }),
+      ).toBe('"Kan Bağışı Sistemi" <ornek@gmail.com>');
+
+      expect(resolveSenderAddress({ smtpFrom: "", smtpUser: "ornek@gmail.com" })).toBe(
+        "ornek@gmail.com",
+      );
+
+      expect(resolveSenderAddress({ smtpFrom: undefined, smtpUser: undefined })).toBe(
+        '"Kan Bağışı Sistemi" <noreply@kanbagisi.local>',
+      );
+    });
+
+    it("createVerifiedSmtpTransporter bağlantıyı verify() ile doğrular", async () => {
+      const mockVerify = vi.fn().mockResolvedValue(true);
+      const mockTransporter = { verify: mockVerify } as unknown as Transporter;
+      const createTransportSpy = vi
+        .spyOn(nodemailer, "createTransport")
+        .mockReturnValue(mockTransporter);
+
+      try {
+        const transporter = await createVerifiedSmtpTransporter({
+          host: "smtp.gmail.com",
+          port: 587,
+          user: "ornek@gmail.com",
+          pass: "app-password",
+        });
+
+        expect(transporter).toBe(mockTransporter);
+        expect(createTransportSpy).toHaveBeenCalledWith({
+          host: "smtp.gmail.com",
+          port: 587,
+          secure: false,
+          auth: {
+            user: "ornek@gmail.com",
+            pass: "app-password",
+          },
+        });
+        expect(mockVerify).toHaveBeenCalledTimes(1);
+      } finally {
+        createTransportSpy.mockRestore();
+      }
+    });
+
+    it("createVerifiedSmtpTransporter verify() hatasında uygulamayı çökertmez, açıklayıcı günlük yazar", async () => {
+      const mockVerify = vi.fn().mockRejectedValue(new Error("Invalid login"));
+      const mockTransporter = { verify: mockVerify } as unknown as Transporter;
+      const createTransportSpy = vi
+        .spyOn(nodemailer, "createTransport")
+        .mockReturnValue(mockTransporter);
+      const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+      try {
+        const transporter = await createVerifiedSmtpTransporter({
+          host: "smtp.gmail.com",
+          port: 465,
+          user: "ornek@gmail.com",
+          pass: "wrong-password",
+        });
+
+        expect(transporter).toBe(mockTransporter);
+        expect(createTransportSpy).toHaveBeenCalledWith(expect.objectContaining({ secure: true }));
+        expect(mockVerify).toHaveBeenCalledTimes(1);
+        expect(consoleErrorSpy).toHaveBeenCalledWith(
+          expect.stringContaining("[SMTP Doğrulama Hatası]"),
+          expect.any(Error),
+        );
+      } finally {
+        createTransportSpy.mockRestore();
+        consoleErrorSpy.mockRestore();
+      }
     });
   });
 });
