@@ -3,6 +3,7 @@ import { env } from "../config/env.ts";
 import { prisma } from "../lib/prisma.ts";
 import {
   getTransporter,
+  logEmailInLogMode,
   renderDonorAcceptedEmail,
   renderNoMatchEmail,
   renderRequestFulfilledEmail,
@@ -29,6 +30,7 @@ async function sendAndRecordRequesterEmail(options: {
       text: options.rendered.text,
       html: options.rendered.html,
     });
+    logEmailInLogMode(options.requesterEmail, options.rendered.subject);
 
     const previewUrl = nodemailer.getTestMessageUrl(info);
     if (previewUrl && env.NODE_ENV === "development") {

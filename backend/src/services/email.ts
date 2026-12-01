@@ -108,6 +108,11 @@ export async function createVerifiedSmtpTransporter(options: {
     host: options.host,
     port: options.port,
     secure: options.port === 465,
+    // Port kapalıysa nodemailer varsayılan olarak ~2 dakika bekler; talep oluşturma bu kadar
+    // beklemesin diye bağlantı kısa sürede hatayla biter (gönderim "failed" yazılır).
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 20_000,
     auth: {
       user: options.user,
       pass: options.pass,
@@ -140,7 +145,10 @@ export async function getTransporter(forceNew = false): Promise<Transporter> {
   const smtpUser = env.SMTP_USER?.trim();
   const smtpPass = env.SMTP_PASS?.trim();
 
-  if (smtpUser && smtpPass) {
+  if (env.EMAIL_MODE === "log") {
+    // Ağa çıkmayan taşıyıcı: e-posta oluşturulur ama gönderilmez (bkz. logEmailInLogMode).
+    cachedTransporter = nodemailer.createTransport({ jsonTransport: true });
+  } else if (smtpUser && smtpPass) {
     cachedTransporter = await createVerifiedSmtpTransporter({
       host: env.SMTP_HOST?.trim() || "smtp.gmail.com",
       port: env.SMTP_PORT || 587,
@@ -162,6 +170,16 @@ export async function getTransporter(forceNew = false): Promise<Transporter> {
   }
 
   return cachedTransporter;
+}
+
+/**
+ * EMAIL_MODE=log iken gönderilmeyen e-postanın alıcısını ve konusunu sunucu günlüğüne yazar,
+ * böylece yayındaki demoda hangi bildirimin üretildiği görülebilir.
+ */
+export function logEmailInLogMode(to: string, subject: string): void {
+  if (env.EMAIL_MODE === "log") {
+    console.info(`[E-posta günlük modunda, gönderilmedi] ${to}: ${subject}`);
+  }
 }
 
 /**
@@ -331,6 +349,7 @@ export async function sendEmergencyRequestEmail(
     text,
     html,
   });
+  logEmailInLogMode(payload.to, subject);
 
   const previewUrl = nodemailer.getTestMessageUrl(info);
 

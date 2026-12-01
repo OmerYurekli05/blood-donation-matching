@@ -9,51 +9,51 @@ Acil kan ihtiyacı olan hastaları, uygun kan grubuna ve konuma sahip gönüllü
 
 ## Temel özellikler
 
-- Kan grubu uyumluluk matrisine göre otomatik eşleştirme
+- Kan grubu uyumluluk matrisine göre otomatik eşleştirme; bağışa uygunluk (son bağıştan beri erkekte 90, kadında 120 gün; yaş 18–65) ve ağırlıklı puanlama
 - Haversine ile süzme, en yakın adaylar için OSRM ile gerçek yol mesafesi, kademeli yarıçap genişletme (5 → 10 → 25 → 50 km)
-- Leaflet + OpenStreetMap harita görünümü
-- Eşleşen bağışçılara e-posta bildirimi; bağışçı e-postadaki bağlantıdan kabul / ret eder (panelden yanıt ucu hazır, panel butonları F9 [#62](https://github.com/OmerYurekli05/blood-donation-matching/issues/62) ile gelecek)
+- Leaflet + OpenStreetMap harita görünümü; kabul eden bağışçının hastaneye yol rotası
+- Eşleşen bağışçılara e-posta bildirimi; bağışçı e-postadaki bağlantıdan (onay sayfasıyla) ya da bağışçı panelinden kabul / ret eder; talep eden kabulde ve talep karşılanınca e-posta alır
+- Roller (bağışçı, talep eden, yönetici), JWT ile giriş, kabule kadar gizlilik, yönetim paneli ve istatistikler
+- Türkçe / İngilizce arayüz (sağ üstteki dil seçici)
 
 ## Gereksinimlerin karşılanması
 
-Ders kapsamında istenen üç zorunlu gereksinim ve her birinin projedeki karşılığı. Ekran görüntüleri ara rapordan (`docs/report/sekiller/`).
+Ders kapsamında istenen üç zorunlu gereksinim ve her birinin projedeki karşılığı. Ekran görüntüleri final raporundan (`docs/report/sekiller/final/`), örnek verilerle (seed) çalışan sistemden alındı.
 
 ### 1. Harita API'si ile talep ve bağışçı arasındaki mesafe
 
-Bağışçılar önce kuş uçuşu mesafeyle (Haversine) süzülür. En yakın 5 aday için OSRM'den (OpenStreetMap verisiyle çalışan yönlendirme servisi) gerçek yol mesafesi ve süresi alınır ve bu adaylar yol mesafesine göre yeniden sıralanır. OSRM 3 saniyede cevap vermezse kuş uçuşu mesafe kullanılır. Sonuç Leaflet + OpenStreetMap haritasında gösterilir.
+Bağışçılar önce kuş uçuşu mesafeyle (Haversine) süzülür. En iyi 5 aday için OSRM'den (OpenStreetMap verisiyle çalışan yönlendirme servisi) tek istekte gerçek yol mesafesi ve süresi alınır; bu adayların puanı yol mesafesiyle yeniden hesaplanır ve kendi içlerinde yeniden sıralanır. OSRM 3 saniyede cevap vermezse kuş uçuşu mesafe kullanılır. Sonuç Leaflet + OpenStreetMap haritasında gösterilir; kabul eden bağışçının hastaneye yol rotası da OSRM'den çizilir (H5). Mesafe deneyinde (M9) 8 Adana hastanesi ile 20 bağışçı arasındaki 160 çiftte yol mesafesi kuş uçuşundan ortalama 1,57 kat uzun çıktı ve 8 hastanenin hepsinde ilk beşin sırası değişti ([sonuçlar](docs/report/final/mesafe-deneyi.md)).
 
 | | |
 | --- | --- |
-| Kod | [haversine.ts](backend/src/services/matching/haversine.ts), [osrm.ts](backend/src/services/matching/osrm.ts), [ResultMap.tsx](frontend/src/components/ResultMap.tsx) |
-| Uç nokta | `POST /api/requests` (eşleştirir), `GET /api/requests/:id/matches` (`distanceKm`, `roadDistanceKm`, `roadDurationMin`, `distanceSource`) |
+| Kod | [haversine.ts](backend/src/services/matching/haversine.ts), [osrm.ts](backend/src/services/matching/osrm.ts) (`getRoadDistances`, `getRoute`), [ResultMap.tsx](frontend/src/components/ResultMap.tsx), [distance-experiment.ts](backend/src/scripts/distance-experiment.ts) (M9) |
+| Uç nokta | `POST /api/requests` (eşleştirir), `GET /api/requests/:id/matches` (`distanceKm`, `roadDistanceKm`, `roadDurationMin`, `distanceSource`), `GET /api/requests/:id/matches/:matchId/route` (yol rotası) |
 | Test | [haversine.test.ts](backend/tests/haversine.test.ts), [osrm.test.ts](backend/tests/osrm.test.ts), [ResultMap.test.tsx](frontend/src/components/ResultMap.test.tsx) |
-| Ekran | [Sonuç haritası](docs/report/sekiller/fig4_3.png), [yol mesafeli sıralı liste](docs/report/sekiller/fig4_4.png) |
+| Ekran | [Sonuç haritası ve yol rotası](docs/report/sekiller/final/c_detail_map.png), [yol mesafeli sıralı liste](docs/report/sekiller/final/c_detail_list.png), [mesafe deneyi grafiği](docs/report/final/mesafe-deneyi-sacilim.png) |
 
 ### 2. Kan grubu uyumluluk matrisine göre otomatik eşleştirme
 
-Talep oluşunca sistem, hastanın kan grubuna kan verebilecek grupları uyumluluk matrisinden bulur. Bu gruplardaki müsait bağışçıları mesafeye göre sıralar. Yeterli bağışçı (3 × ünite) bulunana kadar arama yarıçapını 5 → 10 → 25 → 50 km genişletir. Eşleşmeler `matches` tablosuna sıralı yazılır.
+Talep oluşunca sistem, hastanın kan grubuna kan verebilecek grupları uyumluluk matrisinden bulur. Bu gruplardaki müsait ve bağışa uygun (son bağış aralığı, yaş) bağışçıları puanlar: `skor = 0,60 · (1 − d / Rmax) + 0,25 · tam_grup + 0,15 · yanıt_oranı`. Yeterli bağışçı (3 × ünite) bulunana kadar arama yarıçapını 5 → 10 → 25 → 50 km genişletir. Eşleşmeler `matches` tablosuna sıralı yazılır. Sonradan kaydolan ya da yeniden müsait olan bağışçı açık taleplere kendiliğinden eşleştirilir (M7).
 
 | | |
 | --- | --- |
-| Kod | [compatibility.ts](backend/src/services/matching/compatibility.ts) (matris), [matcher.ts](backend/src/services/matching/matcher.ts) (`findMatches`), [radius.ts](backend/src/services/matching/radius.ts) (yarıçap genişletme), [requests.ts](backend/src/services/requests.ts) (talep → eşleştirme) |
+| Kod | [compatibility.ts](backend/src/services/matching/compatibility.ts) (matris), [eligibility.ts](backend/src/services/matching/eligibility.ts) (uygunluk), [scoring.ts](backend/src/services/matching/scoring.ts) (puan), [matcher.ts](backend/src/services/matching/matcher.ts) (`findMatches`), [radius.ts](backend/src/services/matching/radius.ts) (yarıçap genişletme), [rematch.ts](backend/src/services/rematch.ts) (yeni bağışçı), [requests.ts](backend/src/services/requests.ts) (talep → eşleştirme) |
 | Uç nokta | `POST /api/requests`, `GET /api/requests/:id/matches` |
-| Test | [compatibility.test.ts](backend/tests/compatibility.test.ts), [matcher.test.ts](backend/tests/matcher.test.ts), [matching.test.ts](backend/tests/matching.test.ts), [requests.test.ts](backend/tests/requests.test.ts) (veritabanıyla uçtan uca) |
-| Ekran | [Talep formu](docs/report/sekiller/fig4_2.png), [sıralı eşleşme listesi](docs/report/sekiller/fig4_4.png) |
+| Test | [compatibility.test.ts](backend/tests/compatibility.test.ts), [eligibility.test.ts](backend/tests/eligibility.test.ts), [scoring.test.ts](backend/tests/scoring.test.ts), [matcher.test.ts](backend/tests/matcher.test.ts), [matching.test.ts](backend/tests/matching.test.ts), [rematch.test.ts](backend/tests/rematch.test.ts), [requests.test.ts](backend/tests/requests.test.ts) (veritabanıyla uçtan uca) |
+| Ekran | [Talep formu](docs/report/sekiller/final/c_create.png), [talep özeti](docs/report/sekiller/final/c_detail_summary.png), [sıralı eşleşme listesi](docs/report/sekiller/final/c_detail_list.png) |
 
 ### 3. Bildirim mekanizması
 
-Eşleşmeler "bildirim bekliyor" (`pending`) olarak oluşur. Talep oluşunca en uygun 3 × ünite bağışçıya otomatik e-posta gider; e-postası başarıyla gidenler `notified` olur. Her gönderim `notifications` tablosuna `sent` / `failed` olarak yazılır, e-posta hatası talebi bozmaz. Bağışçı, e-postadaki imzalı bağlantıdan ya da bağışçı panelinden talebi kabul veya reddeder. Kabulden sonra talep eden, bağışçının telefonunu ve tam konumunu görür.
+Eşleşmeler "bildirim bekliyor" (`pending`) olarak oluşur. Talep oluşunca en uygun 3 × ünite bağışçıya otomatik e-posta gider; e-postası başarıyla gidenler `notified` olur. Her gönderim `notifications` tablosuna `sent` / `failed` olarak yazılır, e-posta hatası talebi bozmaz. Bağışçı, e-postadaki imzalı bağlantıdan (önce onay sayfası açılır, durum ancak onayla değişir) ya da bağışçı panelinden talebi kabul veya reddeder. Kabulde talep eden e-posta alır ve bağışçının telefonunu ve tam konumunu görür; bağış yapıldı olarak işaretlenen eşleşmeler ünite sayısına ulaşınca talep karşılanır ve talep edene haber verilir. Eşleşme bulunamazsa da talep eden bilgilendirilir (N8).
 
 | | |
 | --- | --- |
-| Kod | [notification.ts](backend/src/services/notification.ts), [email.ts](backend/src/services/email.ts), [match-response.ts](backend/src/services/match-response.ts) (kabul / ret), [privacy.ts](backend/src/services/privacy.ts) (kabule kadar gizlilik) |
-| Uç nokta | `POST /api/requests` (e-postaları gönderir), `GET /api/matches/respond` (e-postadaki bağlantı), `POST /api/matches/:id/respond` (panelden yanıt) |
-| Test | [email.test.ts](backend/tests/email.test.ts), [requests.test.ts](backend/tests/requests.test.ts) (gönderim, `pending` / `notified`), [match-response.test.ts](backend/tests/match-response.test.ts), [privacy.test.ts](backend/tests/privacy.test.ts) |
-| Ekran | [Bağışçıya gelen e-posta](docs/report/sekiller/fig4_5.png) |
+| Kod | [notification.ts](backend/src/services/notification.ts), [email.ts](backend/src/services/email.ts), [requester-notification.ts](backend/src/services/requester-notification.ts) (talep edene), [match-response.ts](backend/src/services/match-response.ts) (kabul / ret), [privacy.ts](backend/src/services/privacy.ts) (kabule kadar gizlilik), [IncomingRequests.tsx](frontend/src/components/IncomingRequests.tsx) (panelden yanıt), [MatchCard.tsx](frontend/src/components/MatchCard.tsx) (durum rozeti, "Bağış yaptı") |
+| Uç nokta | `POST /api/requests` (e-postaları gönderir), `GET` + `POST /api/matches/respond` (e-postadaki bağlantı ve onay), `POST /api/matches/:id/respond` (panelden yanıt), `PATCH /api/requests/:id/matches/:matchId` (bağış yapıldı) |
+| Test | [email.test.ts](backend/tests/email.test.ts), [requester-notification.test.ts](backend/tests/requester-notification.test.ts), [requests.test.ts](backend/tests/requests.test.ts) (gönderim, `pending` / `notified`), [match-response.test.ts](backend/tests/match-response.test.ts), [privacy.test.ts](backend/tests/privacy.test.ts), [DonorDashboard.test.tsx](frontend/src/pages/DonorDashboard.test.tsx) |
+| Ekran | [Bağışçıya gelen e-posta](docs/report/sekiller/final/c_email.png), [e-posta onay sayfası](docs/report/sekiller/final/c_respond_confirm.png), [panelde gelen talep](docs/report/sekiller/final/c_donor_incoming.png), [talep edene "bağışçı kabul etti" e-postası](docs/report/sekiller/final/c_email_requester.png) |
 
-> Final haftasında eklenecekler: mesafe deneyi sonucu (M9, #71), talep edene bildirim (N8, #60), uygunluk kuralları (X2, #52), kabul eden bağışçının yol rotası (H5, #70), panelden kabul / ret butonları (F9, #62), talep detayında kabul eden bağışçının telefonu (F14, #61).
-
-Bütün testler: `npm test` ([çıktı örneği](docs/report/sekiller/fig4_6.png)). API sözleşmesi: [docs/API.md](docs/API.md).
+Bütün testler: `npm test` (483 test: shared 36, backend 322, frontend 125). API sözleşmesi: [docs/API.md](docs/API.md).
 
 ## Teknoloji yığını
 

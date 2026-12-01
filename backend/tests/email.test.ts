@@ -165,6 +165,15 @@ describe("E-posta Servisi (N1)", () => {
       expect(result.messageId).toBe("<test-msg-id-123@kanbagisi.local>");
       expect(result.accepted).toContain("bagisci@example.com");
     });
+
+    it("X3: günlük modundaki ağa çıkmayan taşıyıcı (jsonTransport) ile gönderim başarılı sayılır", async () => {
+      const logTransporter = nodemailer.createTransport({ jsonTransport: true });
+
+      const result = await sendEmergencyRequestEmail(samplePayload, logTransporter);
+
+      expect(result.messageId).toBeTruthy();
+      expect(result.previewUrl).toBe(false);
+    });
   });
 
   describe("Talep Eden Bildirim Şablonları (N8)", () => {
@@ -290,6 +299,10 @@ describe("E-posta Servisi (N1)", () => {
             user: "ornek@gmail.com",
             pass: "app-password",
           },
+          // X3: kapalı portta talep dakikalarca beklemesin
+          connectionTimeout: 10_000,
+          greetingTimeout: 10_000,
+          socketTimeout: 20_000,
         });
         expect(mockVerify).toHaveBeenCalledTimes(1);
       } finally {

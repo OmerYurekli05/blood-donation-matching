@@ -35,6 +35,10 @@ services:
           property: connectionString
       - key: JWT_SECRET
         generateValue: true
+      # Ücretsiz planda SMTP portları kapalı: e-postalar gönderilmez, API günlüğüne yazılır.
+      # Eşleşmeler yine "notified" olur, bağışçı panelden kabul / ret eder (docs/YAYIN.md).
+      - key: EMAIL_MODE
+        value: log
       # Render'ın vekil sunucusu arkasında gerçek istemci IP'si (giriş sınırı kişi başına çalışsın)
       - key: TRUST_PROXY
         value: "true"

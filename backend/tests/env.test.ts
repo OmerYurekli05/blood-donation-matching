@@ -70,6 +70,27 @@ describe("Ortam Değişkeni Doğrulaması (N2)", () => {
     }
   });
 
+  it("X3: NODE_ENV=production iken EMAIL_MODE=log ise SMTP bilgisi olmadan geçer", () => {
+    const result = envSchema.safeParse({
+      ...BASE_ENV,
+      NODE_ENV: "production",
+      EMAIL_MODE: "log",
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.EMAIL_MODE).toBe("log");
+    }
+  });
+
+  it("X3: EMAIL_MODE varsayılanı send; tanımsız bir değer reddedilir", () => {
+    const defaults = envSchema.safeParse(BASE_ENV);
+    expect(defaults.success && defaults.data.EMAIL_MODE).toBe("send");
+
+    const invalid = envSchema.safeParse({ ...BASE_ENV, EMAIL_MODE: "kapali" });
+    expect(invalid.success).toBe(false);
+  });
+
   it("APP_URL geçersiz bir URL olduğunda hata verir", () => {
     const result = envSchema.safeParse({
       ...BASE_ENV,
