@@ -294,6 +294,22 @@
     "saving": "Kaydediliyor...",
     "markDonated": "Bağış yaptı"
   },
+  "incomingRequests": {
+    "title": "Gelen Talepler",
+    "loading": "Gelen talepler yükleniyor...",
+    "retry": "Tekrar Dene",
+    "empty": "Şu an size gelen bir talep yok. Müsaitliğiniz açık olduğu sürece size haber vereceğiz.",
+    "bloodType": "Kan Grubu:",
+    "unitsNeeded": "İhtiyaç:",
+    "units": "{{count}} ünite",
+    "distance": "Mesafe:",
+    "hoursLeft": "{{count}} saat kaldı",
+    "lessThanHour": "1 saatten az kaldı",
+    "expired": "Süresi doldu",
+    "accept": "Bağış yapabilirim",
+    "decline": "Bu sefer yapamam",
+    "directions": "Yol tarifi"
+  },
   "map": {
     "zoomIn": "Yakınlaştır",
     "zoomOut": "Uzaklaştır"

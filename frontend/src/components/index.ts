@@ -11,3 +11,4 @@ export { default as MatchStatusBadge } from "./MatchStatusBadge";
 export * from "./MatchStatusBadge";
 export { default as MatchCard } from "./MatchCard";
 export * from "./MatchCard";
+export { default as IncomingRequests } from "./IncomingRequests";
