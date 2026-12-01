@@ -295,6 +295,22 @@
     "saving": "Saving...",
     "markDonated": "Mark as Donated"
   },
+  "incomingRequests": {
+    "title": "Incoming Requests",
+    "loading": "Loading incoming requests...",
+    "retry": "Try Again",
+    "empty": "You currently have no incoming requests. We will notify you as long as your availability is on.",
+    "bloodType": "Blood Type:",
+    "unitsNeeded": "Required:",
+    "units": "{{count}} units",
+    "distance": "Distance:",
+    "hoursLeft": "{{count}} hours left",
+    "lessThanHour": "Less than 1 hour left",
+    "expired": "Expired",
+    "accept": "I can donate",
+    "decline": "Not this time",
+    "directions": "Directions"
+  },
   "map": {
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out"

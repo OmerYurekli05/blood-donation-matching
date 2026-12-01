@@ -5,10 +5,10 @@ import {
   updateDonorProfileSchema,
   type UserDto,
   type UpdateDonorProfileInput,
-  type DonorMatchesResponse,
 } from "@bdm/shared";
 import { apiClient } from "@/api/client";
 import { getApiErrorMessage } from "@/api/errors";
+import IncomingRequests from "@/components/IncomingRequests";
 import LocationPicker, { type Coordinates } from "@/components/LocationPicker";
 
 interface DonorProfileResponse {
@@ -86,17 +86,6 @@ export default function DonorDashboard() {
     queryKey: ["donor-me"],
     queryFn: async () => {
       const response = await apiClient.get<DonorProfileResponse>("/donors/me");
-      return response.data;
-    },
-  });
-  const {
-    data: matchesData,
-    isPending: matchesLoading,
-    isError: matchesError,
-  } = useQuery<DonorMatchesResponse>({
-    queryKey: ["donor-matches"],
-    queryFn: async () => {
-      const response = await apiClient.get<DonorMatchesResponse>("/donors/me/matches");
       return response.data;
     },
   });
@@ -341,39 +330,7 @@ export default function DonorDashboard() {
           </p>
         )}
       </section>
-      <section id="incoming" aria-label="Gelen talepler" className="space-y-4">
-        <h2 className="text-xl font-semibold">Gelen Talepler</h2>
-
-        {matchesLoading ? (
-          <p>Gelen talepler yükleniyor...</p>
-        ) : matchesError ? (
-          <p role="alert" className="text-destructive">
-            Gelen talepler yüklenirken bir hata oluştu.
-          </p>
-        ) : !matchesData?.matches.length ? (
-          <p className="text-muted-foreground">
-            Şu anda sizinle eşleşen bir kan talebi bulunmuyor.
-          </p>
-        ) : (
-          <div className="space-y-4">
-            {matchesData.matches.map((match) => (
-              <article key={match.id} className="rounded-lg border p-5">
-                <h3 className="text-lg font-semibold">{match.request.hospitalName}</h3>
-
-                <p>Kan Grubu: {BLOOD_TYPE_LABELS[match.request.patientBloodType]}</p>
-
-                <p>İhtiyaç: {match.request.unitsNeeded} ünite</p>
-
-                <p>Aciliyet: {match.request.urgency}</p>
-
-                <p>Mesafe: {match.distanceKm.toFixed(1)} km</p>
-
-                <p>Eşleşme Durumu: {match.status}</p>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
+      <IncomingRequests />
     </main>
   );
 }
