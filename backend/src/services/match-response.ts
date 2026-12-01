@@ -10,6 +10,48 @@ export interface RespondToMatchOptions {
   donorId?: string;
 }
 
+export interface MatchResponsePreview {
+  matchId: string;
+  hospitalName: string;
+}
+
+/**
+ * İmzalı e-posta yanıt bağlantısı açıldığında eşleşmenin yanıtlanabilir olduğunu
+ * veritabanında hiçbir değişiklik yapmadan kontrol eder (GET /api/matches/respond).
+ */
+export async function getMatchResponsePreview(matchId: string): Promise<MatchResponsePreview> {
+  const match = await prisma.match.findUnique({
+    where: { id: matchId },
+    include: { request: true },
+  });
+
+  if (!match) {
+    throw new HttpError(404, "NOT_FOUND", "Eşleşme bulunamadı.");
+  }
+
+  if (match.status === "accepted" || match.status === "declined" || match.status === "donated") {
+    throw new HttpError(409, "INVALID_STATUS", MATCH_ALREADY_RESPONDED_MESSAGE);
+  }
+
+  const now = new Date();
+  if (
+    match.request.status !== "open" ||
+    match.request.expiresAt <= now ||
+    match.status === "expired"
+  ) {
+    throw new HttpError(409, "INVALID_STATUS", MATCH_EXPIRED_MESSAGE);
+  }
+
+  if (match.status !== "notified") {
+    throw new HttpError(409, "INVALID_STATUS", MATCH_ALREADY_RESPONDED_MESSAGE);
+  }
+
+  return {
+    matchId: match.id,
+    hospitalName: match.request.hospitalName,
+  };
+}
+
 /**
  * Bağışçının eşleşmeye kabul veya ret yanıtını işler (N4+N5).
  *

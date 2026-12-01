@@ -80,6 +80,24 @@
     "home": "Back to home",
     "dashboard": "Donor dashboard"
   },
+  "respondConfirm": {
+    "accept": {
+      "badge": "Confirm acceptance",
+      "titleWithHospital": "Do you want to accept the blood donation request for {{hospital}}?",
+      "titleGeneric": "Do you want to accept this blood donation request?",
+      "description": "Once confirmed, your acceptance will be recorded and your phone number will be shared with the requester.",
+      "confirm": "Yes, I can donate"
+    },
+    "decline": {
+      "badge": "Confirm decline",
+      "titleWithHospital": "Do you want to decline the blood donation request for {{hospital}}?",
+      "titleGeneric": "Do you want to decline this blood donation request?",
+      "description": "Once confirmed, we will record that you are unavailable for this request.",
+      "confirm": "Yes, not this time"
+    },
+    "submitting": "Saving...",
+    "cancel": "Cancel"
+  },
   "protectedRoute": {
     "loading": "Loading...",
     "forbidden": "Access denied",
