@@ -41,12 +41,12 @@ export default function AdminRequests() {
 
   return (
     <div className="space-y-4">
-      <label className="flex items-center gap-2 text-sm">
+      <label className="ui-panel flex flex-wrap items-center gap-3 p-3 text-sm font-medium">
         {t("admin.statusFilter")}
         <select
           value={status ?? ""}
           onChange={(event) => changeStatus(event.target.value)}
-          className="min-h-[44px] rounded-lg border border-border bg-background px-3"
+          className="ui-field max-w-full"
         >
           <option value="">{t("admin.all")}</option>
           {REQUEST_STATUSES.map((s) => (
@@ -58,7 +58,7 @@ export default function AdminRequests() {
       </label>
 
       {deleteRequest.isError && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="ui-error">
           {resolveTranslatableError(getApiErrorInfo(deleteRequest.error), t)}
         </p>
       )}
@@ -72,19 +72,24 @@ export default function AdminRequests() {
         />
       ) : (
         <>
-          <div className="overflow-x-auto rounded-2xl border border-border">
+          <div
+            className="ui-panel admin-table max-w-full overflow-x-auto"
+            role="region"
+            aria-label={t("admin.requests")}
+            tabIndex={0}
+          >
             <table className="w-full min-w-[820px] text-left text-sm">
               <thead className="bg-muted/50">
                 <tr>
-                  <th className="px-3 py-2">{t("admin.hospital")}</th>
-                  <th className="px-3 py-2">{t("admin.bloodType")}</th>
-                  <th className="px-3 py-2">{t("admin.units")}</th>
-                  <th className="px-3 py-2">{t("admin.urgency")}</th>
-                  <th className="px-3 py-2">{t("admin.status")}</th>
-                  <th className="px-3 py-2">{t("admin.matches")}</th>
-                  <th className="px-3 py-2">{t("admin.requester")}</th>
-                  <th className="px-3 py-2">{t("admin.date")}</th>
-                  <th className="px-3 py-2">
+                  <th>{t("admin.hospital")}</th>
+                  <th>{t("admin.bloodType")}</th>
+                  <th>{t("admin.units")}</th>
+                  <th>{t("admin.urgency")}</th>
+                  <th>{t("admin.status")}</th>
+                  <th>{t("admin.matches")}</th>
+                  <th>{t("admin.requester")}</th>
+                  <th>{t("admin.date")}</th>
+                  <th>
                     <span className="sr-only">{t("admin.action")}</span>
                   </th>
                 </tr>
@@ -92,23 +97,21 @@ export default function AdminRequests() {
               <tbody>
                 {data.items.map((request) => (
                   <tr key={request.id} className="border-t border-border">
-                    <td className="px-3 py-2 font-medium">{request.hospitalName}</td>
-                    <td className="px-3 py-2">
-                      {t(`enums.bloodType.${request.patientBloodType}`)}
-                    </td>
-                    <td className="px-3 py-2">{formatNumber(request.unitsNeeded)}</td>
-                    <td className="px-3 py-2">{t(`enums.urgency.${request.urgency}`)}</td>
-                    <td className="px-3 py-2">{t(`enums.requestStatus.${request.status}`)}</td>
-                    <td className="px-3 py-2">{formatNumber(request.matchCount)}</td>
-                    <td className="px-3 py-2">{request.requester.name}</td>
-                    <td className="px-3 py-2">{formatDate(request.createdAt)}</td>
-                    <td className="px-3 py-2 text-right">
+                    <td className="max-w-48 font-medium wrap-anywhere">{request.hospitalName}</td>
+                    <td>{t(`enums.bloodType.${request.patientBloodType}`)}</td>
+                    <td>{formatNumber(request.unitsNeeded)}</td>
+                    <td>{t(`enums.urgency.${request.urgency}`)}</td>
+                    <td>{t(`enums.requestStatus.${request.status}`)}</td>
+                    <td>{formatNumber(request.matchCount)}</td>
+                    <td className="max-w-48 wrap-anywhere">{request.requester.name}</td>
+                    <td>{formatDate(request.createdAt)}</td>
+                    <td className="text-right">
                       <button
                         type="button"
                         disabled={deleteRequest.isPending}
                         onClick={() => confirmAndDelete(request)}
                         aria-label={t("admin.deleteLabel", { hospital: request.hospitalName })}
-                        className="min-h-[36px] rounded-lg bg-red-600 px-3 py-1.5 text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="min-h-[36px] rounded-lg bg-red-700 px-3 py-1.5 text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {t("admin.delete")}
                       </button>
@@ -118,7 +121,9 @@ export default function AdminRequests() {
               </tbody>
             </table>
             {data.items.length === 0 && (
-              <p className="p-4 text-muted-foreground">{t("admin.requestsEmpty")}</p>
+              <p className="px-5 py-8 text-center text-muted-foreground">
+                {t("admin.requestsEmpty")}
+              </p>
             )}
           </div>
           <Pagination page={page} pages={data.pages} total={data.total} onPageChange={setPage} />

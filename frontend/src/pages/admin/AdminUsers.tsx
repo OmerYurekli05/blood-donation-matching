@@ -20,12 +20,12 @@ export default function AdminUsers() {
 
   return (
     <div className="space-y-4">
-      <label className="flex items-center gap-2 text-sm">
+      <label className="ui-panel flex flex-wrap items-center gap-3 p-3 text-sm font-medium">
         {t("admin.roleFilter")}
         <select
           value={role ?? ""}
           onChange={(event) => changeRole(event.target.value)}
-          className="min-h-[44px] rounded-lg border border-border bg-background px-3"
+          className="ui-field max-w-full"
         >
           <option value="">{t("admin.all")}</option>
           {ROLES.map((r) => (
@@ -45,37 +45,40 @@ export default function AdminUsers() {
         />
       ) : (
         <>
-          <div className="overflow-x-auto rounded-2xl border border-border">
+          <div
+            className="ui-panel admin-table max-w-full overflow-x-auto"
+            role="region"
+            aria-label={t("admin.users")}
+            tabIndex={0}
+          >
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="bg-muted/50">
                 <tr>
-                  <th className="px-3 py-2">{t("admin.name")}</th>
-                  <th className="px-3 py-2">{t("admin.email")}</th>
-                  <th className="px-3 py-2">{t("admin.role")}</th>
-                  <th className="px-3 py-2">{t("admin.bloodType")}</th>
-                  <th className="px-3 py-2">{t("admin.available")}</th>
-                  <th className="px-3 py-2">{t("admin.registered")}</th>
+                  <th>{t("admin.name")}</th>
+                  <th>{t("admin.email")}</th>
+                  <th>{t("admin.role")}</th>
+                  <th>{t("admin.bloodType")}</th>
+                  <th>{t("admin.available")}</th>
+                  <th>{t("admin.registered")}</th>
                 </tr>
               </thead>
               <tbody>
                 {data.items.map((user) => (
                   <tr key={user.id} className="border-t border-border">
-                    <td className="px-3 py-2 font-medium">{user.name}</td>
-                    <td className="px-3 py-2">{user.email}</td>
-                    <td className="px-3 py-2">{t(`enums.role.${user.role}`)}</td>
-                    <td className="px-3 py-2">
-                      {user.donor ? t(`enums.bloodType.${user.donor.bloodType}`) : "—"}
-                    </td>
-                    <td className="px-3 py-2">
+                    <td className="max-w-48 font-medium wrap-anywhere">{user.name}</td>
+                    <td className="max-w-64 wrap-anywhere">{user.email}</td>
+                    <td>{t(`enums.role.${user.role}`)}</td>
+                    <td>{user.donor ? t(`enums.bloodType.${user.donor.bloodType}`) : "—"}</td>
+                    <td>
                       {user.donor ? t(user.donor.isAvailable ? "admin.yes" : "admin.no") : "—"}
                     </td>
-                    <td className="px-3 py-2">{formatDate(user.createdAt)}</td>
+                    <td>{formatDate(user.createdAt)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
             {data.items.length === 0 && (
-              <p className="p-4 text-muted-foreground">{t("admin.usersEmpty")}</p>
+              <p className="px-5 py-8 text-center text-muted-foreground">{t("admin.usersEmpty")}</p>
             )}
           </div>
           <Pagination page={page} pages={data.pages} total={data.total} onPageChange={setPage} />

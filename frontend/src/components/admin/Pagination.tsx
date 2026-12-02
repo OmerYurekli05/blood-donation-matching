@@ -11,8 +11,7 @@ interface PaginationProps {
 // Tablonun altındaki "Önceki / Sonraki" düğmeleri ve "Sayfa 2 / 5 (87 kayıt)" bilgisi.
 export default function Pagination({ page, pages, total, onPageChange }: PaginationProps) {
   const { t } = useTranslation();
-  const buttonClass =
-    "min-h-[44px] rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50";
+  const buttonClass = "ui-secondary";
 
   return (
     <nav

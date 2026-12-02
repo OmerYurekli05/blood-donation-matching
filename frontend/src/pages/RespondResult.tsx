@@ -51,21 +51,18 @@ export default function RespondResult() {
   const content = RESULT_CONTENT[result];
 
   return (
-    <main className="mx-auto max-w-xl px-4 py-12">
-      <div
-        className={`rounded-xl border ${content.borderClass} bg-white p-6 shadow-sm sm:p-8`}
-        role="status"
-      >
+    <div className="mx-auto max-w-xl px-4 py-12">
+      <div className={`ui-panel border-t-4 ${content.borderClass} p-6 sm:p-8`} role="status">
         <span
           className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${content.badgeClass}`}
         >
           {t(`respondResult.${result}.badge`)}
         </span>
 
-        <h1 className="mt-4 text-2xl font-bold text-slate-900">
+        <h1 className="mt-4 text-2xl font-bold text-foreground">
           {t(`respondResult.${result}.title`)}
         </h1>
-        <p className="mt-2 text-base leading-relaxed text-slate-600">
+        <p className="mt-2 text-base leading-relaxed text-muted-foreground">
           {t(`respondResult.${result}.description`)}
         </p>
 
@@ -78,20 +75,14 @@ export default function RespondResult() {
         )}
 
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700"
-          >
+          <Link to="/" className="ui-primary">
             {t("respondResult.home")}
           </Link>
-          <Link
-            to="/donor"
-            className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-          >
+          <Link to="/donor" className="ui-secondary">
             {t("respondResult.dashboard")}
           </Link>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router";
+import { ClipboardList } from "lucide-react";
 import type { BloodRequestDto } from "@bdm/shared";
 import { useTranslation } from "react-i18next";
 import { formatDate, formatNumber } from "@/i18n/format";
@@ -38,24 +39,22 @@ export default function MyRequests() {
   });
   if (isPending) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
-        <p role="status">{t("myRequests.loading")}</p>
+      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
+        <p role="status" className="ui-state">
+          {t("myRequests.loading")}
+        </p>
       </div>
     );
   }
 
   if (isError) {
     return (
-      <div className="mx-auto max-w-4xl space-y-4 px-4 py-6 sm:px-6">
+      <div className="mx-auto max-w-4xl space-y-4 px-4 py-8 sm:px-6 sm:py-12">
         <h1 className="text-2xl font-bold">{t("myRequests.title")}</h1>
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="ui-error">
           {resolveTranslatableError(getApiErrorInfo(error), t)}
         </p>
-        <button
-          type="button"
-          onClick={() => void refetch()}
-          className="min-h-[44px] rounded-lg bg-blue-600 px-4 py-2.5 text-white hover:bg-blue-700"
-        >
+        <button type="button" onClick={() => void refetch()} className="ui-secondary">
           {t("common.retry")}
         </button>
       </div>
@@ -64,45 +63,44 @@ export default function MyRequests() {
 
   if (requests.length === 0) {
     return (
-      <div className="mx-auto max-w-4xl space-y-5 px-4 py-6 sm:px-6">
-        <h1 className="text-2xl font-bold">{t("myRequests.title")}</h1>
-        <p className="text-muted-foreground">{t("myRequests.empty")}</p>
-        <Link
-          to="/requests/new"
-          className="inline-flex min-h-[44px] items-center rounded-lg bg-blue-600 px-4 py-2.5 font-medium text-white hover:bg-blue-700"
-        >
-          {t("createRequest.submit")}
-        </Link>
+      <div className="mx-auto max-w-4xl space-y-5 px-4 py-8 sm:px-6 sm:py-12">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("myRequests.title")}</h1>
+        <section className="ui-panel flex flex-col items-center gap-4 px-5 py-10 text-center sm:py-14">
+          <span className="grid size-16 place-items-center rounded-full bg-accent text-primary">
+            <ClipboardList className="size-7" aria-hidden="true" />
+          </span>
+          <div className="max-w-sm space-y-2">
+            <h2 className="text-lg font-semibold">{t("myRequests.empty")}</h2>
+            <p className="text-sm text-muted-foreground">{t("myRequests.emptyDescription")}</p>
+          </div>
+          <Link to="/requests/new" className="ui-primary">
+            {t("createRequest.submit")}
+          </Link>
+        </section>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6">
+    <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("myRequests.title")}</h1>
 
-        <Link
-          to="/requests/new"
-          className="inline-flex min-h-[44px] items-center rounded-lg bg-blue-600 px-4 py-2.5 font-medium text-white hover:bg-blue-700"
-        >
+        <Link to="/requests/new" className="ui-primary">
           + {t("createRequest.submit")}
         </Link>
       </div>
 
       <div className="space-y-4">
         {updateStatusMutation.isError && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="ui-error">
             {resolveTranslatableError(getApiErrorInfo(updateStatusMutation.error), t)}
           </p>
         )}
         {[...requests]
           .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
           .map((request) => (
-            <div
-              key={request.id}
-              className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-sm"
-            >
+            <div key={request.id} className="space-y-4 ui-panel p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-xl font-semibold">{request.hospitalName}</h2>
 
@@ -121,7 +119,7 @@ export default function MyRequests() {
                 </span>
               </div>
 
-              <div className="grid gap-3 text-sm sm:grid-cols-2">
+              <div className="grid gap-3 rounded-xl bg-muted/50 p-4 text-sm sm:grid-cols-2">
                 <p>
                   <strong>{t("matchCard.bloodType")}</strong>{" "}
                   {t(`enums.bloodType.${request.patientBloodType}`)}
@@ -142,7 +140,7 @@ export default function MyRequests() {
 
               <Link
                 to={`/requests/${request.id}`}
-                className="inline-flex min-h-[44px] items-center text-sm font-semibold text-blue-600 hover:underline"
+                className="inline-flex min-h-[44px] items-center text-sm font-semibold text-primary hover:underline underline-offset-4"
               >
                 {t("myRequests.details")} →
               </Link>
@@ -159,7 +157,7 @@ export default function MyRequests() {
                         });
                       }
                     }}
-                    className="min-h-[44px] rounded-lg bg-green-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="min-h-[44px] rounded-lg bg-green-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {t("myRequests.fulfill")}
                   </button>
@@ -175,7 +173,7 @@ export default function MyRequests() {
                         });
                       }
                     }}
-                    className="min-h-[44px] rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="min-h-[44px] rounded-lg bg-red-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {t("myRequests.cancel")}
                   </button>

@@ -4,23 +4,25 @@ export default function LanguageSwitcher() {
   const { i18n } = useTranslation();
 
   return (
-    <div role="group" aria-label="Dil / Language" className="flex items-center gap-2 text-sm">
+    <div
+      role="group"
+      aria-label="Dil / Language"
+      className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-border bg-muted/50 p-1 text-sm"
+    >
       <button
         type="button"
         aria-pressed={i18n.language === "tr"}
         onClick={() => void i18n.changeLanguage("tr")}
-        className={i18n.language === "tr" ? "font-bold underline" : "opacity-70"}
+        className="min-h-9 rounded-lg px-2 font-semibold text-muted-foreground hover:bg-card aria-pressed:bg-card aria-pressed:text-primary aria-pressed:shadow-xs"
       >
         TR
       </button>
-
-      <span aria-hidden="true">|</span>
 
       <button
         type="button"
         aria-pressed={i18n.language === "en"}
         onClick={() => void i18n.changeLanguage("en")}
-        className={i18n.language === "en" ? "font-bold underline" : "opacity-70"}
+        className="min-h-9 rounded-lg px-2 font-semibold text-muted-foreground hover:bg-card aria-pressed:bg-card aria-pressed:text-primary aria-pressed:shadow-xs"
       >
         EN
       </button>

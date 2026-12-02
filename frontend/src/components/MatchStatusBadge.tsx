@@ -20,7 +20,7 @@ export default function MatchStatusBadge({ status }: MatchStatusBadgeProps) {
   return (
     <span
       data-status={status}
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLE[status]}`}
+      className={`inline-flex items-center rounded-full border px-3 py-1 text-sm font-semibold ${STATUS_STYLE[status]}`}
     >
       {t(`enums.matchStatus.${status}`)}
     </span>

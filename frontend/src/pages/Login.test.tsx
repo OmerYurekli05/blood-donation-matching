@@ -131,9 +131,10 @@ describe("F3: Login Sayfası (Login.test.tsx)", () => {
     });
 
     it("kayıt sayfasına bağlantı içerir", () => {
-      const html = renderLoginPage();
-      expect(html).toContain('href="/register"');
-      expect(html).toContain("Bağışçı olarak kaydolun");
+      renderLoginWithDom();
+      expect(screen.getByRole("link", { name: "Kayıt olun" }).getAttribute("href")).toBe(
+        "/register",
+      );
     });
   });
 

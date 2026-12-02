@@ -208,11 +208,9 @@ export default function ResultMap({
   const radiusMeters = request.searchRadiusKm * 1000;
 
   return (
-    <div
-      className={`overflow-hidden rounded-2xl border border-border bg-card shadow-sm ${className}`}
-    >
+    <div className={`ui-panel isolate overflow-hidden ${className}`}>
       {/* Harita Başlığı */}
-      <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-5 py-3">
+      <div className="flex items-center gap-2 border-b border-border bg-card px-4 py-4 sm:px-5">
         <MapPin className="h-5 w-5 text-red-600" />
         <h3 className="font-semibold text-foreground">{t("resultMap.title")}</h3>
       </div>
@@ -331,7 +329,7 @@ export default function ResultMap({
       </div>
 
       {/* Harita Lejantı */}
-      <div className="flex flex-wrap items-center gap-4 border-t border-border bg-muted/40 px-5 py-3 text-xs font-medium text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-border bg-muted/40 px-4 py-4 text-sm sm:px-5 font-medium text-muted-foreground">
         <div className="flex items-center gap-1.5">
           <span className="h-3 w-3 rounded-full bg-red-600 ring-2 ring-red-200" />
           <span>{t("resultMap.request", { name: request.hospitalName })}</span>

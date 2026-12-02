@@ -83,8 +83,8 @@ export default function RequestDetail() {
 
   if (!id) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
-        <p role="alert" className="text-red-600">
+      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
+        <p role="alert" className="ui-error">
           {t("requestDetail.missingId")}
         </p>
       </div>
@@ -93,24 +93,22 @@ export default function RequestDetail() {
 
   if (isPending) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
-        <p role="status">{t("requestDetail.loading")}</p>
+      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
+        <p role="status" className="ui-state">
+          {t("requestDetail.loading")}
+        </p>
       </div>
     );
   }
 
   if (isError) {
     return (
-      <div className="mx-auto max-w-4xl space-y-4 px-4 py-6 sm:px-6">
+      <div className="mx-auto max-w-4xl space-y-4 px-4 py-8 sm:px-6 sm:py-12">
         <h1 className="text-2xl font-bold">{t("requestDetail.title")}</h1>
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="ui-error">
           {translateError(error)}
         </p>
-        <button
-          type="button"
-          onClick={() => void refetch()}
-          className="min-h-[44px] rounded-lg bg-blue-600 px-4 py-2.5 text-white"
-        >
+        <button type="button" onClick={() => void refetch()} className="ui-secondary">
           {t("requestDetail.retry")}
         </button>
       </div>
@@ -123,9 +121,12 @@ export default function RequestDetail() {
   const summary = summarizeMatches(sortedMatches);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6">
+    <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
       <div className="space-y-2">
-        <Link to="/requests" className="text-sm font-medium text-blue-600 hover:underline">
+        <Link
+          to="/requests"
+          className="text-sm font-medium text-primary hover:underline underline-offset-4"
+        >
           {t("requestDetail.back")}
         </Link>
 
@@ -138,7 +139,7 @@ export default function RequestDetail() {
         </p>
       </div>
 
-      <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+      <div className="ui-panel p-5 sm:p-6">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-bold sm:text-2xl">{request.hospitalName}</h2>
 
@@ -193,7 +194,7 @@ export default function RequestDetail() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+      <div className="ui-panel p-5 sm:p-6">
         <h2 className="mb-4 text-lg font-semibold sm:text-xl">
           {t("requestDetail.hospitalLocation")}
         </h2>
@@ -211,7 +212,7 @@ export default function RequestDetail() {
           href={`https://www.google.com/maps/search/?api=1&query=${request.latitude},${request.longitude}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-4 inline-flex min-h-[44px] items-center rounded-lg bg-blue-600 px-4 py-2.5 font-medium text-white hover:bg-blue-700"
+          className="ui-secondary mt-4"
         >
           {t("requestDetail.openMap")}
         </a>
@@ -226,12 +227,14 @@ export default function RequestDetail() {
       />
 
       {/* Eşleşen Bağışçılar (H3 + F14) */}
-      <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+      <div className="ui-panel p-5 sm:p-6">
         <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-semibold sm:text-xl">{t("requestDetail.matchedDonors")}</h2>
 
           {request.status === "open" && (
-            <span className="text-xs text-muted-foreground">{t("requestDetail.autoRefresh")}</span>
+            <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+              {t("requestDetail.autoRefresh")}
+            </span>
           )}
         </div>
 
@@ -240,28 +243,24 @@ export default function RequestDetail() {
         </p>
 
         {isMatchesPending && (
-          <p role="status" className="text-sm text-muted-foreground">
+          <p role="status" className="ui-state">
             {t("requestDetail.loadingDonors")}
           </p>
         )}
 
         {isMatchesError && (
           <div className="space-y-3">
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="ui-error">
               {translateError(matchesError)}
             </p>
-            <button
-              type="button"
-              onClick={() => void refetchMatches()}
-              className="min-h-[44px] rounded-lg bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700"
-            >
+            <button type="button" onClick={() => void refetchMatches()} className="ui-secondary">
               {t("requestDetail.retry")}
             </button>
           </div>
         )}
 
         {markDonatedMutation.isError && (
-          <p role="alert" className="mb-4 text-sm text-red-600">
+          <p role="alert" className="ui-error mb-4">
             {translateError(markDonatedMutation.error)}
           </p>
         )}
