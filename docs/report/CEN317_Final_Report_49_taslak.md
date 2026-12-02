@@ -299,13 +299,13 @@ This section describes the finished system with screenshots taken from the runni
 
 ## 4.1. Registration, Login and Navigation
 
-The home page introduces the service and leads to registration or to creating a request (Figure B.1). On the registration page the user first chooses whether they want to donate or to request blood (Figure 4.1). Donors enter their name, e-mail address, password, phone number and blood type, optionally their gender, birth date and last donation date, and select their location by clicking on the map, by choosing a preset location or by using the browser's location. The form is validated with the same schemas as the backend and cannot be sent without the consent checkbox. After registration or login (Figure B.2) the user is taken to the page of their role, and the menu shows only the pages that the role can use. The layout adapts to narrow screens; on a mobile phone the menu collapses into a single button (Figure B.4).
+The home page introduces the service and leads to registration or to creating a request (Figure B.1). On the registration page the user first chooses whether they want to donate or to request blood (Figure 4.1); the form is grouped into personal, donation and location sections. Donors enter their name, e-mail address, password, phone number and blood type, optionally their gender, birth date and last donation date, and select their location by clicking on the map, by choosing a preset location or by using the browser's location. The form is validated with the same schemas as the backend and cannot be sent without the consent checkbox. After registration or login (Figure B.2) the user is taken to the page of their role, and the menu shows only the pages that the role can use. The layout adapts to narrow screens; on a mobile phone the menu collapses into a single button (Figure B.4).
 
-!fig[Figure 4.1. Registration form with role selection, map-based location and consent.](sekiller/final/c_register.png)
+!fig[Figure 4.1. Registration form with role selection, grouped into personal, donation and location sections, with map-based location and consent.](sekiller/final/c_register.png)
 
 ## 4.2. Creating a Request and the Matching Result
 
-A requester creates a request by entering the patient's blood type, the number of units (1–10), the hospital name and the urgency level, and by selecting the hospital location on the map (Figure 4.2). On submission the backend runs the matching pipeline described in Section 3.4 and sends the e-mails, and the requester is taken to the request detail page.
+A requester creates a request by entering the patient's blood type, the number of units (1–10) and the hospital name, choosing the urgency level (critical, high or normal) from three selection cards, and selecting the hospital location on the map (Figure 4.2). On submission the backend runs the matching pipeline described in Section 3.4 and sends the e-mails, and the requester is taken to the request detail page.
 
 !fig[Figure 4.2. Emergency blood request form.](sekiller/final/c_create.png)
 
@@ -329,7 +329,7 @@ Immediately after the matches are saved, the best K donors receive the emergency
 
 ## 4.4. Donor Dashboard and Request Management
 
-In the donor dashboard (Figure 4.9) a donor sees and edits their profile and location and switches their availability with one button. The incoming requests section lists the requests sent to the donor with the hospital, blood type, units, urgency, distance, remaining time and answer status; a request that is still waiting for an answer has the same two buttons as the e-mail (Figure 4.10).
+In the donor dashboard (Figure 4.9) a donor sees and edits their profile and location and switches their availability with one button. The incoming requests section lists the requests sent to the donor with the hospital, blood type, units, urgency, distance, remaining time and answer status; a request that is still waiting for an answer has the same two buttons as the e-mail (Figure 4.10), and an accepted request offers a directions link to the hospital.
 
 !fig[Figure 4.9. Donor dashboard of a donor who accepted a request.](sekiller/final/c_donor.png)
 
@@ -480,7 +480,7 @@ World Health Organization. (2026). *Global status report on blood safety and ava
 
 **Barış Ay** (2023556459) is an undergraduate student in the Department of Computer Engineering at Çukurova University. Wrote the unit tests of the matching engine, implemented the radius expansion algorithm, and developed the e-mail service with the emergency request template and the automatic notification of matched donors (T1, M3, N1, N3). For the final stage, implemented the donor dashboard endpoints (B5), accepting and declining a request through signed e-mail links and the dashboard endpoint together with the result page (N4+N5), mandatory phone validation for donors (B18), rate limiting (B16), e-mail notifications to the requester (N8), recording of donations (M8), match status badges and automatic refresh on the request page (F14), the accept and decline buttons in the donor dashboard (F9), real SMTP delivery (N2) and the confirmation step for answers given from the e-mail.
 
-**Deniz Sevdi** (2024556451) is an undergraduate student in the Department of Computer Engineering at Çukurova University. Responsible for the frontend: set up the React, Vite, Tailwind CSS, shadcn/ui and React Router project; implemented the API client with Axios and TanStack Query; and developed the donor registration page, the emergency request form and the request detail page with the ranked list of matched donors (F1, F2, F4, F6, F7, H3). For the final stage, developed the login page, the session handling and the protected, role-based pages (F3), the additional registration fields and requester registration (F12, F13), the consent step and privacy notice (F15), the donor dashboard (F5), the "My Requests" page (F10), the refinements of the result map (H4), the mobile-friendly layout and the home page (F8), the Turkish and English interface, and fixes found during testing such as the numbered map markers and the required phone field.
+**Deniz Sevdi** (2024556451) is an undergraduate student in the Department of Computer Engineering at Çukurova University. Responsible for the frontend: set up the React, Vite, Tailwind CSS, shadcn/ui and React Router project; implemented the API client with Axios and TanStack Query; and developed the donor registration page, the emergency request form and the request detail page with the ranked list of matched donors (F1, F2, F4, F6, F7, H3). For the final stage, developed the login page, the session handling and the protected, role-based pages (F3), the additional registration fields and requester registration (F12, F13), the consent step and privacy notice (F15), the donor dashboard (F5), the "My Requests" page (F10), the refinements of the result map (H4), the mobile-friendly layout and the home page (F8), the Turkish and English interface, fixes found during testing such as the numbered map markers and the required phone field, and the visual redesign of the interface (common colour theme and components).
 
 # APPENDICES
 
@@ -556,3 +556,5 @@ blood-donation-matching/
 ## BEKLEYENLER (1 Aralık 2026: tamamlandı)
 
 Kod 1 Aralık'ta bitti; bütün yer tutucular dolduruldu (testler 485, M9, X2, M7, H5, N8, M8, F14, F9, N2, #127, I18N). Rapora girmeyen tek iş X3'ün canlı yayını: kodu ve rehberi hazır, sunumdan önce yapılacak; 3.9 ve Tablo 5.1 buna göre yazıldı ("live deployment before the final presentation"). Canlı adres eklenirse 3.9'a bir cümle yazılır. Teslim dosyası `python docs/report/_araclar/build_final.py --teslim` ile üretilir (bu liste docx'e girmez).
+
+2 Aralık: #133 arayüz yenilemesi, şekiller yeniden çekildi (#134).
