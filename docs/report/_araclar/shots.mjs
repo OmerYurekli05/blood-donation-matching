@@ -193,7 +193,9 @@ await withBrowser(async (p) => {
       e.dispatchEvent(new Event(e.tagName === "SELECT" ? "change" : "input", { bubbles: true }));
       e.dispatchEvent(new Event("change", { bubbles: true })); };
     set("patientBloodType", "A_POS"); set("unitsNeeded", "2");
-    set("hospitalName", "Çukurova Üniversitesi Balcalı Hastanesi"); set("urgency", "critical");
+    set("hospitalName", "Çukurova Üniversitesi Balcalı Hastanesi");
+    // Aciliyet radyo düğmeleriyle seçilir (#133 arayüz yenilemesi).
+    document.querySelector('input[name="urgency"][value="critical"]').click();
     const b = [...document.querySelectorAll("button")].find(b => b.textContent.includes("Balcalı"));
     if (b) b.click();
   })()`);
