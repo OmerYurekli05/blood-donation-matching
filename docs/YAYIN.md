@@ -5,8 +5,8 @@ Uygulama [Render](https://render.com) üzerinde üç parça olarak çalışır. 
 | Parça | Render'daki adı | Ne |
 | --- | --- | --- |
 | Veritabanı | `bdm-db` | PostgreSQL 16 |
-| API | `bdm-api` | Express; açılışta migration'ları uygular |
-| Arayüz | `bdm-web` | Vite derlemesi (statik site); `/api/*` istekleri API'ye aktarılır |
+| API | `blood-donation-49-api` | Express; açılışta migration'ları uygular |
+| Arayüz | `blood-donation-49` | Vite derlemesi (statik site); `/api/*` istekleri API'ye aktarılır |
 
 `main`'e her birleştirmede Render ikisini de kendiliğinden yeniden yayınlar.
 
@@ -27,11 +27,11 @@ Kaynak: [render.com/docs/free](https://render.com/docs/free) (Kasım 2026'da oku
 1. [render.com](https://render.com)'da GitHub hesabıyla oturum açın ve Render'ın bu repoya erişmesine izin verin.
 2. **New → Blueprint** seçin, `blood-donation-matching` reposunu seçin. Render `render.yaml`'ı okur ve üç parçayı listeler.
 3. **Onaylamadan önce** her parçanın planının **Free** olduğunu kontrol edin.
-4. Render iki değer sorar (`sync: false`). İkisine de arayüzün adresini yazın: `https://bdm-web.onrender.com` (ad doluysa Render sonuna ek koyar; panelde görünen adresi kullanın).
+4. Render iki değer sorar (`sync: false`). İkisine de arayüzün adresini yazın: `https://blood-donation-49.onrender.com` (ad doluysa Render sonuna ek koyar; panelde görünen adresi kullanın).
    - `CORS_ORIGIN`
    - `APP_URL` (e-postadaki kabul/ret bağlantıları bu adrese gider)
 5. **Apply** deyin. İlk kurulum birkaç dakika sürer. `JWT_SECRET`'ı Render kendisi üretir; gizli bilgi repoya girmez.
-6. API'nin adresi `https://bdm-api.onrender.com` değilse `render.yaml`'daki `/api/*` yönlendirmesini o adresle değiştirip PR açın.
+6. API'nin adresi `https://blood-donation-49-api.onrender.com` değilse `render.yaml`'daki `/api/*` yönlendirmesini o adresle değiştirip PR açın.
 
 ### Örnek verileri yükleme (seed)
 
@@ -48,7 +48,7 @@ Kaynak: [render.com/docs/free](https://render.com/docs/free) (Kasım 2026'da oku
 
 ## Kontrol listesi
 
-- [ ] `https://bdm-api.onrender.com/api/health` → `{"status":"ok",...}`
+- [ ] `https://blood-donation-49-api.onrender.com/api/health` → `{"status":"ok",...}`
 - [ ] Arayüzde kayıt → giriş → talep oluşturma → eşleşme listesi ve harita
 - [ ] Bir talep sayfasını yenileyince (`/requests/...`) 404 yerine uygulama açılıyor
 - [ ] Talep oluşunca API günlüğünde `[E-posta günlük modunda, gönderilmedi]` satırları görünüyor; `ayse.yilmaz@seed.test` panelinde gelen talebi kabul edebiliyor

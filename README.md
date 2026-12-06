@@ -82,7 +82,7 @@ docs/       Mimari diyagramı, vize ve final raporları (docs/report/)
 
 Uygulama Render'da yayınlanır (X3). Kurulum, demo hesaplar ve ücretsiz planın sınırları: [docs/YAYIN.md](docs/YAYIN.md).
 
-- Adres: _yayına alınınca buraya yazılacak_
+- Adres: https://blood-donation-49.onrender.com (yayın 14 Aralık 2026'da açılacak; o tarihe kadar adres çalışmaz)
 - Ücretsiz planda ilk açılış yaklaşık 1 dakika sürebilir. Canlı sürümde bildirim e-postaları gönderilmez (Render ücretsiz planda SMTP portlarını kapatır); e-postayı yerel sürüm gösterir.
 
 ## Docker ile tek komutla çalıştırma
