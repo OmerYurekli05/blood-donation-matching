@@ -13,7 +13,7 @@ Acil kan ihtiyacı olan hastalar ile uygun kan grubuna ve konuma sahip gönüll�
 
 ## Teslim tarihleri
 
-- **Vize (interim) raporu: 9 Kasım 2026**
+- **Vize (interim) raporu: 15 Kasım 2026'da teslim edildi.**
 - **Kod 25 Ekim akşamı dondurulur** (25 Ekim kararı; önceden 1 Kasım). 26 Ekim'den itibaren yalnızca rapor; kodda sadece rapor için zorunlu hata düzeltmesi.
 - 2–7 Kasım vize haftası, projeye dokunulmayacak.
 - 8 Kasım: yalnızca rapor son kontrolü (format, içindekiler, kaynakça, PDF).
@@ -57,7 +57,7 @@ Ekipçe 17 Ekim 2026'da kararlaştırıldı. Gerekçeler ve alternatifler: [docs
 | Kod içi adlar | İngilizce (commit mesajları ve yorumlar Türkçe olabilir) |
 | Web push | ~~Firebase Cloud Messaging~~ yapılmayacak (15 Kasım kararı; bildirim e-postayla) |
 | Gerçek zamanlı | Socket.IO: final kapsamında değil, final raporunda gelecek planı |
-| Dağıtım | Docker Compose (yerel), Render veya Railway (demo) [P2] |
+| Dağıtım | Docker Compose (yerel), Render (demo; 14 Aralık 2026'da yayına alınacak) [P2] |
 
 ### Sürüm kuralı
 
@@ -273,7 +273,7 @@ Temel kararlar: JSON alanları **camelCase**; kan grubu `A_POS … O_NEG` (ekran
 | Ana sayfa | Tanıtım, "Bağışçı ol" / "Acil talep" butonları | P1 |
 | Admin paneli | Kullanıcı/talep tabloları, istatistik grafikleri | P2 |
 
-Mobil uyum (Tailwind kırılma noktaları) finale kaldı.
+Mobil uyum (Tailwind kırılma noktaları) finalde tamamlandı (F8).
 
 ## Ekip ve görev dağılımı
 
@@ -286,7 +286,7 @@ Ayrıntılı görev listesi, saatler, bağımlılıklar ve finale kalanlar: **[d
 | Eda | edabassbayan | `eda` | Eşleştirme motoru ve harita (matris, Haversine, OSRM); finalde uygunluk ve puanlama, yol rotası, mesafe deneyi ve talep servisi (sahiplik, durum, gizlilik, süre dolumu) |
 | Barış | barisay0 | `baris` | Bildirim (vizede testler, yarıçap genişletme, e-posta servisi; finalde kabul/ret, talep edene bildirim, bağış yapıldı, bağışçı paneli) |
 
-**Final görevleri (21 Kasım son hali):** 31 görev GitHub issue olarak açık ("Final sunumu" kilometre taşı). **İlk yapılacaklar 22 Kasım 2026, 23.59; hepsi 6 Aralık 2026, 23.59.** Ömer (20,5 sa): koordinasyon, PR incelemeleri, git, final raporu; kodda C1, D1, X3, admin (B13 + F11), R1 ve son kontrol T3. Deniz (18,2 sa): frontend sayfaları ve harita cilası. Eda (17,5 sa): eşleştirme (X2, M7), yol rotası (H5), mesafe deneyi (M9) ve talep servisi (B10, B11, B12, B17). Barış (19,4 sa): kabul/ret (N4+N5), talep edene bildirim (N8), bağış yapıldı (M8), bağışçı paneli (B5, F9), F14, N2, B18, B16. Çok dalgalı bildirim ve Socket.IO final raporunda "5. Conclusions" bölümünde gelecek planı olarak anlatılır. Ayrıntı, aşamalar ve son tarihler: [docs/GOREV_DAGILIMI.md](docs/GOREV_DAGILIMI.md#final-görevleri-15-kasım).
+**Final görevleri (12 Aralık durumu):** "Final sunumu" kilometre taşındaki 31 issue tamamlandı ve değişiklikleri 6 Aralık 2026'da `main`'e birleşti. Açık issue veya PR yok. C1: CI 12 Aralık 2026'da açıldı; her PR'da ve `main`'e her push'ta çalışır. Yalnızca X3 yayını kaldı: 14 Aralık 2026'da yayına alınacak; adres https://blood-donation-49.onrender.com. Ömer (20,5 sa): koordinasyon, PR incelemeleri, git, final raporu; kodda C1, D1, X3, admin (B13 + F11), R1 ve son kontrol T3. Deniz (18,2 sa): frontend sayfaları ve harita cilası. Eda (17,5 sa): eşleştirme (X2, M7), yol rotası (H5), mesafe deneyi (M9) ve talep servisi (B10, B11, B12, B17). Barış (19,4 sa): kabul/ret (N4+N5), talep edene bildirim (N8), bağış yapıldı (M8), bağışçı paneli (B5, F9), F14, N2, B18, B16. Çok dalgalı bildirim ve Socket.IO final raporunda "5. Conclusions" bölümünde gelecek planı olarak anlatılır. Ayrıntı, aşamalar ve son tarihler: [docs/GOREV_DAGILIMI.md](docs/GOREV_DAGILIMI.md#final-görevleri-15-kasım).
 
 Vize kapsamı kararları (19 Ekim; 25 Ekim'de güncellendi): vizede projenin tamamı yerine somut ve çalışan bir parça gösterilecek.
 - **25 Ekim akşamı kod dondurulur** (önceden 1 Kasım). Vize yalnızca rapor; 26 Ekim – 8 Kasım rapora ayrıldı.
@@ -315,13 +315,15 @@ Vize kapsamı kararları (19 Ekim; 25 Ekim'de güncellendi): vizede projenin tam
 | 26 Ekim – 1 Kasım | Rapor | Ekran görüntüleri, rapor bölümleri; rapor %95 |
 | 2–7 Kasım | Vize haftası | Dokunulmaz |
 | 8 Kasım | Son kontrol | Format, içindekiler, kaynakça, PDF; gerekiyorsa 5–6 slayt |
-| 9 Kasım | Teslim | Vize raporu |
+| 15 Kasım | Teslim | Vize raporu teslim edildi |
 | 15 Kasım | Final planı | Final görevleri issue olarak dağıtıldı (21 Kasım'da son hali) |
 | 22 Kasım 23.59 | Aşama 1 | İlk yapılacaklar: C1, F3, B10, B17, B5 |
 | 26 Kasım 23.59 | Aşama 2 | N4+N5, D1, F12, F13, F15, H4, B11, B12, B18, B16 |
 | 30 Kasım 23.59 | Aşama 3 | B13, F5, F10, X2, M7, N8, M8, F14 |
 | 3 Aralık 23.59 | Aşama 4 | F11, X3, F8, H5, M9, F9, N2 |
 | 6 Aralık 23.59 | Final kodu | R1, T3; bütün final issue'ları bitmiş ve birleşmiş, kod dondurulur |
+| 12 Aralık | CI | C1: CI açıldı |
+| 14 Aralık | Yayın | X3: Render'da yayına alınacak |
 
 **25 Ekim (kod dondurma) kontrol listesi:**
 - [x] Bağışçı kaydı ve konum seçimi çalışıyor
@@ -332,9 +334,9 @@ Vize kapsamı kararları (19 Ekim; 25 Ekim'de güncellendi): vizede projenin tam
 - [x] Eşleştirme birim testleri geçiyor
 
 **Rapor kontrol listesi (8 Kasım):**
-- [ ] Ekran görüntüleri alındı, şekil olarak numaralandı
-- [ ] Rapor bölümleri 1–5 yazıldı, kaynakça APA 7
-- [ ] Kod GitHub'da, eklere konacak kod parçaları seçildi
+- [x] Ekran görüntüleri alındı, şekil olarak numaralandı
+- [x] Rapor bölümleri 1–5 yazıldı, kaynakça APA 7
+- [x] Kod GitHub'da, eklere konacak kod parçaları seçildi
 
 ## Vize raporu şablonu (CEN317 Interim Report, İngilizce)
 

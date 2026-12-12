@@ -1,9 +1,4 @@
-# PASİF (C1, #67): Bu dosya .github/workflows/ dışında olduğu için GitHub Actions ÇALIŞTIRMAZ,
-# kota harcanmaz. Açmak için dosyayı .github/workflows/ci.yml yoluna taşıyıp PR açın
-# (push eden kişinin gh token'ında "workflow" yetkisi olmalı: gh auth refresh -h github.com -s workflow).
-# Açınca README'ye rozet de eklenebilir (bkz. .github/ci-pasif/README.md).
-#
-# C1: Her PR'da ve main'e her birleştirmede typecheck, lint, biçim kontrolü, testler ve frontend derlemesi.
+# C1 (#67): CI 12 Aralık 2026'da açıldı. Her PR'da ve main'e her push'ta çalışır.
 # Testler gerçek PostgreSQL ister; iş akışı postgres:16 servisi açar. Gizli bilgi yok, değerler yalnızca CI içindir.
 name: CI
 

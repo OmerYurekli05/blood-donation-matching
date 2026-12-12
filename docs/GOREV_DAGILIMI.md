@@ -4,9 +4,9 @@ Ekipçe 17 Ekim 2026'da kararlaştırıldı, **19 Ekim'de vize kapsamı daraltı
 
 **25 Ekim kararı: kod bugün (25 Ekim akşamı) dondurulur**, 1 Kasım yerine. Vize yalnızca rapor olduğu için 26 Ekim – 8 Kasım rapora ayrıldı. Son gün, hocanın üç zorunlu gereksinimini ("harita API'si ile mesafe", "uyumluluk matrisine göre otomatik eşleştirme", "bildirim mekanizması") raporda tam gösterebilmek için herkese birer görev verildi (bkz. [Son görevler](#son-görevler-25-ekim)). Finale bırakılan sonuç haritası (H2) da 25 Ekim'de yetişti ve vizeye girdi.
 
-**Durum (26 Ekim):** ✅ işaretli görevler `main`'e birleşti. Tamamlanan: B8, B2, B1, B9, B3, M6, B6, B7 (Ömer) · F1, F2, F4, F6, F7, H3 (Deniz) · M1, M2, M4, H1, H2, M5 (Eda) · T1, M3, N1, N3 (Barış). 25 Ekim'de birleşenler: N3 (#28, Barış), M5 ve H2 (#29, Eda); F6 (#30, Deniz) 26 Ekim gecesi birleşti. Vize kodu tamam; kalan tek iş T2 (Ömer, uçtan uca deneme ve rapor için ekran görüntüleri).
+**Vize durumu (12 Aralık):** ✅ işaretli görevler tamamlandı, kod değişiklikleri `main`'e birleşti. Tamamlanan: B8, B2, B1, B9, B3, M6, B6, B7, T2 (Ömer) · F1, F2, F4, F6, F7, H3 (Deniz) · M1, M2, M4, H1, H2, M5 (Eda) · T1, M3, N1, N3 (Barış). 25 Ekim'de birleşenler: N3 (#28, Barış), M5 ve H2 (#29, Eda); F6 (#30, Deniz) 26 Ekim gecesi birleşti. T2 tamamlandı; vize raporu 15 Kasım'da teslim edildi.
 
-**Final (21 Kasım son hali):** 31 final issue açık, kişilere ve aşamalara dağıtıldı. İlk yapılacakların son tarihi **22 Kasım 2026, 23.59**, bütün final görevlerinin **6 Aralık 2026, 23.59**. Ayrıntı: [Final görevleri](#final-görevleri-15-kasım).
+**Final (12 Aralık durumu):** Bütün final issue'ları kapandı ve değişiklikleri 6 Aralık 2026'da `main`'e birleşti. Açık issue veya PR yok. C1: CI açıldı, 12 Aralık 2026. Yalnızca X3 yayını kaldı: 14 Aralık 2026'da yayına alınacak; adres https://blood-donation-49.onrender.com. Ayrıntı: [Final görevleri](#final-görevleri-15-kasım).
 
 Saatler kaba tahmindir. 19 Ekim'de iş yükü eşitlensin diye **M3 Eda'dan Barış'a geçti** (zorluk payları Deniz %35, Eda %34, Barış %31). Yüzde, görevin vize toplamı (57,5 saat, tamamlananlar dahil) içindeki payıdır. Rapor yazımı bu hesaba dahil değildir (bkz. [Rapor](#rapor)).
 
@@ -23,12 +23,12 @@ Saatler kaba tahmindir. 19 Ekim'de iş yükü eşitlensin diye **M3 Eda'dan Bar�
 
 Kod dondurmadan önceki son iş. Herkese bir görev; her biri bir zorunlu gereksinimi ya da akışın bir adımını raporda gösterilebilir kılar. Görev tanımları kişilere ayrı dosya olarak verildi (dosya adları, fonksiyon imzaları, testler, "bitti" ölçütleri).
 
-| Kişi | Kod | Görev | Raporda karşıladığı | Son tarih | Saat |
+| Kişi | Kod | Görev | Raporda karşıladığı | Durum | Saat |
 | --- | --- | --- | --- | --- | --- |
 | Eda | M5 | OSRM yol mesafesi: en yakın 5 aday için tek "table" isteği, 3 sn zaman aşımı, olmazsa Haversine; 5 aday yol mesafesine göre yeniden sıralanır | "Harita API'si ile mesafe" | ✅ | 2 |
 | Barış | N3 | Eşleşen bağışçılara otomatik e-posta (sade hali): en iyi K = 3 × ünite bağışçıya Ethereal üzerinden, `notifications` kaydı, `notifiedAt` | "Bildirim mekanizması" | ✅ | 2 |
 | Deniz | F6 | Talep oluştur formu → `POST /api/requests` → talep detayına geçiş (F4 ile aynı yapı) | Akışın "talep oluşturulur" adımı | ✅ | 2 |
-| Ömer | T2 | PR incelemeleri, çakışmaların çözülmesi, uçtan uca deneme ve rapor için numaralı ekran görüntüleri | Bölüm 4'ün şekilleri | Devam ediyor | 2 |
+| Ömer | T2 | PR incelemeleri, çakışmaların çözülmesi, uçtan uca deneme ve rapor için numaralı ekran görüntüleri | Bölüm 4'ün şekilleri | ✅ | 2 |
 
 - F6, 24 Ekim'de Barış'taydı; 25 Ekim'de Deniz'e geçti (kayıt formunu o yazdığı için). T2 Barış'tan Ömer'e geçti.
 - M5 ve N3 final listesindeydi; gereksinimleri raporda tam göstermek için vizeye alındı.
@@ -115,13 +115,13 @@ flowchart LR
     F7[F7 Talep detayı sayfası]
     H3[H3 Sıralı bağışçı listesi]
   end
-  subgraph W["25 Ekim (kod dondurmadan önce)"]
+  subgraph W["Tamamlandı (vize son görevleri)"]
     M5[M5 OSRM yol mesafesi]
     N3[N3 Otomatik e-posta]
     F6[F6 Talep oluştur]
     T2[T2 Uçtan uca demo]
   end
-  subgraph FIN["Finale kaldı"]
+  subgraph FIN["Tamamlandı (25 Ekim)"]
     H2[H2 Sonuç haritası]
   end
 
@@ -161,7 +161,7 @@ flowchart LR
 
 ## Ömer: Backend ve veritabanı (18 sa)
 
-| Kod | Görev | Ayrıntı | Puan | Önce bitmeli | Son tarih | Saat | Pay |
+| Kod | Görev | Ayrıntı | Puan | Önce bitmeli | Durum | Saat | Pay |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | B8 | API sözleşmesi | [docs/API.md](API.md) | **10** | – | ✅ | 1 | %1,7 |
 | B2 | Prisma şeması ve migration | 5 tablo, `npm run db:setup` | **10** | – | ✅ | 3 | %5,2 |
@@ -171,11 +171,11 @@ flowchart LR
 | M6 | Seed verisi | Adana çevresinde 20 bağışçı (her kan grubundan) + 1 "demo talep eden" hesabı. `npm run db:seed` | 8 | B2 | ✅ | 1 | %1,7 |
 | B6 | Talep uç noktaları | `POST /api/requests` ve `GET /api/requests/:id`, vizede girişsiz; talep demo hesabına yazılır | **9** | B3, M6 | ✅ | 3 | %5,2 |
 | B7 | Eşleştirmeyi talebe bağlama | Talep oluşunca `findMatches` çağrılır, sonuç `matches`'e yazılır; `GET /api/requests/:id/matches` | **10** | B6, M4 | ✅ | 4 | %7,0 |
-| T2 | Uçtan uca demo ve ekran görüntüleri (25 Ekim'de Barış'tan geçti) | PR incelemeleri, çakışmaların çözülmesi; kayıt → talep → liste → e-posta akışını baştan sona deneme; rapor için numaralı ekran görüntüleri | 7 | M5, N3, F6 | Devam ediyor | 2 | – |
+| T2 | Uçtan uca demo ve ekran görüntüleri (25 Ekim'de Barış'tan geçti) | PR incelemeleri, çakışmaların çözülmesi; kayıt → talep → liste → e-posta akışını baştan sona deneme; rapor için numaralı ekran görüntüleri | 7 | M5, N3, F6 | ✅ | 2 | – |
 
 ## Deniz: Frontend (13 sa)
 
-| Kod | Görev | Ayrıntı | Puan | Önce bitmeli | Son tarih | Saat | Pay |
+| Kod | Görev | Ayrıntı | Puan | Önce bitmeli | Durum | Saat | Pay |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | F1 | Frontend iskeleti | Vite + React + TypeScript + Tailwind + shadcn/ui + React Router (kütüphane modu), sayfa düzeni, üst menü; workspace'e ekleme | **10** | – | ✅ | 3 | %5,2 |
 | F2 | API istemcisi | Axios + TanStack Query, `/api` proxy'si, hata mesajını gösterme. Oturum (AuthContext) finalde. | 8 | F1 | ✅ | 2 | %3,5 |
@@ -186,7 +186,7 @@ flowchart LR
 
 ## Eda: Eşleştirme motoru ve harita (12,5 sa)
 
-| Kod | Görev | Ayrıntı | Puan | Önce bitmeli | Son tarih | Saat | Pay |
+| Kod | Görev | Ayrıntı | Puan | Önce bitmeli | Durum | Saat | Pay |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | M1 | Kan grubu uyumluluk matrisi | `COMPATIBILITY` ve `getCompatibleDonorTypes()` (`backend/src/services/matching/compatibility.ts`, kan grubu tipi `@bdm/shared`'den) | **10** | – | ✅ | 1,5 | %2,6 |
 | M2 | Haversine mesafe | İki koordinat arası km (`calculateDistance`) | 8 | – | ✅ | 1 | %1,7 |
@@ -199,13 +199,13 @@ flowchart LR
 
 ## Barış: Testler, yarıçap genişletme, e-posta ve talep oluşturma (13,5 sa)
 
-| Kod | Görev | Ayrıntı | Puan | Önce bitmeli | Son tarih | Saat | Pay |
+| Kod | Görev | Ayrıntı | Puan | Önce bitmeli | Durum | Saat | Pay |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | Eşleştirme birim testleri | Vitest: 8 kan grubu, Haversine doğruluğu, yarıçap. **Koddan önce**, `CLAUDE.md`'deki tablodan yazılır. | **9** | – | ✅ | 2,5 | %4,3 |
 | M3 | Yarıçap genişletme | 5 → 10 → 25 → 50 km, K = 3 × ünite. `backend/src/services/matching/radius.ts` içinde saf fonksiyon; T1'deki yarıçap testlerini geçer. Eda'nın M4'ü bunu kullanır. | 6 | M2 (ya da Haversine'in imzası) | ✅ | 2 | %3,5 |
 | N1 | E-posta servisi | Nodemailer; Ethereal deneme kutusuna örnek "acil kan talebi" e-postası (kan grubu, hastane, aciliyet); rapor için ekran görüntüsü | 7 | B1 | ✅ | 3 | %5,2 |
-| ~~F6~~ | ~~Talep oluştur sayfası~~ | 25 Ekim'de Deniz'e geçti | | | | | |
-| ~~T2~~ | ~~Uçtan uca demo ve ekran görüntüleri~~ | 25 Ekim'de Ömer'e geçti | | | | | |
+| ~~F6~~ | ~~Talep oluştur sayfası~~ | 25 Ekim'de Deniz'e geçti | | | ✅ | | |
+| ~~T2~~ | ~~Uçtan uca demo ve ekran görüntüleri~~ | 25 Ekim'de Ömer'e geçti | | | ✅ | | |
 | N3 | Eşleşenlere otomatik e-posta, sade hali (finalden vizeye alındı) | Talep oluşunca en iyi K = 3 × ünite bağışçıya e-posta (Ethereal), `notifications` kaydı (`sent` / `failed`), `notifiedAt`; e-posta hatası talebi bozmaz. **"Bildirim mekanizması" gereksinimi** | **10** | N1, B7 | ✅ | 2 | %3,5 |
 
 > Barış'ın ilk işi: GitHub davetini kabul etmek (süresi 23 Ekim'de doluyor).
@@ -224,7 +224,7 @@ flowchart LR
 | **25 Ekim (Paz) akşamı** | **T2**, PR incelemeleri | **F6** ✅ (26 Ekim gecesi), F7 ✅, H3 ✅ | **M5** ✅, H2 ✅ | **N3** ✅ |
 | **25 Ekim akşamı** | Herkesin işi PR'da ve birleşmiş; **kod dondurulur** | | | |
 | **26 Ekim – 8 Kasım** | Rapor (bkz. [Rapor](#rapor)); kodda yalnızca rapor için zorunlu hata düzeltmesi | | | |
-| **9 Kasım** | Vize raporu teslim | | | |
+| **15 Kasım** | Vize raporu teslim edildi | | | |
 
 Kalın yazılanlar o gün **bitmesi** gereken görevlerdir.
 
@@ -232,15 +232,15 @@ Kalın yazılanlar o gün **bitmesi** gereken görevlerdir.
 
 ## Final görevleri (15 Kasım)
 
-Vize raporu 9 Kasım'da teslim edildi. Final görevleri 15 Kasım'da dağıtıldı ve **21 Kasım'da son haline getirildi**. Bu son halde kapsam hocanın üç zorunlu gereksinimine göre daraltıldı ve iş Deniz, Eda ile Barış arasında kendi alanlarına göre eşitlendi. Ömer'in yükü bilerek az tutuldu, çünkü koordinasyon, PR incelemeleri, git düzeni ve final raporu da onda.
+Vize raporu 15 Kasım'da teslim edildi. Final görevleri 15 Kasım'da dağıtıldı ve **21 Kasım'da son haline getirildi**. Bu son halde kapsam hocanın üç zorunlu gereksinimine göre daraltıldı ve iş Deniz, Eda ile Barış arasında kendi alanlarına göre eşitlendi. Ömer'in yükü bilerek az tutuldu, çünkü koordinasyon, PR incelemeleri, git düzeni ve final raporu da onda.
 
 Her görevin GitHub'da bir issue'su var; issue'larda yapılacaklar, kabul ölçütleri, bağımlılıklar, hazır yapay zekâ istemi, branch/commit/PR kuralları ve **son tarih** yazılı. Bütün issue'lar **"Final sunumu"** kilometre taşında. Saatler kaba tahmindir.
 
-**Son tarih: bütün final görevleri 6 Aralık 2026, 23.59'a (Türkiye saati) kadar bitmiş ve `main`'e birleşmiş olmalı.** İlk yapılacakların son tarihi **22 Kasım 2026, 23.59**. Kalanlar aşağıdaki aşamalara göre 6 Aralık'a kadar dağıtıldı. Bir aşamaya yetişemeyen kişi en az bir gün önce issue'ya yorum yazar ve Ömer'i etiketler.
+**Planlanan son tarih: bütün final görevleri 6 Aralık 2026, 23.59'a (Türkiye saati) kadar bitmiş ve `main`'e birleşmiş olmalıydı.** İlk yapılacakların son tarihi **22 Kasım 2026, 23.59** idi. Aşağıdaki aşamalar ilk planı gösterir; güncel durum tablolarda yazılıdır. CI 12 Aralık'ta açıldı, X3 yayını 14 Aralık'ta yapılacak.
 
 Tamamlananlar: B4 giriş/JWT ([#34](https://github.com/OmerYurekli05/blood-donation-matching/issues/34)) ve B15 eşleşme durumu ([#35](https://github.com/OmerYurekli05/blood-donation-matching/issues/35)), ikisi de Ömer.
 
-**Durum (1 Aralık):** Deniz, Eda ve Barış'ın bütün final issue'ları kapandı ve `main`'e birleşti (son PR #128). Son kontrolde (T3) 483 test geçti, sistem uçtan uca denendi. Son kontrolde bulunan bağışçı panelinin çevirisi eksiği ([#129](https://github.com/OmerYurekli05/blood-donation-matching/issues/129)) kod bugün tamamlansın diye Ömer tarafından aynı gün kapatıldı. Açık kalan tek iş X3 yayını (Ömer). X3'ün kodu hazır: Render ücretsiz planında SMTP kapalı olduğu için API `EMAIL_MODE=log` ile çalışır ([docs/YAYIN.md](YAYIN.md)); yayına alma, ücretsiz veritabanının 30 günlük süresi sunumu kapsasın diye sunum tarihine yakın yapılacak.
+**Durum (12 Aralık):** Bütün final issue'ları kapandı ve değişiklikleri 6 Aralık 2026'da `main`'e birleşti. Açık issue veya PR yok. Son kontrolde (T3) 483 test geçti, sistem uçtan uca denendi. Son kontrolde bulunan bağışçı panelinin çeviri eksiği ([#129](https://github.com/OmerYurekli05/blood-donation-matching/issues/129)) Ömer tarafından 1 Aralık'ta kapatıldı. C1 tamamlandı: CI 12 Aralık 2026'da açıldı. Kalan tek iş X3 yayını (Ömer): 14 Aralık 2026'da yayına alınacak; adres https://blood-donation-49.onrender.com. X3'ün kodu hazır: Render ücretsiz planında SMTP kapalı olduğu için API `EMAIL_MODE=log` ile çalışır ([docs/YAYIN.md](YAYIN.md)); ücretsiz veritabanının 30 günlük süresi sunumu kapsasın diye yayın bu tarihe bırakıldı.
 
 **Final raporu (29 Kasım):** taslak hazır, `docs/report/CEN317_Final_Report_49_taslak.md` kaynağından `docs/report/_araclar/build_final.py` ile üretiliyor (`.docx` ve `.pdf`). Henüz bitmemiş görevlerin yerleri sarı yer tutucuyla bırakıldı; liste taslağın sonundaki "BEKLEYENLER" bölümünde. Görevler birleştikçe doldurulur, 6 Aralık'tan sonra rapor tamamlanır.
 
@@ -268,67 +268,67 @@ Sıralamanın nedeni: aşama 1'deki görevler başkalarının işini açıyor. F
 
 ### Ömer: koordinasyon, altyapı, admin, rapor ve git (20,5 sa)
 
-| Kod | Görev | Issue | Son tarih | Saat |
-| --- | --- | --- | --- | --- |
-| C1 | GitHub Actions (her PR'da typecheck, lint, test) | [#67](https://github.com/OmerYurekli05/blood-donation-matching/issues/67) | 22 Kasım | 1,5 |
-| D1 | Tek komutla Docker Compose (db + api + web) | [#78](https://github.com/OmerYurekli05/blood-donation-matching/issues/78) | 26 Kasım | 1,5 |
-| B13 | Admin backend'i, admin hesabı ve sayfalama | [#39](https://github.com/OmerYurekli05/blood-donation-matching/issues/39) | 30 Kasım | 5,5 |
-| F11 | Admin paneli sayfaları | [#47](https://github.com/OmerYurekli05/blood-donation-matching/issues/47) | 3 Aralık | 5 |
-| X3 | İnternette yayına alma (Render) | [#37](https://github.com/OmerYurekli05/blood-donation-matching/issues/37) | 3 Aralık | 3 |
-| R1 | README'de gereksinimlerin karşılanması, LICENSE | [#80](https://github.com/OmerYurekli05/blood-donation-matching/issues/80) | 6 Aralık | 1 |
-| T3 | Son kontrol (issue'suz, aşağıda) | – | 6 Aralık | 3 |
+| Kod | Görev | Issue | Son tarih | Saat | Durum |
+| --- | --- | --- | --- | --- | --- |
+| C1 | GitHub Actions (her PR'da typecheck, lint, test) | [#67](https://github.com/OmerYurekli05/blood-donation-matching/issues/67) | 22 Kasım | 1,5 | ✅ CI açıldı, 12 Aralık 2026 |
+| D1 | Tek komutla Docker Compose (db + api + web) | [#78](https://github.com/OmerYurekli05/blood-donation-matching/issues/78) | 26 Kasım | 1,5 | ✅ |
+| B13 | Admin backend'i, admin hesabı ve sayfalama | [#39](https://github.com/OmerYurekli05/blood-donation-matching/issues/39) | 30 Kasım | 5,5 | ✅ |
+| F11 | Admin paneli sayfaları | [#47](https://github.com/OmerYurekli05/blood-donation-matching/issues/47) | 3 Aralık | 5 | ✅ |
+| X3 | İnternette yayına alma (Render) | [#37](https://github.com/OmerYurekli05/blood-donation-matching/issues/37) | 3 Aralık | 3 | Bekliyor: 14 Aralık 2026'da yayına alınacak; adres https://blood-donation-49.onrender.com |
+| R1 | README'de gereksinimlerin karşılanması, LICENSE | [#80](https://github.com/OmerYurekli05/blood-donation-matching/issues/80) | 6 Aralık | 1 | ✅ |
+| T3 | Son kontrol (issue'suz, aşağıda) | – | 6 Aralık | 3 | ✅ |
 
 ### Deniz: frontend (18,2 sa)
 
-| Kod | Görev | Issue | Son tarih | Saat |
-| --- | --- | --- | --- | --- |
-| F3 | Giriş sayfası, oturum, korumalı sayfalar | [#41](https://github.com/OmerYurekli05/blood-donation-matching/issues/41) | 22 Kasım | 4 |
-| F12 | Kayıt formuna cinsiyet, doğum tarihi, son bağış tarihi | [#42](https://github.com/OmerYurekli05/blood-donation-matching/issues/42) | 26 Kasım | 1 |
-| F13 | Talep eden olarak kayıt | [#43](https://github.com/OmerYurekli05/blood-donation-matching/issues/43) | 26 Kasım | 1 |
-| F15 | KVKK açık rıza | [#69](https://github.com/OmerYurekli05/blood-donation-matching/issues/69) | 26 Kasım | 0,5 |
-| H4 | Sonuç haritası cilası (H5'ten önce birleşmeli) | [#51](https://github.com/OmerYurekli05/blood-donation-matching/issues/51) | 26 Kasım | 1 |
-| F5 | Bağışçı paneli sayfası | [#45](https://github.com/OmerYurekli05/blood-donation-matching/issues/45) | 30 Kasım | 2,7 |
-| F10 | Taleplerim sayfası | [#46](https://github.com/OmerYurekli05/blood-donation-matching/issues/46) | 30 Kasım | 2 |
-| F8 | Mobil uyum ve ana sayfa | [#44](https://github.com/OmerYurekli05/blood-donation-matching/issues/44) | 3 Aralık | 6 |
+| Kod | Görev | Issue | Son tarih | Saat | Durum |
+| --- | --- | --- | --- | --- | --- |
+| F3 | Giriş sayfası, oturum, korumalı sayfalar | [#41](https://github.com/OmerYurekli05/blood-donation-matching/issues/41) | 22 Kasım | 4 | ✅ |
+| F12 | Kayıt formuna cinsiyet, doğum tarihi, son bağış tarihi | [#42](https://github.com/OmerYurekli05/blood-donation-matching/issues/42) | 26 Kasım | 1 | ✅ |
+| F13 | Talep eden olarak kayıt | [#43](https://github.com/OmerYurekli05/blood-donation-matching/issues/43) | 26 Kasım | 1 | ✅ |
+| F15 | KVKK açık rıza | [#69](https://github.com/OmerYurekli05/blood-donation-matching/issues/69) | 26 Kasım | 0,5 | ✅ |
+| H4 | Sonuç haritası cilası (H5'ten önce birleşmeli) | [#51](https://github.com/OmerYurekli05/blood-donation-matching/issues/51) | 26 Kasım | 1 | ✅ |
+| F5 | Bağışçı paneli sayfası | [#45](https://github.com/OmerYurekli05/blood-donation-matching/issues/45) | 30 Kasım | 2,7 | ✅ |
+| F10 | Taleplerim sayfası | [#46](https://github.com/OmerYurekli05/blood-donation-matching/issues/46) | 30 Kasım | 2 | ✅ |
+| F8 | Mobil uyum ve ana sayfa | [#44](https://github.com/OmerYurekli05/blood-donation-matching/issues/44) | 3 Aralık | 6 | ✅ |
 
 F12, F13 ve F15 aynı dosyada (`Register.tsx`); sırayla birleştirilir ya da tek PR'da yapılır.
 
 **29 Kasım'da eklenenler** (final raporu hazırlanırken bulundu, saat yükü hesabına dahil değil):
 
-| Kod | Görev | Issue | Son tarih | Saat |
-| --- | --- | --- | --- | --- |
-| – | Kayıt formu: bağışçıda telefon zorunlu ama "(isteğe bağlı)" yazıyor | [#108](https://github.com/OmerYurekli05/blood-donation-matching/issues/108) | 6 Aralık | 0,3 |
-| – | Sonuç haritası: işaretlerde sıra numarası ve "H" görünmüyor (H4 sonrası hata) | [#109](https://github.com/OmerYurekli05/blood-donation-matching/issues/109) | 6 Aralık | 0,5 |
-| I18N | TR / EN dil desteği, sağ üstte dil değiştirici | [#110](https://github.com/OmerYurekli05/blood-donation-matching/issues/110) | 6 Aralık | 5 |
+| Kod | Görev | Issue | Son tarih | Saat | Durum |
+| --- | --- | --- | --- | --- | --- |
+| – | Kayıt formu: bağışçıda telefon zorunlu ama "(isteğe bağlı)" yazıyor | [#108](https://github.com/OmerYurekli05/blood-donation-matching/issues/108) | 6 Aralık | 0,3 | ✅ |
+| – | Sonuç haritası: işaretlerde sıra numarası ve "H" görünmüyor (H4 sonrası hata) | [#109](https://github.com/OmerYurekli05/blood-donation-matching/issues/109) | 6 Aralık | 0,5 | ✅ |
+| I18N | TR / EN dil desteği, sağ üstte dil değiştirici | [#110](https://github.com/OmerYurekli05/blood-donation-matching/issues/110) | 6 Aralık | 5 | ✅ |
 
 I18N, Barış'ın F9 ve F14 görevleriyle aynı sayfalara (`DonorDashboard.tsx`, `RequestDetail.tsx`) dokunur. Önce altyapı ve diğer sayfalar birleşir; bu iki sayfanın çevirisi F9 ve F14'ten sonra yapılır.
 
 ### Eda: eşleştirme, harita ve talep servisi (17,5 sa)
 
-| Kod | Görev | Issue | Son tarih | Saat |
-| --- | --- | --- | --- | --- |
-| B10 | Talep sahipliği, başkasının talebi 404 | [#48](https://github.com/OmerYurekli05/blood-donation-matching/issues/48) | 22 Kasım | 1 |
-| B17 | Süresi dolan talepleri kapatan zamanlanmış iş | [#56](https://github.com/OmerYurekli05/blood-donation-matching/issues/56) | 22 Kasım | 1,5 |
-| B11 | Taleplerim ve talep durumu, backend | [#49](https://github.com/OmerYurekli05/blood-donation-matching/issues/49) | 26 Kasım | 2 |
-| B12 | Gizlilik kuralı | [#50](https://github.com/OmerYurekli05/blood-donation-matching/issues/50) | 26 Kasım | 2 |
-| X2 | Puanlama ve uygunluk kuralları | [#52](https://github.com/OmerYurekli05/blood-donation-matching/issues/52) | 30 Kasım | 4 |
-| M7 | Yeni bağışçıyı açık taleplere eşleştirme | [#54](https://github.com/OmerYurekli05/blood-donation-matching/issues/54) | 30 Kasım | 3 |
-| H5 | Haritada yol rotası (OSRM route) | [#70](https://github.com/OmerYurekli05/blood-donation-matching/issues/70) | 3 Aralık | 2 |
-| M9 | Mesafe deneyi: Haversine ile OSRM (rapor için) | [#71](https://github.com/OmerYurekli05/blood-donation-matching/issues/71) | 3 Aralık | 2 |
+| Kod | Görev | Issue | Son tarih | Saat | Durum |
+| --- | --- | --- | --- | --- | --- |
+| B10 | Talep sahipliği, başkasının talebi 404 | [#48](https://github.com/OmerYurekli05/blood-donation-matching/issues/48) | 22 Kasım | 1 | ✅ |
+| B17 | Süresi dolan talepleri kapatan zamanlanmış iş | [#56](https://github.com/OmerYurekli05/blood-donation-matching/issues/56) | 22 Kasım | 1,5 | ✅ |
+| B11 | Taleplerim ve talep durumu, backend | [#49](https://github.com/OmerYurekli05/blood-donation-matching/issues/49) | 26 Kasım | 2 | ✅ |
+| B12 | Gizlilik kuralı | [#50](https://github.com/OmerYurekli05/blood-donation-matching/issues/50) | 26 Kasım | 2 | ✅ |
+| X2 | Puanlama ve uygunluk kuralları | [#52](https://github.com/OmerYurekli05/blood-donation-matching/issues/52) | 30 Kasım | 4 | ✅ |
+| M7 | Yeni bağışçıyı açık taleplere eşleştirme | [#54](https://github.com/OmerYurekli05/blood-donation-matching/issues/54) | 30 Kasım | 3 | ✅ |
+| H5 | Haritada yol rotası (OSRM route) | [#70](https://github.com/OmerYurekli05/blood-donation-matching/issues/70) | 3 Aralık | 2 | ✅ |
+| M9 | Mesafe deneyi: Haversine ile OSRM (rapor için) | [#71](https://github.com/OmerYurekli05/blood-donation-matching/issues/71) | 3 Aralık | 2 | ✅ |
 
 ### Barış: bildirim, kabul/ret ve bağışçı paneli (19,4 sa)
 
-| Kod | Görev | Issue | Son tarih | Saat |
-| --- | --- | --- | --- | --- |
-| B5 | Bağışçı paneli, backend uçları | [#38](https://github.com/OmerYurekli05/blood-donation-matching/issues/38) | 22 Kasım | 2,7 |
-| N4+N5 | E-postadan kabul / ret ve sonuç sayfası | [#59](https://github.com/OmerYurekli05/blood-donation-matching/issues/59) | 26 Kasım | 6,5 |
-| B18 | Telefon doğrulaması, bağışçıda zorunlu | [#79](https://github.com/OmerYurekli05/blood-donation-matching/issues/79) | 26 Kasım | 1 |
-| B16 | İstek sınırı (B10 birleştikten sonra) | [#36](https://github.com/OmerYurekli05/blood-donation-matching/issues/36) | 26 Kasım | 1 |
-| N8 | Talep edene bildirim | [#60](https://github.com/OmerYurekli05/blood-donation-matching/issues/60) | 30 Kasım | 2 |
-| M8 | Bağış yapıldı, son bağış tarihinin güncellenmesi | [#55](https://github.com/OmerYurekli05/blood-donation-matching/issues/55) | 30 Kasım | 1 |
-| F14 | Talep detayında eşleşme durumu ve otomatik yenileme | [#61](https://github.com/OmerYurekli05/blood-donation-matching/issues/61) | 30 Kasım | 1,5 |
-| F9 | Bağışçı panelinde gelen talepler | [#62](https://github.com/OmerYurekli05/blood-donation-matching/issues/62) | 3 Aralık | 2,7 |
-| N2 | Gerçek SMTP (Gmail) | [#58](https://github.com/OmerYurekli05/blood-donation-matching/issues/58) | 3 Aralık | 1 |
+| Kod | Görev | Issue | Son tarih | Saat | Durum |
+| --- | --- | --- | --- | --- | --- |
+| B5 | Bağışçı paneli, backend uçları | [#38](https://github.com/OmerYurekli05/blood-donation-matching/issues/38) | 22 Kasım | 2,7 | ✅ |
+| N4+N5 | E-postadan kabul / ret ve sonuç sayfası | [#59](https://github.com/OmerYurekli05/blood-donation-matching/issues/59) | 26 Kasım | 6,5 | ✅ |
+| B18 | Telefon doğrulaması, bağışçıda zorunlu | [#79](https://github.com/OmerYurekli05/blood-donation-matching/issues/79) | 26 Kasım | 1 | ✅ |
+| B16 | İstek sınırı (B10 birleştikten sonra) | [#36](https://github.com/OmerYurekli05/blood-donation-matching/issues/36) | 26 Kasım | 1 | ✅ |
+| N8 | Talep edene bildirim | [#60](https://github.com/OmerYurekli05/blood-donation-matching/issues/60) | 30 Kasım | 2 | ✅ |
+| M8 | Bağış yapıldı, son bağış tarihinin güncellenmesi | [#55](https://github.com/OmerYurekli05/blood-donation-matching/issues/55) | 30 Kasım | 1 | ✅ |
+| F14 | Talep detayında eşleşme durumu ve otomatik yenileme | [#61](https://github.com/OmerYurekli05/blood-donation-matching/issues/61) | 30 Kasım | 1,5 | ✅ |
+| F9 | Bağışçı panelinde gelen talepler | [#62](https://github.com/OmerYurekli05/blood-donation-matching/issues/62) | 3 Aralık | 2,7 | ✅ |
+| N2 | Gerçek SMTP (Gmail) | [#58](https://github.com/OmerYurekli05/blood-donation-matching/issues/58) | 3 Aralık | 1 | ✅ |
 
 ### Neden bu dağılım
 
@@ -375,7 +375,7 @@ I18N, Barış'ın F9 ve F14 görevleriyle aynı sayfalara (`DonorDashboard.tsx`,
 ### Kurallar (issue'larda da yazılı)
 
 - Herkes kendi branch'inde (`omer`, `deniz`, `eda`, `baris`) çalışır. Başlamadan `git pull origin main`.
-- Bir issue = bir PR. PR açıklamasında `Closes #<issue>` bulunur. En az 1 ekip arkadaşı onaylamadan birleştirilmez; C1 gelince otomatik kontroller de geçmelidir.
+- Bir issue = bir PR. PR açıklamasında `Closes #<issue>` bulunur. En az 1 ekip arkadaşı onaylamadan birleştirilmez; CI 12 Aralık 2026'dan beri aktif, otomatik kontroller de geçmelidir.
 - PR öncesi `npm run typecheck`, `npm run lint`, `npm test`, `npm run format` hatasız olmalı.
 - Veritabanı şemasını yalnızca Ömer değiştirir. Yeni paket tam sürümle eklenir ve `CLAUDE.md`'deki sürüm tablosuna yazılır.
 - API değişirse `docs/API.md` ve `shared/` aynı PR'da güncellenir.
@@ -396,7 +396,7 @@ Kapsamdan tamamen çıkarılanlar (raporda anılmaz): web push / Firebase (N7), 
 
 ## Rapor
 
-### Vize raporu (teslim edildi, 9 Kasım)
+### Vize raporu (teslim edildi, 15 Kasım)
 
 Rapor yükü iş dağılımına sayılmaz, herkes kendi alanını yazar. Şablon: CEN317 Interim Report (İngilizce). Vizede bilerek yapılmayanlar (giriş, e-postadan kabul/ret, bağışçı paneli) "5. Future Improvements" bölümünde **plan olarak** anlatılır. Hocanın üç zorunlu gereksinimi Bölüm 4'te ekran görüntüsü, kod eki ve test çıktısıyla gösterilir.
 

@@ -18,6 +18,20 @@ git push origin <branch>
 
 Sonra GitHub'da `<branch> → main` Pull Request aç. En az 1 ekip arkadaşı inceledikten sonra merge edilir.
 
+## CI
+
+CI 12 Aralık 2026'da açıldı. Her PR'da ve `main`'e her push'ta çalışır. Birleştirmeden önce PR'ın CI sonucu yeşil olmalı.
+
+[İş akışı](.github/workflows/ci.yml) depoyu alır, Node.js 24'ü hazırlar ve PostgreSQL 16 servisiyle şu adımları çalıştırır:
+
+- `npm ci`: bağımlılıkları kurar.
+- `npm run db:setup` ve `npm run db:seed`: migration'ları uygular ve örnek verileri yükler.
+- `npm run typecheck`: tipleri kontrol eder.
+- `npm run lint`: ESLint kontrolü yapar.
+- `npm run format:check`: Prettier biçim kontrolü yapar.
+- `npm test`: testleri çalıştırır.
+- `npm run build -w @bdm/frontend`: frontend'i derler.
+
 ## Commit mesajları
 
 | Önek | Kullanım |
