@@ -172,8 +172,8 @@ children.push(h1("3. Kim ne sunuyor, ne yapmalı"));
 const roles = [
   [
     "omer",
-    "Açılış (1–6) ve kapanış (22–25)",
-    "Sorun, çözüm, zorunlu gereksinimler, ekip ve çalışma düzeni, mimari; admin paneli ve yayına alma, sonuçlar, sınırlar ve sonraki adımlar; soru–cevabı yönetme.",
+    "Açılış (1–3, 5–6) ve admin–yayına alma (22)",
+    "Sorun, çözüm, ekip ve çalışma düzeni, sistem mimarisi (backend, veritabanı, API); admin paneli, Docker ve yayına alma; soru–cevabı yönetme.",
     [
       "Sunum bilgisayarını, slaytın PDF yedeğini ve USB'yi getir.",
       "Demo için sistem çalışır halde olsun (yerelde Docker Compose ya da yayındaki adres) ve seed verisi yüklü olsun.",
@@ -183,8 +183,8 @@ const roles = [
   ],
   [
     "eda",
-    "Eşleştirme ve mesafe (7–12)",
-    "Uyumluluk matrisi, uygunluk kuralları ve yarıçap, puan ve OSRM, örnek çalışma, mesafe deneyi.",
+    "Eşleştirme ve mesafe (7–12) + sınırlar ve sonraki adımlar (24)",
+    "Uyumluluk matrisi, uygunluk kuralları ve yarıçap, puan ve OSRM, örnek çalışma, mesafe deneyi; sistemin sınırları ve gelecek planı.",
     [
       "Sayıları iyi öğren: 0.60 / 0.25 / 0.15, K = 3 × ünite, 5 → 10 → 25 → 50 km, 1,57 kat, 8/8, 2/8, 140 ms.",
       '"Ağırlıkları nasıl seçtiniz?" ve "50 km\'de kimse yoksa?" sorularına hazır ol.',
@@ -192,8 +192,8 @@ const roles = [
   ],
   [
     "baris",
-    "Bildirim ve cevaplar (13–16) + demoda bağışçı",
-    "Eşleşme durumları, e-posta ve tek tıkla cevap, onay adımı, gizlilik, talep edene e-posta, bağış kaydı.",
+    "Zorunlu gereksinimler (4), bildirim ve cevaplar (13–16), sonuçlar (23) + demoda bağışçı",
+    "Hocanın üç zorunlu gereksinimi ve kimin anlatacağı; eşleşme durumları, e-posta ve tek tıkla cevap, onay adımı, gizlilik, talep edene e-posta, bağış kaydı; sonuçlar (485 test).",
     [
       "Demoda bağışçı tarayıcısını kullan; provada 1. sıraya çıkan bağışçının hesabıyla önceden giriş yap.",
       "Onay adımının nedenini (e-posta güvenlik programları bağlantıları kendiliğinden açar) kısaca anlatabilecek ol.",
@@ -201,8 +201,8 @@ const roles = [
   ],
   [
     "deniz",
-    "Arayüz ve canlı demo (17–21)",
-    "Kayıt ve talep formu, sonuç haritası, bağışçı paneli, İngilizce arayüz, mobil; canlı demoyu yönetme.",
+    "Arayüz ve canlı demo (17–21) + kapanış (25)",
+    "Kayıt ve talep formu, sonuç haritası, bağışçı paneli, İngilizce arayüz, mobil; canlı demoyu yönetme; teşekkür ve soru–cevaba geçiş.",
     [
       "Demoda talep eden tarayıcısını kullan; formu önceden bir kez dene.",
       'Demo bozulursa "We have screenshots of the same flow" deyip 18–20. slaytlara dön.',

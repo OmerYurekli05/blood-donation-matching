@@ -41,7 +41,7 @@ const slides = [
   },
   {
     id: "requirements",
-    who: "omer",
+    who: "baris",
     time: "0:30",
     title: "What we were asked to build",
     do: "Her kartta gereksinimi oku, sonra altında kimin anlatacağını göster. Bu slayt sunumun yol haritası.",
@@ -229,7 +229,7 @@ const slides = [
   },
   {
     id: "results",
-    who: "omer",
+    who: "baris",
     time: "0:30",
     title: "Results",
     do: "Önce soldaki üç onay işaretini, sonra sağdaki sayıları oku.",
@@ -238,7 +238,7 @@ const slides = [
   },
   {
     id: "future",
-    who: "omer",
+    who: "eda",
     time: "0:40",
     title: "Limitations and next steps",
     do: "Önce sol sütunu (sınırlar), sonra sağ sütunu (sonraki adımlar) oku.",
@@ -247,7 +247,7 @@ const slides = [
   },
   {
     id: "thanks",
-    who: "omer",
+    who: "deniz",
     time: "0:15",
     title: "Thank you",
     do: "Dördünüz öne çıkın. Soruyu dinleyin; Ömer soruyu ilgili kişiye yönlendirir.",
