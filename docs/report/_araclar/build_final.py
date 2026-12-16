@@ -34,6 +34,9 @@ CODE_FONT = '<w:rFonts w:ascii="Courier New" w:eastAsia="Times New Roman" w:hAns
 EMU_PER_CM = 360000
 MAX_W = int(15.0 * EMU_PER_CM)
 MAX_H = int(17.0 * EMU_PER_CM)
+PAIR_DEFAULT_W = "7.2"  # figpair hücresinde genişlik belirtilmezse (cm)
+PAIR_MAX_W = int(7.8 * EMU_PER_CM)  # figpair hücresi için en büyük şekil genişliği
+PAIR_CELL_W = 4531  # iki eşit figpair hücresi (toplam 9062 twip)
 MIN_TAIL = 4  # bölünen kod tablosunda sonraki sayfaya en az bu kadar satır geçer
 
 
@@ -147,11 +150,12 @@ def data_table(rows, widths):
     return "".join(out)
 
 
-def borderless(widths, rows_xml, title=None):
+def borderless(widths, rows_xml, title=None, center=False):
     grid = "".join(f'<w:gridCol w:w="{w}"/>' for w in widths)
+    jc = '<w:jc w:val="center"/>' if center else ""
     cap = f'<w:tblCaption w:val="{title}"/>' if title else ""
     return (
-        '<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="0" w:type="auto"/>'
+        f'<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="0" w:type="auto"/>{jc}'
         '<w:tblBorders><w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/>'
         '<w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/>'
         '<w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/>'
@@ -339,13 +343,13 @@ class Media:
         return rid, 6000 + n
 
 
-def figure(path, opts, media):
+def figure(path, opts, media, max_w=MAX_W):
     full = os.path.join(REPORT, path)
     w, h = png_size(full)
     if "width" in opts:
-        cx = int(float(opts["width"]) * EMU_PER_CM)
+        cx = min(int(float(opts["width"]) * EMU_PER_CM), max_w)
     else:
-        cx = MAX_W
+        cx = max_w
     cy = int(cx * h / w)
     if cy > MAX_H:
         cy = MAX_H
@@ -426,6 +430,17 @@ def blocks_of(md):
             m = re.match(r"!fig\[(.+?)\]\((.+?)\)(\{.*\})?$", s)
             opts = dict(kv.split("=") for kv in m.group(3)[1:-1].split(",")) if m.group(3) else {}
             out.append(("fig", m.group(1), m.group(2), opts))
+        elif s.startswith("!figpair["):
+            parts = [p.strip() for p in s[len("!figpair") :].split("||")]
+            assert len(parts) == 2, f"figpair iki şekil içermeli: {s}"
+            pair = []
+            for part in parts:
+                m = re.match(r"^\[(.+?)\]\((.+?)\)\s*(\{.*\})?$", part)
+                assert m, f"figpair sözdizimi hatalı: {part}"
+                raw_opts = m.group(3)[1:-1].strip() if m.group(3) else ""
+                opts = dict(tuple(x.strip() for x in kv.split("=", 1)) for kv in raw_opts.split(",")) if raw_opts else {}
+                pair.append((m.group(1), m.group(2), opts))
+            out.append(("figpair", pair))
         elif s.startswith("!table["):
             m = re.match(r"!table\[(.+?)\]\{(.+?)\}$", s)
             rows = []
@@ -512,9 +527,11 @@ def build(state, teslim):
                 first_h1 = False
                 toc.append((text, pg("h:" + text), 0, True))
             else:
-                # Ek B ve Ek C yeni sayfadan başlar (Ek A, APPENDICES başlığıyla birlikte zaten yeni sayfada)
-                main.append(heading(text, page_break=text.startswith(("Appendix B", "Appendix C"))))
-                toc.append((text, pg("h:" + text), level - 1 if not text.startswith("Appendix") else 1, False))
+                # Ekler akarak devam eder; şablonda yalnızca APPENDICES başlığı yeni sayfadan başlar
+                main.append(heading(text))
+                # İçindekiler iki düzeyle sınırlı (3.4.1 gibi alt-alt başlıklar listelenmez), tek sayfaya sığar
+                if level <= 2:
+                    toc.append((text, pg("h:" + text), level - 1 if not text.startswith("Appendix") else 1, False))
         elif kind == "p":
             if section == "REFERENCES":
                 main.append(para(inline(b[1]), REF_PPR))
@@ -536,6 +553,18 @@ def build(state, teslim):
             main.append(caption(label, text, keep_next=False))
             main.append(blank())
             figures.append((f"{label} {text.rstrip('.')}", pg("c:" + label), 0, False))
+        elif kind == "figpair":
+            main.append(blank(keep_next=True))
+            tcs = []
+            for cap, path, opts in b[1]:
+                label, text = split_label(cap)
+                cell_opts = opts if "width" in opts else {**opts, "width": PAIR_DEFAULT_W}
+                cell_body = figure(path, cell_opts, media, max_w=PAIR_MAX_W) + caption(label, text, keep_next=False)
+                tcs.append(f'<w:tc><w:tcPr><w:tcW w:w="{PAIR_CELL_W}" w:type="dxa"/></w:tcPr>{cell_body}</w:tc>')
+                figures.append((f"{label} {text.rstrip('.')}", pg("c:" + label), 0, False))
+            row_xml = f'<w:tr><w:trPr><w:cantSplit/><w:jc w:val="center"/></w:trPr>{"".join(tcs)}</w:tr>'
+            main.append(borderless([PAIR_CELL_W, PAIR_CELL_W], row_xml, title="figpair", center=True))
+            main.append(blank())
         elif kind == "table":
             label, text = split_label(b[1])
             main.append(blank(keep_next=True))
@@ -553,6 +582,9 @@ def build(state, teslim):
             main.append(code_tables(key, lines, splits.get(key, [])))
         elif kind == "tree":
             main.append(code_tables("tree", b[1], splits.get("tree", []), colour=False))
+    # Belge tabloyla biterse Word arkasına zorunlu bir paragraf koyar; dolu sayfada boş bir son sayfa açmasın diye 1 pt
+    if main and main[-1].endswith("</w:tbl>"):
+        main.append('<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>')
     if todo_md:
         main.append(heading("BEKLEYENLER (teslimden önce silinecek, docs/report/CEN317_Final_Report_49_taslak.md)", page_break=True, hl=True))
         for b in blocks_of(todo_md):
@@ -567,7 +599,7 @@ def build(state, teslim):
     front.append(para(run("Keywords: ", b=True) + run(meta["keywords"]), SP240))
     front.append(heading("CONTENTS", page_break=True, center=True))
     toc_rows = [(t, pg(k), 0, True) for t, k in FRONT_KEYS] + toc
-    front.append(list_table(("", "Page"), toc_rows))
+    front.append(list_table(("", "Page"), toc_rows, spacing=10))
     front.append(heading("ABBREVIATIONS AND SYMBOLS", page_break=True, center=True))
     front.append(abbrev_table(meta["abbrevs"], meta["symbols"]))
     front.append(heading("LIST OF TABLES", page_break=True, center=True))
