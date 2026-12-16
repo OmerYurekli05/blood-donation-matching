@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { formatCoordinates } from "@/i18n/format";
+import { formatCoordinates, formatNumber } from "@/i18n/format";
 import { useEffect, useMemo, useState } from "react";
 import {
   Circle,
@@ -14,7 +14,12 @@ import L from "leaflet";
 import { Crosshair, MapPin, Navigation, RotateCcw } from "lucide-react";
 import { Button } from "./ui/button";
 import MapZoomControl from "./MapZoomControl";
-import { type Coordinates, DEFAULT_ADANA_CENTER, PRESET_LOCATIONS } from "./location-constants";
+import {
+  type Coordinates,
+  DEFAULT_ADANA_CENTER,
+  LOW_ACCURACY_THRESHOLD_METERS,
+  PRESET_LOCATIONS,
+} from "./location-constants";
 
 export type { Coordinates };
 
@@ -173,6 +178,7 @@ export default function LocationPicker({
   const [draftLng, setDraftLng] = useState<string | null>(null);
   const [isLocating, setIsLocating] = useState<boolean>(false);
   const [locationError, setLocationError] = useState<string | null>(null);
+  const [lowAccuracyMeters, setLowAccuracyMeters] = useState<number | null>(null);
 
   const latDisplay = draftLat ?? (value ? value.latitude.toFixed(6) : "");
   const lngDisplay = draftLng ?? (value ? value.longitude.toFixed(6) : "");
@@ -182,6 +188,7 @@ export default function LocationPicker({
   const handleSelectCoords = (coords: Coordinates) => {
     if (disabled) return;
     setLocationError(null);
+    setLowAccuracyMeters(null);
     setDraftLat(null);
     setDraftLng(null);
     onChange?.(coords);
@@ -216,6 +223,7 @@ export default function LocationPicker({
 
     setIsLocating(true);
     setLocationError(null);
+    setLowAccuracyMeters(null);
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
@@ -224,7 +232,11 @@ export default function LocationPicker({
           latitude: Number(position.coords.latitude.toFixed(6)),
           longitude: Number(position.coords.longitude.toFixed(6)),
         };
+        const accuracy = position.coords.accuracy;
         handleSelectCoords(coords);
+        if (Number.isFinite(accuracy) && accuracy > LOW_ACCURACY_THRESHOLD_METERS) {
+          setLowAccuracyMeters(accuracy);
+        }
       },
       (error) => {
         setIsLocating(false);
@@ -243,6 +255,7 @@ export default function LocationPicker({
     setDraftLat(null);
     setDraftLng(null);
     setLocationError(null);
+    setLowAccuracyMeters(null);
   };
 
   return (
@@ -389,6 +402,18 @@ export default function LocationPicker({
           )}
         </div>
       </div>
+
+      {/* Yaklaşık Konum Uyarısı */}
+      {lowAccuracyMeters !== null && (
+        <div
+          role="alert"
+          className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900"
+        >
+          {t("locationPicker.approximateLocationWarning", {
+            km: formatNumber(lowAccuracyMeters / 1000, { maximumFractionDigits: 1 }),
+          })}
+        </div>
+      )}
 
       {/* Ön Tanımlı Referans Konumları (Demo ve Hızlı Seçim Kolaylığı) */}
       {showPresets && !disabled && (

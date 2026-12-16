@@ -1,6 +1,9 @@
-import { describe, expect, it, vi } from "vitest";
-import React from "react";
+// @vitest-environment jsdom
+
+import { afterEach, describe, expect, it, vi } from "vitest";
+import React, { useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 // Leaflet ve react-leaflet'in Node.js SSR test ortamında (window yokken) mocklanması
 vi.mock("leaflet", () => ({
@@ -41,9 +44,51 @@ vi.mock("react-leaflet", () => ({
 }));
 
 import LocationPicker from "./LocationPicker";
-import { DEFAULT_ADANA_CENTER, PRESET_LOCATIONS } from "./location-constants";
+import {
+  type Coordinates,
+  DEFAULT_ADANA_CENTER,
+  LOW_ACCURACY_THRESHOLD_METERS,
+  PRESET_LOCATIONS,
+} from "./location-constants";
+
+const originalGeolocation = Object.getOwnPropertyDescriptor(navigator, "geolocation");
+
+function mockGeolocation(accuracy: number, latitude = 37.0017, longitude = 35.3289) {
+  Object.defineProperty(navigator, "geolocation", {
+    configurable: true,
+    value: {
+      getCurrentPosition: vi.fn((success: PositionCallback) => {
+        success({
+          coords: { latitude, longitude, accuracy },
+        } as GeolocationPosition);
+      }),
+    },
+  });
+}
+
+function ControlledLocationPicker({ onChange }: { onChange: (coords: Coordinates) => void }) {
+  const [coords, setCoords] = useState<Coordinates | null>(null);
+  return (
+    <LocationPicker
+      value={coords}
+      onChange={(next) => {
+        setCoords(next);
+        onChange(next);
+      }}
+    />
+  );
+}
 
 describe("H1: LocationPicker Konum Seçme Bileşeni (LocationPicker.test.tsx)", () => {
+  afterEach(() => {
+    cleanup();
+    if (originalGeolocation) {
+      Object.defineProperty(navigator, "geolocation", originalGeolocation);
+    } else {
+      Reflect.deleteProperty(navigator, "geolocation");
+    }
+  });
+
   it("Adana merkez varsayılan koordinatları [36.9914, 35.3308] olarak tanımlıdır", () => {
     expect(DEFAULT_ADANA_CENTER).toEqual([36.9914, 35.3308]);
   });
@@ -93,5 +138,38 @@ describe("H1: LocationPicker Konum Seçme Bileşeni (LocationPicker.test.tsx)", 
     expect(html).toContain("disabled");
     // Hızlı konum butonları showPresets=false iken render edilmemeli
     expect(html).not.toContain("Çukurova Balcalı Hastanesi");
+  });
+
+  it("konum doğruluğu eşikten büyükse yaklaşık konum uyarısı gösterir, küçükse göstermez", () => {
+    expect(LOW_ACCURACY_THRESHOLD_METERS).toBe(1_000);
+    const onChange = vi.fn();
+
+    mockGeolocation(5_000);
+    render(<ControlledLocationPicker onChange={onChange} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Konumumu Bul" }));
+
+    expect(onChange).toHaveBeenCalledWith({ latitude: 37.0017, longitude: 35.3289 });
+    expect(screen.getByRole("alert").textContent).toContain(
+      "Bulunan konum yaklaşık (± 5 km). Lütfen haritada işareti doğru yere taşıyın.",
+    );
+
+    // Temizlenince uyarı kalkar
+    fireEvent.click(screen.getByRole("button", { name: "Sıfırla" }));
+    expect(screen.queryByRole("alert")).toBeNull();
+
+    // Tekrar düşük doğrulukta uyarı görünür, yeni nokta seçilince kalkar
+    fireEvent.click(screen.getByRole("button", { name: "Konumumu Bul" }));
+    expect(screen.getByRole("alert")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Çukurova Balcalı Hastanesi" }));
+    expect(screen.queryByRole("alert")).toBeNull();
+
+    // Yüksek doğrulukta (20 m) konum seçilir ama uyarı görünmez
+    onChange.mockClear();
+    mockGeolocation(20, 37.01, 35.33);
+    fireEvent.click(screen.getByRole("button", { name: "Konumumu Bul" }));
+
+    expect(onChange).toHaveBeenCalledWith({ latitude: 37.01, longitude: 35.33 });
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });

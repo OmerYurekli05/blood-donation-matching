@@ -8,7 +8,7 @@ import type { Prisma } from "../generated/prisma/client.ts";
 import { prisma } from "../lib/prisma.ts";
 import { HttpError } from "../utils/http-error.ts";
 import { toUserDto } from "./auth.ts";
-import { matchDonorToOpenRequests } from "./rematch.ts";
+import { startDonorRematch } from "./rematch.ts";
 
 // "YYYY-MM-DD" ⇄ Date. @db.Date sütunları UTC gece yarısı olarak okunur.
 const toDate = (value: string | null) => (value ? new Date(value) : null);
@@ -84,7 +84,7 @@ export async function updateMyProfile(
     (input.longitude !== undefined && input.longitude !== existing.donor.longitude);
 
   if (locationChanged) {
-    await matchDonorToOpenRequests(userId);
+    await startDonorRematch(userId);
   }
 
   return { user: toUserDto(updated) };
@@ -104,7 +104,7 @@ export async function setAvailability(userId: string, isAvailable: boolean): Pro
   });
 
   if (isAvailable) {
-    await matchDonorToOpenRequests(userId);
+    await startDonorRematch(userId);
   }
 
   return { user: toUserDto(updated) };

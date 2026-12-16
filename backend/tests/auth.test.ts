@@ -7,7 +7,7 @@ import { createApp } from "../src/app.ts";
 import { prisma } from "../src/lib/prisma.ts";
 import { signToken, verifyToken } from "../src/utils/jwt.ts";
 import { sendEmergencyRequestEmail } from "../src/services/email.ts";
-import { matchDonorToOpenRequests } from "../src/services/rematch.ts";
+import { matchDonorToOpenRequests, waitForPendingNotifications } from "../src/services/rematch.ts";
 
 vi.mock("../src/services/email.ts", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../src/services/email.ts")>()),
@@ -93,6 +93,7 @@ describe("POST /api/auth/register", () => {
     expect(res.status).toBe(201);
     const { user } = (await res.json()) as AuthResponse;
     await matchDonorToOpenRequests(user.id);
+    await waitForPendingNotifications();
 
     const matches = await prisma.match.findMany({ where: { donorId: user.id } });
     expect(matches).toMatchObject([

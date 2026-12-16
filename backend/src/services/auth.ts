@@ -6,7 +6,7 @@ import type { Donor, User } from "../generated/prisma/client.ts";
 import { HttpError } from "../utils/http-error.ts";
 import { signToken } from "../utils/jwt.ts";
 
-import { matchDonorToOpenRequests } from "./rematch.ts";
+import { startDonorRematch } from "./rematch.ts";
 
 const BCRYPT_ROUNDS = 10;
 
@@ -67,7 +67,7 @@ export async function register(input: RegisterInput): Promise<AuthResponse> {
       include: { donor: true },
     });
     if (user.donor) {
-      await matchDonorToOpenRequests(user.id);
+      await startDonorRematch(user.id);
     }
     return { token: signToken(user), user: toUserDto(user) };
   } catch (err) {

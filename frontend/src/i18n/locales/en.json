@@ -104,6 +104,10 @@
     "description": "You do not have permission to view this page.",
     "home": "Back to Home"
   },
+  "errorBoundary": {
+    "title": "Something went wrong.",
+    "reload": "Reload page"
+  },
   "myRequests": {
     "title": "My Requests",
     "loading": "Loading your requests...",
@@ -276,7 +280,8 @@
     "longitudeError": "Longitude must be a valid number between -180 and +180.",
     "unsupported": "Your browser does not support geolocation.",
     "permissionDenied": "Location permission denied. Please select a location manually.",
-    "locationUnavailable": "Unable to find your current location. Please select a location manually."
+    "locationUnavailable": "Unable to find your current location. Please select a location manually.",
+    "approximateLocationWarning": "Detected location is approximate (± {{km}} km). Please move the pin to the exact location on the map."
   },
   "requestDetail": {
     "missingId": "Request ID not found.",

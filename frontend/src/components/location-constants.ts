@@ -6,6 +6,9 @@ export interface Coordinates {
 // Proje kapsamındaki referans Adana merkez noktası (CLAUDE.md & docs/GOREV_DAGILIMI.md)
 export const DEFAULT_ADANA_CENTER: [number, number] = [36.9914, 35.3308];
 
+// Tarayıcı konum doğruluğu bu eşikten (metre) büyükse yaklaşık konum uyarısı gösterilir.
+export const LOW_ACCURACY_THRESHOLD_METERS = 1_000;
+
 // Kolay test ve demo için Adana ve çevresi önemli sağlık / merkez konumları
 export const PRESET_LOCATIONS: { name: string; coords: Coordinates }[] = [
   {
