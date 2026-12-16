@@ -323,8 +323,8 @@ L.team = (s, sl) => {
   const t = [
     [
       "omer",
-      "Coordination and backend",
-      "Reviews and Git, final report; login and roles, admin panel, Docker, deployment",
+      "Backend and coordination",
+      "Server, REST API and database; login and roles, admin panel, Docker, deployment; reviews, Git, final report",
     ],
     [
       "eda",
@@ -964,7 +964,7 @@ L.demo = (s, sl) => {
       { text: "Barış: first donor", options: { breakLine: true } },
       { text: " ", options: { breakLine: true } },
       { text: "Backup", options: { fontFace: BOLD, fontSize: 17, color: RED, breakLine: true } },
-      { text: "Screenshots on slides 18–20", options: {} },
+      { text: "Screenshots on slides 19–21", options: {} },
     ],
     { x: 8.7, y: 1.95, w: 3.8, h: 4.0, fontSize: 15, valign: "top", paraSpaceAfter: 4 },
   );
@@ -1047,8 +1047,8 @@ L.results = (s, sl) => {
     italic: true,
   });
   const nums = [
-    ["485", "automated tests, all pass"],
-    ["41", "test files: shared, backend, frontend"],
+    ["490", "automated tests, all pass"],
+    ["43", "test files: shared, backend, frontend"],
     ["0", "type check and lint errors"],
     ["3", "roles · 2 languages · 1 command to run"],
   ];

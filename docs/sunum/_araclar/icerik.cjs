@@ -67,6 +67,16 @@ const slides = [
     tr: "Bu bizim mimarimiz. Kullanıcılar bir React web uygulaması kullanıyor. Uygulama, REST API üzerinden Node.js ve Express sunucumuzla konuşuyor. Veriler PostgreSQL'de tutuluyor. İki dış servis önemli: OSRM bize yol mesafesini veriyor, bir SMTP sunucusu da e-postaları gönderiyor. Her şey tek bir Docker komutuyla başlıyor. Şimdi Eda eşleştirmeyi anlatacak.",
   },
 
+  {
+    id: "admin",
+    who: "omer",
+    time: "0:35",
+    title: "Admin panel and deployment",
+    do: "Soldaki özet kartlarını göster; sağda tek komut ve yayın adresini oku.",
+    en: `Thank you, Deniz and Barış. The admin panel shows the state of the system: donors, open requests, the acceptance rate and the e-mail delivery rate. The admin can also list users and requests and delete a fake request. The whole system starts with one Docker Compose command, and the online version is ready for deployment. ${DEPLOY_URL ? "You can open it at " + DEPLOY_URL + "." : "[Yayın adresi hazır olunca buraya bir cümle eklenecek.]"}`,
+    tr: `Teşekkürler Deniz ve Barış. Admin paneli sistemin durumunu gösteriyor: bağışçılar, açık talepler, kabul oranı ve e-posta teslim oranı. Yönetici kullanıcıları ve talepleri listeleyebilir, sahte bir talebi silebilir. Bütün sistem tek bir Docker Compose komutuyla başlıyor ve internet sürümü yayına hazır. ${DEPLOY_URL ? "Şu adresten açabilirsiniz: " + DEPLOY_URL + "." : "[Yayın adresi hazır olunca buraya bir cümle eklenecek.]"}`,
+  },
+
   // ---------- 02 EDA: eşleştirme ----------
   {
     id: "div-eda",
@@ -217,28 +227,19 @@ const slides = [
     tr: "[Deniz] Talep eden olarak giriş yaptım. Talep oluşturuyorum: A Rh pozitif, iki ünite, kritik, Balcalı Hastanesi. ... Sonuç burada: daire, sıralı bağışçılar ve mesafeleri. [Barış] Başka bir tarayıcıda ilk sıradaki bağışçıyım. Yeni talep panelimde. 'Bağış yapabilirim'e tıklıyorum ve onaylıyorum. [Deniz] Talep edenin sayfasına dönünce bağışçı artık yeşil. Yol rotasını ve telefon numarasını görüyoruz.",
   },
 
-  // ---------- 05 ÖMER: kapanış ----------
-  {
-    id: "admin",
-    who: "omer",
-    time: "0:35",
-    title: "Admin panel and deployment",
-    do: "Soldaki özet kartlarını göster; sağda tek komut ve yayın adresini oku.",
-    en: `Thank you, Deniz and Barış. The admin panel shows the state of the system: donors, open requests, the acceptance rate and the e-mail delivery rate. The admin can also list users and requests and delete a fake request. The whole system starts with one Docker Compose command, and the online version is ready for deployment. ${DEPLOY_URL ? "You can open it at " + DEPLOY_URL + "." : "[Yayın adresi hazır olunca buraya bir cümle eklenecek.]"}`,
-    tr: `Teşekkürler Deniz ve Barış. Admin paneli sistemin durumunu gösteriyor: bağışçılar, açık talepler, kabul oranı ve e-posta teslim oranı. Yönetici kullanıcıları ve talepleri listeleyebilir, sahte bir talebi silebilir. Bütün sistem tek bir Docker Compose komutuyla başlıyor ve internet sürümü yayına hazır. ${DEPLOY_URL ? "Şu adresten açabilirsiniz: " + DEPLOY_URL + "." : "[Yayın adresi hazır olunca buraya bir cümle eklenecek.]"}`,
-  },
+  // ---------- 05 BARIŞ: kapanış ----------
   {
     id: "results",
-    who: "omer",
+    who: "baris",
     time: "0:30",
     title: "Results",
     do: "Önce soldaki üç onay işaretini, sonra sağdaki sayıları oku.",
-    en: "To sum up the results: all three mandatory requirements are met. We have 485 automated tests, and all of them pass. Type checks and code style checks show no errors. And our experiment showed that road distance changes the ranking.",
-    tr: "Sonuçları özetlersek: üç zorunlu gereksinimin hepsi karşılandı. 485 otomatik testimiz var ve hepsi geçiyor. Tip kontrolü ve kod stili kontrolleri hiç hata göstermiyor. Deneyimiz de yol mesafesinin sıralamayı değiştirdiğini gösterdi.",
+    en: "To sum up the results: all three mandatory requirements are met. We have 490 automated tests, and all of them pass. Type checks and code style checks show no errors. And our experiment showed that road distance changes the ranking.",
+    tr: "Sonuçları özetlersek: üç zorunlu gereksinimin hepsi karşılandı. 490 otomatik testimiz var ve hepsi geçiyor. Tip kontrolü ve kod stili kontrolleri hiç hata göstermiyor. Deneyimiz de yol mesafesinin sıralamayı değiştirdiğini gösterdi.",
   },
   {
     id: "future",
-    who: "omer",
+    who: "baris",
     time: "0:40",
     title: "Limitations and next steps",
     do: "Önce sol sütunu (sınırlar), sonra sağ sütunu (sonraki adımlar) oku.",
@@ -247,7 +248,7 @@ const slides = [
   },
   {
     id: "thanks",
-    who: "omer",
+    who: "baris",
     time: "0:15",
     title: "Thank you",
     do: "Dördünüz öne çıkın. Soruyu dinleyin; Ömer soruyu ilgili kişiye yönlendirir.",
