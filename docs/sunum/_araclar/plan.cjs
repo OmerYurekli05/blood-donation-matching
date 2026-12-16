@@ -193,7 +193,7 @@ const roles = [
   [
     "baris",
     "Bildirim ve cevaplar (14–17), demoda bağışçı, kapanış (23–25)",
-    "Eşleşme durumları, e-posta ve tek tıkla cevap, onay adımı, gizlilik, talep edene e-posta, bağış kaydı; sonuçlar (485 test), sınırlar ve gelecek planı, teşekkür ve soru–cevaba geçiş.",
+    "Eşleşme durumları, e-posta ve tek tıkla cevap, onay adımı, gizlilik, talep edene e-posta, bağış kaydı; sonuçlar (490 test), sınırlar ve gelecek planı, teşekkür ve soru–cevaba geçiş.",
     [
       "Demoda bağışçı tarayıcısını kullan; provada 1. sıraya çıkan bağışçının hesabıyla önceden giriş yap.",
       "Onay adımının nedenini (e-posta güvenlik programları bağlantıları kendiliğinden açar) kısaca anlatabilecek ol.",

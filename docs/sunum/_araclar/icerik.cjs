@@ -234,8 +234,8 @@ const slides = [
     time: "0:30",
     title: "Results",
     do: "Önce soldaki üç onay işaretini, sonra sağdaki sayıları oku.",
-    en: "To sum up the results: all three mandatory requirements are met. We have 485 automated tests, and all of them pass. Type checks and code style checks show no errors. And our experiment showed that road distance changes the ranking.",
-    tr: "Sonuçları özetlersek: üç zorunlu gereksinimin hepsi karşılandı. 485 otomatik testimiz var ve hepsi geçiyor. Tip kontrolü ve kod stili kontrolleri hiç hata göstermiyor. Deneyimiz de yol mesafesinin sıralamayı değiştirdiğini gösterdi.",
+    en: "To sum up the results: all three mandatory requirements are met. We have 490 automated tests, and all of them pass. Type checks and code style checks show no errors. And our experiment showed that road distance changes the ranking.",
+    tr: "Sonuçları özetlersek: üç zorunlu gereksinimin hepsi karşılandı. 490 otomatik testimiz var ve hepsi geçiyor. Tip kontrolü ve kod stili kontrolleri hiç hata göstermiyor. Deneyimiz de yol mesafesinin sıralamayı değiştirdiğini gösterdi.",
   },
   {
     id: "future",

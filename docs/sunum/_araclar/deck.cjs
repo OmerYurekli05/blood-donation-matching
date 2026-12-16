@@ -1047,8 +1047,8 @@ L.results = (s, sl) => {
     italic: true,
   });
   const nums = [
-    ["485", "automated tests, all pass"],
-    ["41", "test files: shared, backend, frontend"],
+    ["490", "automated tests, all pass"],
+    ["43", "test files: shared, backend, frontend"],
     ["0", "type check and lint errors"],
     ["3", "roles · 2 languages · 1 command to run"],
   ];
