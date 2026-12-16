@@ -172,19 +172,19 @@ children.push(h1("3. Kim ne sunuyor, ne yapmalı"));
 const roles = [
   [
     "omer",
-    "Açılış (1–3, 5–6) ve admin–yayına alma (22)",
-    "Sorun, çözüm, ekip ve çalışma düzeni, sistem mimarisi (backend, veritabanı, API); admin paneli, Docker ve yayına alma; soru–cevabı yönetme.",
+    "Açılış, mimari, admin ve yayına alma (1–7)",
+    "Sorun, çözüm, zorunlu gereksinimler, ekip ve çalışma düzeni, sistem mimarisi (sunucu, API, veritabanı); admin paneli, Docker ve yayına alma; soru–cevabı yönetme.",
     [
       "Sunum bilgisayarını, slaytın PDF yedeğini ve USB'yi getir.",
       "Demo için sistem çalışır halde olsun (yerelde Docker Compose ya da yayındaki adres) ve seed verisi yüklü olsun.",
-      "Yayın adresi hazır olunca slayt 22'ye ve 8. sorunun cevabına eklenecek.",
+      "Yayın adresi hazır olunca slayt 7'ye ve 8. sorunun cevabına eklenecek.",
       'Soru–cevapta soruyu dinle ve ilgili kişiye yönlendir ("Eda can answer this.").',
     ],
   ],
   [
     "eda",
-    "Eşleştirme ve mesafe (7–12) + sınırlar ve sonraki adımlar (24)",
-    "Uyumluluk matrisi, uygunluk kuralları ve yarıçap, puan ve OSRM, örnek çalışma, mesafe deneyi; sistemin sınırları ve gelecek planı.",
+    "Eşleştirme ve mesafe (8–13)",
+    "Uyumluluk matrisi, uygunluk kuralları ve yarıçap, puan ve OSRM, örnek çalışma, mesafe deneyi.",
     [
       "Sayıları iyi öğren: 0.60 / 0.25 / 0.15, K = 3 × ünite, 5 → 10 → 25 → 50 km, 1,57 kat, 8/8, 2/8, 140 ms.",
       '"Ağırlıkları nasıl seçtiniz?" ve "50 km\'de kimse yoksa?" sorularına hazır ol.',
@@ -192,8 +192,8 @@ const roles = [
   ],
   [
     "baris",
-    "Zorunlu gereksinimler (4), bildirim ve cevaplar (13–16), sonuçlar (23) + demoda bağışçı",
-    "Hocanın üç zorunlu gereksinimi ve kimin anlatacağı; eşleşme durumları, e-posta ve tek tıkla cevap, onay adımı, gizlilik, talep edene e-posta, bağış kaydı; sonuçlar (485 test).",
+    "Bildirim ve cevaplar (14–17), demoda bağışçı, kapanış (23–25)",
+    "Eşleşme durumları, e-posta ve tek tıkla cevap, onay adımı, gizlilik, talep edene e-posta, bağış kaydı; sonuçlar (485 test), sınırlar ve gelecek planı, teşekkür ve soru–cevaba geçiş.",
     [
       "Demoda bağışçı tarayıcısını kullan; provada 1. sıraya çıkan bağışçının hesabıyla önceden giriş yap.",
       "Onay adımının nedenini (e-posta güvenlik programları bağlantıları kendiliğinden açar) kısaca anlatabilecek ol.",
@@ -201,11 +201,11 @@ const roles = [
   ],
   [
     "deniz",
-    "Arayüz ve canlı demo (17–21) + kapanış (25)",
-    "Kayıt ve talep formu, sonuç haritası, bağışçı paneli, İngilizce arayüz, mobil; canlı demoyu yönetme; teşekkür ve soru–cevaba geçiş.",
+    "Arayüz ve canlı demo (18–22)",
+    "Kayıt ve talep formu, sonuç haritası, bağışçı paneli, İngilizce arayüz, mobil; canlı demoyu yönetme.",
     [
       "Demoda talep eden tarayıcısını kullan; formu önceden bir kez dene.",
-      'Demo bozulursa "We have screenshots of the same flow" deyip 18–20. slaytlara dön.',
+      'Demo bozulursa "We have screenshots of the same flow" deyip 19–21. slaytlara dön.',
     ],
   ],
 ];
@@ -252,7 +252,7 @@ children.push(h1("5. Demo planı"));
   "Yeni talepte 1. sıraya çıkan bağışçı değişebilir. Provada hangi bağışçının 1. çıktığına bakın; Barış o hesapla giriş yapsın.",
   "İnternet ya da OSRM cevap vermezse sistem kuş uçuşu mesafeye döner ve rota çizilmez. Bu normaldir; Eda'nın anlattığı yedek davranıştır, söylenip devam edilir.",
   "Yayındaki sürümde e-postalar günlüğe yazılır; bu yüzden demoda cevap bağışçı panelinden verilir (e-postadaki bağlantı değil).",
-  "Demo hiç açılmazsa 18–20. slaytlardaki ekran görüntüleriyle aynı akış anlatılır. Önceden 1–2 dakikalık bir ekran kaydı almak iyi bir yedek olur.",
+  "Demo hiç açılmazsa 19–21. slaytlardaki ekran görüntüleriyle aynı akış anlatılır. Önceden 1–2 dakikalık bir ekran kaydı almak iyi bir yedek olur.",
 ].forEach((x) => children.push(bullet(x)));
 
 children.push(h1("6. Olası sorular ve cevaplar"));
@@ -275,7 +275,7 @@ children.push(h1("7. Hazırlık kontrol listesi"));
   'Final raporu PDF olarak 18 Aralık 23.59\'dan önce gönderildi (konu: "49. Takım").',
   DEPLOY_URL
     ? `Yayın adresi slaytta ve cevaplarda: ${DEPLOY_URL}`
-    : "Yayın adresi hazır olunca: slayt 22, konuşma metni (slayt 22) ve 8. soru güncellenecek.",
+    : "Yayın adresi hazır olunca: slayt 7, konuşma metni (slayt 7) ve 8. soru güncellenecek.",
   "Slaytların PDF yedeği sunum bilgisayarında ve USB'de.",
   "En az bir tam prova yapıldı; süre 14 dakika civarında.",
   "Demo bilgisayarında sistem çalışıyor, iki hesap giriş yapmış, yedek ekran kaydı hazır.",

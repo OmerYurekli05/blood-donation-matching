@@ -323,8 +323,8 @@ L.team = (s, sl) => {
   const t = [
     [
       "omer",
-      "Coordination and backend",
-      "Reviews and Git, final report; login and roles, admin panel, Docker, deployment",
+      "Backend and coordination",
+      "Server, REST API and database; login and roles, admin panel, Docker, deployment; reviews, Git, final report",
     ],
     [
       "eda",

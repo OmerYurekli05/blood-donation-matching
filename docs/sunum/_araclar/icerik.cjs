@@ -41,7 +41,7 @@ const slides = [
   },
   {
     id: "requirements",
-    who: "baris",
+    who: "omer",
     time: "0:30",
     title: "What we were asked to build",
     do: "Her kartta gereksinimi oku, sonra altında kimin anlatacağını göster. Bu slayt sunumun yol haritası.",
@@ -65,6 +65,16 @@ const slides = [
     do: "Şekilde yukarıdan aşağı in: kullanıcılar → arayüz → sunucu → veritabanı ve dış servisler. Sonunda Eda'ya dön.",
     en: "This is our architecture. Users work with a React web application. It talks to our Node.js and Express server through a REST API. Data is stored in PostgreSQL. Two external services are important: OSRM gives us the road distance, and an SMTP server sends the e-mails. Everything starts with one Docker command. Now Eda will explain the matching.",
     tr: "Bu bizim mimarimiz. Kullanıcılar bir React web uygulaması kullanıyor. Uygulama, REST API üzerinden Node.js ve Express sunucumuzla konuşuyor. Veriler PostgreSQL'de tutuluyor. İki dış servis önemli: OSRM bize yol mesafesini veriyor, bir SMTP sunucusu da e-postaları gönderiyor. Her şey tek bir Docker komutuyla başlıyor. Şimdi Eda eşleştirmeyi anlatacak.",
+  },
+
+  {
+    id: "admin",
+    who: "omer",
+    time: "0:35",
+    title: "Admin panel and deployment",
+    do: "Soldaki özet kartlarını göster; sağda tek komut ve yayın adresini oku.",
+    en: `Thank you, Deniz and Barış. The admin panel shows the state of the system: donors, open requests, the acceptance rate and the e-mail delivery rate. The admin can also list users and requests and delete a fake request. The whole system starts with one Docker Compose command, and the online version is ready for deployment. ${DEPLOY_URL ? "You can open it at " + DEPLOY_URL + "." : "[Yayın adresi hazır olunca buraya bir cümle eklenecek.]"}`,
+    tr: `Teşekkürler Deniz ve Barış. Admin paneli sistemin durumunu gösteriyor: bağışçılar, açık talepler, kabul oranı ve e-posta teslim oranı. Yönetici kullanıcıları ve talepleri listeleyebilir, sahte bir talebi silebilir. Bütün sistem tek bir Docker Compose komutuyla başlıyor ve internet sürümü yayına hazır. ${DEPLOY_URL ? "Şu adresten açabilirsiniz: " + DEPLOY_URL + "." : "[Yayın adresi hazır olunca buraya bir cümle eklenecek.]"}`,
   },
 
   // ---------- 02 EDA: eşleştirme ----------
@@ -217,16 +227,7 @@ const slides = [
     tr: "[Deniz] Talep eden olarak giriş yaptım. Talep oluşturuyorum: A Rh pozitif, iki ünite, kritik, Balcalı Hastanesi. ... Sonuç burada: daire, sıralı bağışçılar ve mesafeleri. [Barış] Başka bir tarayıcıda ilk sıradaki bağışçıyım. Yeni talep panelimde. 'Bağış yapabilirim'e tıklıyorum ve onaylıyorum. [Deniz] Talep edenin sayfasına dönünce bağışçı artık yeşil. Yol rotasını ve telefon numarasını görüyoruz.",
   },
 
-  // ---------- 05 ÖMER: kapanış ----------
-  {
-    id: "admin",
-    who: "omer",
-    time: "0:35",
-    title: "Admin panel and deployment",
-    do: "Soldaki özet kartlarını göster; sağda tek komut ve yayın adresini oku.",
-    en: `Thank you, Deniz and Barış. The admin panel shows the state of the system: donors, open requests, the acceptance rate and the e-mail delivery rate. The admin can also list users and requests and delete a fake request. The whole system starts with one Docker Compose command, and the online version is ready for deployment. ${DEPLOY_URL ? "You can open it at " + DEPLOY_URL + "." : "[Yayın adresi hazır olunca buraya bir cümle eklenecek.]"}`,
-    tr: `Teşekkürler Deniz ve Barış. Admin paneli sistemin durumunu gösteriyor: bağışçılar, açık talepler, kabul oranı ve e-posta teslim oranı. Yönetici kullanıcıları ve talepleri listeleyebilir, sahte bir talebi silebilir. Bütün sistem tek bir Docker Compose komutuyla başlıyor ve internet sürümü yayına hazır. ${DEPLOY_URL ? "Şu adresten açabilirsiniz: " + DEPLOY_URL + "." : "[Yayın adresi hazır olunca buraya bir cümle eklenecek.]"}`,
-  },
+  // ---------- 05 BARIŞ: kapanış ----------
   {
     id: "results",
     who: "baris",
@@ -238,7 +239,7 @@ const slides = [
   },
   {
     id: "future",
-    who: "eda",
+    who: "baris",
     time: "0:40",
     title: "Limitations and next steps",
     do: "Önce sol sütunu (sınırlar), sonra sağ sütunu (sonraki adımlar) oku.",
@@ -247,7 +248,7 @@ const slides = [
   },
   {
     id: "thanks",
-    who: "deniz",
+    who: "baris",
     time: "0:15",
     title: "Thank you",
     do: "Dördünüz öne çıkın. Soruyu dinleyin; Ömer soruyu ilgili kişiye yönlendirir.",
