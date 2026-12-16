@@ -37,7 +37,7 @@ Patients who need blood urgently depend on suitable donors being reached quickly
 
 The system is a TypeScript monorepo with a React and Vite frontend, an Express REST API and a PostgreSQL database accessed through the Prisma ORM. Donors, requesters and administrators sign in with JSON Web Tokens and see role-specific pages. When a requester creates a request, a matching engine selects available donors with an ABO/Rh red-cell compatibility matrix and eligibility rules, computes great-circle distances with the Haversine formula and widens the search radius step by step (5, 10, 25 and 50 km) until three donors per requested unit are found. The candidates are ranked by a weighted score of distance, exact blood group and past response rate. For the five best-ranked candidates, road distance and driving time are obtained from the Open Source Routing Machine (OSRM) and the scores are recomputed, with the Haversine value as a fallback. The best donors receive an e-mail with signed links to accept or decline; a donor's phone number and exact location are released to the requester only after the donor accepts.
 
-The final version covers the full flow from registration to donation: registration with role selection, phone validation and consent; request creation and management; a result map with the ranked donor list and the road route of donors who accept; automatic e-mails to donors and requesters; acceptance or refusal from the e-mail or the donor dashboard; recording of donations; expiry of requests after 48 hours; rate limiting; an admin panel; and a Turkish and English interface. The whole system can be started with a single Docker Compose command. In a distance experiment with 8 hospitals and 20 donor locations in Adana, road distances were on average 1.57 times the straight-line distances, and for every hospital the order of the five nearest donors changed when road distance was used. All 485 automated tests pass.
+The final version covers the full flow from registration to donation: registration with role selection, phone validation and consent; request creation and management; a result map with the ranked donor list and the road route of donors who accept; automatic e-mails to donors and requesters; acceptance or refusal from the e-mail or the donor dashboard; recording of donations; expiry of requests after 48 hours; rate limiting; an admin panel; and a Turkish and English interface. The whole system can be started with a single Docker Compose command. In a distance experiment with 8 hospitals and 20 donor locations in Adana, road distances were on average 1.57 times the straight-line distances, and for every hospital the order of the five nearest donors changed when road distance was used. All 490 automated tests pass.
 
 %% KEYWORDS: Blood donation, Donor matching, Blood type compatibility, Road distance, Web application
 
@@ -397,15 +397,15 @@ On average the road distance was 1.57 times the straight-line distance (median 1
 
 ### 4.6.4. Test results
 
-All 485 automated tests in 41 test files pass (Table 4.4, Figure 4.14). Type checking, linting and formatting checks report no errors.
+All 490 automated tests in 43 test files pass (Table 4.4, Figure 4.14). Type checking, linting and formatting checks report no errors.
 
 !table[Table 4.4. Automated test results.]{3800,1700,1700,1862}
 | Package | Test files | Tests | Result |
 | --- | --- | --- | --- |
 | shared (validation schemas) | 1 | 36 | Passed |
-| backend (matching, OSRM, e-mail, API) | 22 | 322 | Passed |
-| frontend (pages, components, languages) | 18 | 127 | Passed |
-| Total | 41 | 485 | Passed |
+| backend (matching, OSRM, e-mail, API) | 22 | 323 | Passed |
+| frontend (pages, components, languages) | 20 | 131 | Passed |
+| Total | 43 | 490 | Passed |
 
 !fig[Figure 4.14. Output of the automated test suite (Node.js warnings and Vitest hints omitted).](sekiller/final/f_tests.png){width=12}
 
@@ -417,7 +417,7 @@ Some limitations remain in the final version. On a local installation e-mails go
 
 ## 5.1. Summary
 
-The project produced a working web platform that matches emergency blood requests with compatible volunteer donors near the hospital and notifies them automatically. All three mandatory requirements are met: distances are calculated with the OSRM routing API on top of a Haversine pre-filter, matching follows the red-cell compatibility matrix with an expanding search radius, and the selected donors are notified by e-mail and can answer with one click. Compared with the interim version, the system now supports three roles with authentication, ranks donors by a weighted score with eligibility rules, matches new donors to open requests, protects donors' personal data until they accept, informs the requester, records donations, manages the life cycle of requests, offers an admin panel and is available in Turkish and English. The distance experiment showed that road distance is on average about 1.6 times the straight-line distance and changes the order of the nearest donors for every tested hospital, which justifies the use of a routing service. All 485 automated tests pass.
+The project produced a working web platform that matches emergency blood requests with compatible volunteer donors near the hospital and notifies them automatically. All three mandatory requirements are met: distances are calculated with the OSRM routing API on top of a Haversine pre-filter, matching follows the red-cell compatibility matrix with an expanding search radius, and the selected donors are notified by e-mail and can answer with one click. Compared with the interim version, the system now supports three roles with authentication, ranks donors by a weighted score with eligibility rules, matches new donors to open requests, protects donors' personal data until they accept, informs the requester, records donations, manages the life cycle of requests, offers an admin panel and is available in Turkish and English. The distance experiment showed that road distance is on average about 1.6 times the straight-line distance and changes the order of the nearest donors for every tested hospital, which justifies the use of a routing service. All 490 automated tests pass.
 
 Table 5.1 shows what happened to each improvement that was planned in the interim report.
 
@@ -555,6 +555,6 @@ blood-donation-matching/
 
 ## BEKLEYENLER (1 Aralık 2026: tamamlandı)
 
-Kod 1 Aralık'ta bitti; bütün yer tutucular dolduruldu (testler 485, M9, X2, M7, H5, N8, M8, F14, F9, N2, #127, I18N). Rapora girmeyen tek iş X3'ün canlı yayını: kodu ve rehberi hazır, sunumdan önce yapılacak; 3.9 ve Tablo 5.1 buna göre yazıldı ("live deployment before the final presentation"). Canlı adres eklenirse 3.9'a bir cümle yazılır. Teslim dosyası `python docs/report/_araclar/build_final.py --teslim` ile üretilir (bu liste docx'e girmez).
+Kod 1 Aralık'ta bitti; bütün yer tutucular dolduruldu (testler 490, M9, X2, M7, H5, N8, M8, F14, F9, N2, #127, I18N). Rapora girmeyen tek iş X3'ün canlı yayını: kodu ve rehberi hazır, sunumdan önce yapılacak; 3.9 ve Tablo 5.1 buna göre yazıldı ("live deployment before the final presentation"). Canlı adres eklenirse 3.9'a bir cümle yazılır. Teslim dosyası `python docs/report/_araclar/build_final.py --teslim` ile üretilir (bu liste docx'e girmez).
 
 2 Aralık: #133 arayüz yenilemesi, şekiller yeniden çekildi (#134).
