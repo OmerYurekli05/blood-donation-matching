@@ -104,6 +104,10 @@
     "description": "Bu sayfayı görüntülemek için yetkiniz yok.",
     "home": "Ana Sayfaya Dön"
   },
+  "errorBoundary": {
+    "title": "Beklenmeyen bir hata oluştu.",
+    "reload": "Sayfayı yenile"
+  },
   "myRequests": {
     "title": "Taleplerim",
     "loading": "Talepleriniz yükleniyor...",
@@ -276,7 +280,8 @@
     "longitudeError": "Boylam değeri -180 ile +180 arasında geçerli bir sayı olmalıdır.",
     "unsupported": "Tarayıcınız konum servisini desteklemiyor.",
     "permissionDenied": "Konum izni verilmedi. Lütfen haritadan elle seçin.",
-    "locationUnavailable": "Mevcut konum alınamadı. Lütfen haritadan elle seçin."
+    "locationUnavailable": "Mevcut konum alınamadı. Lütfen haritadan elle seçin.",
+    "approximateLocationWarning": "Bulunan konum yaklaşık (± {{km}} km). Lütfen haritada işareti doğru yere taşıyın."
   },
   "requestDetail": {
     "missingId": "Talep kimliği bulunamadı.",

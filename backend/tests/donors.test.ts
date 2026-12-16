@@ -6,6 +6,7 @@ import { createApp } from "../src/app.ts";
 import { prisma } from "../src/lib/prisma.ts";
 import { sendEmergencyRequestEmail } from "../src/services/email.ts";
 import { getRoadDistances } from "../src/services/matching/osrm.ts";
+import { waitForPendingNotifications } from "../src/services/rematch.ts";
 import { signToken } from "../src/utils/jwt.ts";
 
 vi.mock("../src/services/email.ts", async (importOriginal) => {
@@ -131,6 +132,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  await waitForPendingNotifications();
   if (createdRequestIds.length > 0) {
     await prisma.bloodRequest.deleteMany({ where: { id: { in: createdRequestIds } } });
   }
@@ -386,6 +388,61 @@ describe("PATCH /api/donors/me/availability", () => {
 
     const reqWhileOn = await postBloodRequest();
     expect(reqWhileOn.matchCount).toBe(1);
+  });
+
+  it("e-posta gönderimi beklerken PATCH availability yanıtını geciktirmez ve eşleşmeyi hemen yazar", async () => {
+    await waitForPendingNotifications();
+
+    const offRes = await patchAvailability({ isAvailable: false });
+    expect(offRes.status).toBe(200);
+
+    const openRequest = await postBloodRequest();
+    expect(openRequest.matchCount).toBe(0);
+
+    let releaseEmail!: () => void;
+    const pendingEmail = new Promise<void>((resolve) => {
+      releaseEmail = resolve;
+    });
+
+    const originalMock = vi.mocked(sendEmergencyRequestEmail).getMockImplementation();
+    vi.mocked(sendEmergencyRequestEmail).mockClear();
+    vi.mocked(sendEmergencyRequestEmail).mockImplementation(async (payload) => {
+      await pendingEmail;
+      return {
+        messageId: "delayed",
+        previewUrl: false,
+        accepted: [payload.to],
+        rejected: [],
+      };
+    });
+
+    try {
+      const startedAt = Date.now();
+      const onRes = await patchAvailability({ isAvailable: true });
+      const elapsedMs = Date.now() - startedAt;
+
+      expect(onRes.status).toBe(200);
+      expect(elapsedMs).toBeLessThan(3_000);
+
+      const matchCount = await prisma.match.count({
+        where: { requestId: openRequest.id, donorId: donorUserId },
+      });
+      expect(matchCount).toBe(1);
+
+      releaseEmail();
+      await waitForPendingNotifications();
+      expect(sendEmergencyRequestEmail).toHaveBeenCalledTimes(1);
+      expect(sendEmergencyRequestEmail).toHaveBeenCalledWith(
+        expect.objectContaining({ requestId: openRequest.id }),
+        expect.anything(),
+      );
+    } finally {
+      releaseEmail();
+      await waitForPendingNotifications();
+      if (originalMock) {
+        vi.mocked(sendEmergencyRequestEmail).mockImplementation(originalMock);
+      }
+    }
   });
 
   it("boolean olmayan veya ek alan içeren gövdeyi 400 ile reddeder", async () => {

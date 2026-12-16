@@ -1,14 +1,22 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import axios from "axios";
 import type { AuthResponse, MeResponse, UserDto } from "@bdm/shared";
 import { apiClient, getStoredToken, removeStoredToken, setStoredToken } from "@/api/client";
 import { AuthContext, type AuthContextType } from "./AuthContext";
+
+// Sunucu uyku modundan uyanırken oluşan geçici hatalarda tek yeniden deneme beklemesi.
+const SESSION_RETRY_DELAY_MS = 3_000;
+
+function isUnauthorizedError(error: unknown): boolean {
+  return axios.isAxiosError(error) && error.response?.status === 401;
+}
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(() => getStoredToken());
   const [user, setUser] = useState<UserDto | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(() => Boolean(getStoredToken()));
 
-  // Initialize session on mount
+  // Uygulama açılışında kayıtlı token varsa oturumu doğrula.
   useEffect(() => {
     const storedToken = getStoredToken();
     if (!storedToken) {
@@ -16,26 +24,54 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     let isMounted = true;
-    apiClient
-      .get<MeResponse>("/auth/me")
-      .then((res) => {
-        if (isMounted) {
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const loadSession = (canRetry: boolean) => {
+      apiClient
+        .get<MeResponse>("/auth/me")
+        .then((res) => {
+          if (!isMounted || getStoredToken() !== storedToken) {
+            return;
+          }
           setUser(res.data.user);
           setToken(storedToken);
           setIsLoading(false);
-        }
-      })
-      .catch(() => {
-        if (isMounted) {
-          removeStoredToken();
-          setToken(null);
+        })
+        .catch((err: unknown) => {
+          if (!isMounted || getStoredToken() !== storedToken) {
+            return;
+          }
+
+          if (isUnauthorizedError(err)) {
+            removeStoredToken();
+            setToken(null);
+            setUser(null);
+            setIsLoading(false);
+            return;
+          }
+
+          // Ağ hatası, zaman aşımı veya 5xx: token'ı silme, bir kez yeniden dene.
+          if (canRetry) {
+            retryTimer = setTimeout(() => {
+              if (isMounted && getStoredToken() === storedToken) {
+                loadSession(false);
+              }
+            }, SESSION_RETRY_DELAY_MS);
+            return;
+          }
+
           setUser(null);
           setIsLoading(false);
-        }
-      });
+        });
+    };
+
+    loadSession(true);
 
     return () => {
       isMounted = false;
+      if (retryTimer !== undefined) {
+        clearTimeout(retryTimer);
+      }
     };
   }, []);
 
@@ -43,6 +79,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     removeStoredToken();
     setToken(null);
     setUser(null);
+    setIsLoading(false);
   }, []);
 
   // Listen for unauthorized 401 events from axios interceptor
@@ -63,6 +100,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setStoredToken(authResponse.token);
     setToken(authResponse.token);
     setUser(authResponse.user);
+    setIsLoading(false);
   }, []);
 
   const login = useCallback(
