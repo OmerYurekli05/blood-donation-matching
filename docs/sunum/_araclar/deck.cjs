@@ -964,7 +964,7 @@ L.demo = (s, sl) => {
       { text: "Barış: first donor", options: { breakLine: true } },
       { text: " ", options: { breakLine: true } },
       { text: "Backup", options: { fontFace: BOLD, fontSize: 17, color: RED, breakLine: true } },
-      { text: "Screenshots on slides 18–20", options: {} },
+      { text: "Screenshots on slides 19–21", options: {} },
     ],
     { x: 8.7, y: 1.95, w: 3.8, h: 4.0, fontSize: 15, valign: "top", paraSpaceAfter: 4 },
   );
