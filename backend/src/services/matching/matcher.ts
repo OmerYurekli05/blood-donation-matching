@@ -4,7 +4,7 @@
  * Acil kan talebi ile kayıtlı bağışçılar arasında uçtan uca eşleştirme yapan
  * veritabanından bağımsız saf (pure) fonksiyonlar.
  *
- * Eşleştirme Hattı Sırası (CLAUDE.md & docs/GOREV_DAGILIMI.md):
+ * Eşleştirme Hattı Sırası (docs/GOREV_DAGILIMI.md):
  * 1. Doğrulama: Talep ve bağışçı verilerinin geçerlilik denetimi
  * 2. Müsaitlik Süzgeci: isAvailable === true olan bağışçılar
  * 3. Kan Grubu Uyumluluk Süzgeci: isBloodTypeCompatible(patientBloodType, donor.bloodType)
@@ -155,7 +155,7 @@ export function findMatches<T extends DonorCandidate = DonorCandidate>(
     const donor = donors[i];
     validateDonor(donor, i);
 
-    // Müsaitlik kontrolü (CLAUDE.md: is_available = true)
+    // Müsaitlik kontrolü (is_available = true)
     if (!donor.isAvailable) {
       continue;
     }

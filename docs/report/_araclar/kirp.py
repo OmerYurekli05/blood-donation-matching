@@ -25,7 +25,7 @@ CROPS = [
     ("f_donor.png", "c_donor.png", 230, 180, 1740, FULL),
     ("f_donor_incoming.png", "c_donor_incoming.png", 240, 1860, 1720, FULL),
     ("f_my_requests.png", "c_my_requests.png", 230, 180, 1740, FULL),
-    ("f_admin.png", "c_admin.png", 0, 0, 0, 1530),
+    ("f_admin.png", "c_admin.png", 0, 0, 0, 2180),
     ("f_request_detail_en.png", "c_detail_en.png", 222, 210, 1736, 1150),
 ]
 

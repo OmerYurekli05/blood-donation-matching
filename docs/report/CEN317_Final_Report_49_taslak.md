@@ -71,7 +71,7 @@ R | Mean radius of the Earth, 6371 km
 λ | Longitude
 Δφ, Δλ | Difference in latitude and longitude between two points
 e | 1 if the donor's blood group equals the patient's, otherwise 0
-r | Donor's response rate (share of earlier notified matches accepted)
+r | Donor's response rate (share of earlier notified matches accepted or donated)
 Rmax | Final search radius of a request, km
 
 # 1. PROJECT INTRODUCTION
@@ -104,7 +104,7 @@ Ouhbi et al. (2015) searched the major mobile application stores and assessed 16
 
 Iparraguirre-Villanueva et al. (2022) developed a location-based mobile application for blood donor search and reported a 39.58% increase in the number of donors and a 53.2% reduction in search time after its introduction. Their results support the central idea of this project: taking the donor's location into account when searching for donors makes the process faster and reaches more people.
 
-Several systems combine the donor's location with automatic alerts. Parikh et al. (2014) proposed a mobile service that follows volunteers' current positions through GPS or the mobile network and notifies the nearest donors by SMS; if no volunteer responds, the details of a nearby blood bank are sent to the requester. Tatikonda and El-Ocla (2017) developed BLOODR, a mobile application in which donors are notified of a request only when their blood type is compatible and they are in the same city or region. In these systems donors are chosen by their current location or by a fixed city or region; the present project adds a step-by-step expansion of the search radius and re-ranks the nearest candidates by real road distance.
+Several systems combine the donor's location with automatic alerts. Parikh et al. (2014) proposed a mobile service that follows volunteers' current positions through GPS or the mobile network and notifies nearby donors of the required blood group by SMS and, if no volunteer is found or responds, widens the search area step by step. Tatikonda and El-Ocla (2017) developed BLOODR, a mobile application in which donors are notified of a request only when their blood type is compatible and they are in the same city or region. Like Parikh et al. (2014), the present project expands the search radius step by step, but it also ranks candidates by a weighted score, re-ranks the top five by real road distance and lets donors respond through signed e-mail links.
 
 ## 2.2. Blood Type Compatibility
 
@@ -150,7 +150,7 @@ The system follows a four-layer architecture (Figure 3.1). Users work with a Rea
 
 !fig[Figure 3.1. System architecture.](sekiller/final/d_architecture.png)
 
-The main flow is as follows: a requester creates a request; the request service stores it and runs the matching engine; the engine selects compatible and nearby donors and writes them to the matches table in ranked order; the notification service sends the best donors an e-mail with links to accept or decline; and the frontend displays the ranked result on a map and as a list (Figure 3.2, Listing A.4). When a donor answers, the status of the match changes, the requester is informed by e-mail and sees the answer on the request page.
+The main flow is as follows: a requester creates a request; the request service stores it and runs the matching engine; the engine selects compatible and nearby donors and writes them to the matches table in ranked order; the notification service sends the best donors an e-mail with links to accept or decline; and the frontend displays the ranked result on a map and as a list (Figure 3.2, Listing A.4). When a donor answers, the status of the match changes and the requester sees the answer on the request page; when a donor accepts, the requester is also informed by e-mail.
 
 !fig[Figure 3.2. Matching pipeline.](sekiller/final/d_pipeline.png){width=12.5}
 
@@ -227,7 +227,7 @@ Each e-mail contains two buttons, "Bağış yapabilirim" (I can donate) and "Bu 
 
 The requester is also informed by e-mail. When a donor accepts, the e-mail gives the donor's name, blood group, distance and phone number; when no compatible donor is found within 50 km, the requester is advised to contact the nearest Turkish Red Crescent blood centre; and when the request is fulfilled, a summary is sent.
 
-!fig[Figure 3.3. Life cycle of a match.](sekiller/final/d_states.png)
+!fig[Figure 3.3. Life cycle of a match.](sekiller/final/d_states.png){width=12.5}
 
 ## 3.6. Authentication, Authorisation and Privacy
 
@@ -274,7 +274,7 @@ On GitHub, each of the four team members worked on a dedicated branch, merging i
 
 ## 3.10. Testing and Code Quality
 
-Automated testing uses Vitest for both unit tests and HTTP integration tests against a real PostgreSQL database. External services (OSRM and SMTP) are replaced by test doubles so that the tests do not depend on the network. TypeScript type checking, ESLint and Prettier are run before every merge, and the test results are given in Section 4.6.
+Automated testing uses Vitest for both unit tests and HTTP integration tests against a real PostgreSQL database. External services (OSRM and SMTP) are replaced by test doubles so that the tests do not depend on the network. The tests cover, among other things, the compatibility matrix for all eight blood groups, Haversine distance, radius expansion, eligibility rules including boundary days, weighted scoring, the privacy rule, request ownership, request expiry, donor responses, matching of new or newly available donors and donation recording. TypeScript type checking, ESLint and Prettier are run before every merge, and the test results are given in Section 4.6.
 
 # 4. THE PROJECT
 
@@ -320,7 +320,7 @@ A requester sees all of their requests on the "My Requests" page, newest first, 
 
 The admin panel (Figure 4.12) has three tabs. The summary tab shows the total and available donors, the open requests, the acceptance rate (the share of notified donors who accepted), the e-mail delivery rate and the average matching distance, together with distributions of donors by blood type, requests by status and matches by status. The other two tabs list users and requests page by page with filters by role and status, and a fake or abusive request can be deleted.
 
-!fig[Figure 4.12. Summary tab of the admin panel.](sekiller/final/c_admin.png){width=12}
+!fig[Figure 4.12. Summary tab of the admin panel.](sekiller/final/c_admin.png){width=10}
 
 ## 4.6. Results
 
@@ -394,7 +394,7 @@ Some limitations remain in the final version. On a local installation e-mails go
 
 ## 5.1. Summary
 
-The project produced a working web platform that matches emergency blood requests with compatible volunteer donors near the hospital and notifies them automatically. All three mandatory requirements are met: distances are calculated with the OSRM routing API on top of a Haversine pre-filter, matching follows the red-cell compatibility matrix with an expanding search radius, and the selected donors are notified by e-mail and can answer with one click. In addition, the system provides three authenticated roles, donor privacy until acceptance, request life-cycle management, an admin panel and a Turkish and English interface. The distance experiment showed that road distance is on average about 1.6 times the straight-line distance and changes the order of the nearest donors for every tested hospital, which justifies the use of a routing service. All 490 automated tests pass.
+The project produced a working web platform that matches emergency blood requests with compatible volunteer donors near the hospital and notifies them automatically. All three mandatory requirements are met: distances are calculated with the OSRM routing API on top of a Haversine pre-filter, matching follows the red-cell compatibility matrix with an expanding search radius, and the selected donors are notified by e-mail and can accept or decline through signed links after a confirmation step. Beyond these core requirements, the system applies eligibility rules and weighted scoring, matches new or newly available donors to open requests, sends e-mail updates to the requester and records donations. In addition, it provides three authenticated roles, donor privacy until acceptance, request life-cycle management, an admin panel and a Turkish and English interface. The distance experiment showed that road distance is on average 1.57 times the straight-line distance and changes the order of the nearest donors for every tested hospital, which justifies the use of a routing service. All 490 automated tests pass.
 
 ## 5.2. Future Work
 
