@@ -1,5 +1,7 @@
 # Blood Donation Matching System
 
+![CI](https://github.com/OmerYurekli05/blood-donation-matching/actions/workflows/ci.yml/badge.svg)
+
 Acil kan ihtiyacı olan hastaları, uygun kan grubuna ve konuma sahip gönüllü bağışçılarla eşleştiren platform.
 Çukurova Üniversitesi · Bilgisayar Mühendisliği · CEN317 Engineering Design (proje no. 49).
 
