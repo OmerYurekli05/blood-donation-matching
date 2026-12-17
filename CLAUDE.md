@@ -57,7 +57,7 @@ Ekipçe 17 Ekim 2026'da kararlaştırıldı. Gerekçeler ve alternatifler: [docs
 | Kod içi adlar | İngilizce (commit mesajları ve yorumlar Türkçe olabilir) |
 | Web push | ~~Firebase Cloud Messaging~~ yapılmayacak (15 Kasım kararı; bildirim e-postayla) |
 | Gerçek zamanlı | Socket.IO: final kapsamında değil, final raporunda gelecek planı |
-| Dağıtım | Docker Compose (yerel), Render (demo; 14 Aralık 2026'da yayına alınacak) [P2] |
+| Dağıtım | Docker Compose (yerel), Render (demo; 18 Aralık 2026'da yayına alındı, https://blood-donation-match.onrender.com) [P2] |
 
 ### Sürüm kuralı
 
@@ -286,7 +286,7 @@ Ayrıntılı görev listesi, saatler, bağımlılıklar ve finale kalanlar: **[d
 | Eda | edabassbayan | `eda` | Eşleştirme motoru ve harita (matris, Haversine, OSRM); finalde uygunluk ve puanlama, yol rotası, mesafe deneyi ve talep servisi (sahiplik, durum, gizlilik, süre dolumu) |
 | Barış | barisay0 | `baris` | Bildirim (vizede testler, yarıçap genişletme, e-posta servisi; finalde kabul/ret, talep edene bildirim, bağış yapıldı, bağışçı paneli) |
 
-**Final görevleri (12 Aralık durumu):** "Final sunumu" kilometre taşındaki 31 issue tamamlandı ve değişiklikleri 6 Aralık 2026'da `main`'e birleşti. Açık issue veya PR yok. C1: CI 12 Aralık 2026'da açıldı; her PR'da ve `main`'e her push'ta çalışır. Yalnızca X3 yayını kaldı: 14 Aralık 2026'da yayına alınacak; adres https://blood-donation-49.onrender.com. Ömer (20,5 sa): koordinasyon, PR incelemeleri, git, final raporu; kodda C1, D1, X3, admin (B13 + F11), R1 ve son kontrol T3. Deniz (18,2 sa): frontend sayfaları ve harita cilası. Eda (17,5 sa): eşleştirme (X2, M7), yol rotası (H5), mesafe deneyi (M9) ve talep servisi (B10, B11, B12, B17). Barış (19,4 sa): kabul/ret (N4+N5), talep edene bildirim (N8), bağış yapıldı (M8), bağışçı paneli (B5, F9), F14, N2, B18, B16. Çok dalgalı bildirim ve Socket.IO final raporunda "5. Conclusions" bölümünde gelecek planı olarak anlatılır. Ayrıntı, aşamalar ve son tarihler: [docs/GOREV_DAGILIMI.md](docs/GOREV_DAGILIMI.md#final-görevleri-15-kasım).
+**Final görevleri (12 Aralık durumu):** "Final sunumu" kilometre taşındaki 31 issue tamamlandı ve değişiklikleri 6 Aralık 2026'da `main`'e birleşti. Açık issue veya PR yok. C1: CI 12 Aralık 2026'da açıldı; her PR'da ve `main`'e her push'ta çalışır. Yalnızca X3 yayını kaldı: 18 Aralık 2026'da yayına alınıyor; adres https://blood-donation-match.onrender.com. Ömer (20,5 sa): koordinasyon, PR incelemeleri, git, final raporu; kodda C1, D1, X3, admin (B13 + F11), R1 ve son kontrol T3. Deniz (18,2 sa): frontend sayfaları ve harita cilası. Eda (17,5 sa): eşleştirme (X2, M7), yol rotası (H5), mesafe deneyi (M9) ve talep servisi (B10, B11, B12, B17). Barış (19,4 sa): kabul/ret (N4+N5), talep edene bildirim (N8), bağış yapıldı (M8), bağışçı paneli (B5, F9), F14, N2, B18, B16. Çok dalgalı bildirim ve Socket.IO final raporunda "5. Conclusions" bölümünde gelecek planı olarak anlatılır. Ayrıntı, aşamalar ve son tarihler: [docs/GOREV_DAGILIMI.md](docs/GOREV_DAGILIMI.md#final-görevleri-15-kasım).
 
 Vize kapsamı kararları (19 Ekim; 25 Ekim'de güncellendi): vizede projenin tamamı yerine somut ve çalışan bir parça gösterilecek.
 - **25 Ekim akşamı kod dondurulur** (önceden 1 Kasım). Vize yalnızca rapor; 26 Ekim – 8 Kasım rapora ayrıldı.
@@ -323,7 +323,7 @@ Vize kapsamı kararları (19 Ekim; 25 Ekim'de güncellendi): vizede projenin tam
 | 3 Aralık 23.59 | Aşama 4 | F11, X3, F8, H5, M9, F9, N2 |
 | 6 Aralık 23.59 | Final kodu | R1, T3; bütün final issue'ları bitmiş ve birleşmiş, kod dondurulur |
 | 12 Aralık | CI | C1: CI açıldı |
-| 14 Aralık | Yayın | X3: Render'da yayına alınacak |
+| 18 Aralık | Yayın | X3: Render'da yayına alındı (https://blood-donation-match.onrender.com) |
 
 **25 Ekim (kod dondurma) kontrol listesi:**
 - [x] Bağışçı kaydı ve konum seçimi çalışıyor

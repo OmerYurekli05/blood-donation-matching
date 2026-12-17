@@ -60,13 +60,13 @@ describe("Ortam Değişkeni Doğrulaması (N2)", () => {
       SMTP_PORT: "587",
       SMTP_USER: "ornek@gmail.com",
       SMTP_PASS: "xxxxxxxxxxxxxxxx",
-      APP_URL: "https://blood-donation-49.onrender.com",
+      APP_URL: "https://blood-donation-match.onrender.com",
     });
 
     expect(result.success).toBe(true);
     if (result.success) {
       expect(result.data.SMTP_USER).toBe("ornek@gmail.com");
-      expect(result.data.APP_URL).toBe("https://blood-donation-49.onrender.com");
+      expect(result.data.APP_URL).toBe("https://blood-donation-match.onrender.com");
     }
   });
 

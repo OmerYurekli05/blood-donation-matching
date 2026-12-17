@@ -6,7 +6,7 @@ Ekipçe 17 Ekim 2026'da kararlaştırıldı, **19 Ekim'de vize kapsamı daraltı
 
 **Vize durumu (12 Aralık):** ✅ işaretli görevler tamamlandı, kod değişiklikleri `main`'e birleşti. Tamamlanan: B8, B2, B1, B9, B3, M6, B6, B7, T2 (Ömer) · F1, F2, F4, F6, F7, H3 (Deniz) · M1, M2, M4, H1, H2, M5 (Eda) · T1, M3, N1, N3 (Barış). 25 Ekim'de birleşenler: N3 (#28, Barış), M5 ve H2 (#29, Eda); F6 (#30, Deniz) 26 Ekim gecesi birleşti. T2 tamamlandı; vize raporu 15 Kasım'da teslim edildi.
 
-**Final (12 Aralık durumu):** Bütün final issue'ları kapandı ve değişiklikleri 6 Aralık 2026'da `main`'e birleşti. Açık issue veya PR yok. C1: CI açıldı, 12 Aralık 2026. Yalnızca X3 yayını kaldı: 14 Aralık 2026'da yayına alınacak; adres https://blood-donation-49.onrender.com. Ayrıntı: [Final görevleri](#final-görevleri-15-kasım).
+**Final (12 Aralık durumu):** Bütün final issue'ları kapandı ve değişiklikleri 6 Aralık 2026'da `main`'e birleşti. Açık issue veya PR yok. C1: CI açıldı, 12 Aralık 2026. Yalnızca X3 yayını kaldı: 18 Aralık 2026'da yayına alınıyor; adres https://blood-donation-match.onrender.com. Ayrıntı: [Final görevleri](#final-görevleri-15-kasım).
 
 Saatler kaba tahmindir. 19 Ekim'de iş yükü eşitlensin diye **M3 Eda'dan Barış'a geçti** (zorluk payları Deniz %35, Eda %34, Barış %31). Yüzde, görevin vize toplamı (57,5 saat, tamamlananlar dahil) içindeki payıdır. Rapor yazımı bu hesaba dahil değildir (bkz. [Rapor](#rapor)).
 
@@ -236,11 +236,11 @@ Vize raporu 15 Kasım'da teslim edildi. Final görevleri 15 Kasım'da dağıtıl
 
 Her görevin GitHub'da bir issue'su var; issue'larda yapılacaklar, kabul ölçütleri, bağımlılıklar, hazır yapay zekâ istemi, branch/commit/PR kuralları ve **son tarih** yazılı. Bütün issue'lar **"Final sunumu"** kilometre taşında. Saatler kaba tahmindir.
 
-**Planlanan son tarih: bütün final görevleri 6 Aralık 2026, 23.59'a (Türkiye saati) kadar bitmiş ve `main`'e birleşmiş olmalıydı.** İlk yapılacakların son tarihi **22 Kasım 2026, 23.59** idi. Aşağıdaki aşamalar ilk planı gösterir; güncel durum tablolarda yazılıdır. CI 12 Aralık'ta açıldı, X3 yayını 14 Aralık'ta yapılacak.
+**Planlanan son tarih: bütün final görevleri 6 Aralık 2026, 23.59'a (Türkiye saati) kadar bitmiş ve `main`'e birleşmiş olmalıydı.** İlk yapılacakların son tarihi **22 Kasım 2026, 23.59** idi. Aşağıdaki aşamalar ilk planı gösterir; güncel durum tablolarda yazılıdır. CI 12 Aralık'ta açıldı, X3 yayını 18 Aralık'ta yapılıyor.
 
 Tamamlananlar: B4 giriş/JWT ([#34](https://github.com/OmerYurekli05/blood-donation-matching/issues/34)) ve B15 eşleşme durumu ([#35](https://github.com/OmerYurekli05/blood-donation-matching/issues/35)), ikisi de Ömer.
 
-**Durum (12 Aralık):** Bütün final issue'ları kapandı ve değişiklikleri 6 Aralık 2026'da `main`'e birleşti. Açık issue veya PR yok. Son kontrolde (T3) 483 test geçti, sistem uçtan uca denendi. Son kontrolde bulunan bağışçı panelinin çeviri eksiği ([#129](https://github.com/OmerYurekli05/blood-donation-matching/issues/129)) Ömer tarafından 1 Aralık'ta kapatıldı. C1 tamamlandı: CI 12 Aralık 2026'da açıldı. Kalan tek iş X3 yayını (Ömer): 14 Aralık 2026'da yayına alınacak; adres https://blood-donation-49.onrender.com. X3'ün kodu hazır: Render ücretsiz planında SMTP kapalı olduğu için API `EMAIL_MODE=log` ile çalışır ([docs/YAYIN.md](YAYIN.md)); ücretsiz veritabanının 30 günlük süresi sunumu kapsasın diye yayın bu tarihe bırakıldı.
+**Durum (12 Aralık):** Bütün final issue'ları kapandı ve değişiklikleri 6 Aralık 2026'da `main`'e birleşti. Açık issue veya PR yok. Son kontrolde (T3) 483 test geçti, sistem uçtan uca denendi. Son kontrolde bulunan bağışçı panelinin çeviri eksiği ([#129](https://github.com/OmerYurekli05/blood-donation-matching/issues/129)) Ömer tarafından 1 Aralık'ta kapatıldı. C1 tamamlandı: CI 12 Aralık 2026'da açıldı. Kalan tek iş X3 yayını (Ömer): 18 Aralık 2026'da yayına alınıyor; adres https://blood-donation-match.onrender.com. X3'ün kodu hazır: Render ücretsiz planında SMTP kapalı olduğu için API `EMAIL_MODE=log` ile çalışır ([docs/YAYIN.md](YAYIN.md)); ücretsiz veritabanının 30 günlük süresi sunumu kapsasın diye yayın bu tarihe bırakıldı.
 
 **Final raporu (29 Kasım):** taslak hazır, `docs/report/CEN317_Final_Report_49_taslak.md` kaynağından `docs/report/_araclar/build_final.py` ile üretiliyor (`.docx` ve `.pdf`). Henüz bitmemiş görevlerin yerleri sarı yer tutucuyla bırakıldı; liste taslağın sonundaki "BEKLEYENLER" bölümünde. Görevler birleştikçe doldurulur, 6 Aralık'tan sonra rapor tamamlanır.
 
@@ -274,7 +274,7 @@ Sıralamanın nedeni: aşama 1'deki görevler başkalarının işini açıyor. F
 | D1 | Tek komutla Docker Compose (db + api + web) | [#78](https://github.com/OmerYurekli05/blood-donation-matching/issues/78) | 26 Kasım | 1,5 | ✅ |
 | B13 | Admin backend'i, admin hesabı ve sayfalama | [#39](https://github.com/OmerYurekli05/blood-donation-matching/issues/39) | 30 Kasım | 5,5 | ✅ |
 | F11 | Admin paneli sayfaları | [#47](https://github.com/OmerYurekli05/blood-donation-matching/issues/47) | 3 Aralık | 5 | ✅ |
-| X3 | İnternette yayına alma (Render) | [#37](https://github.com/OmerYurekli05/blood-donation-matching/issues/37) | 3 Aralık | 3 | Bekliyor: 14 Aralık 2026'da yayına alınacak; adres https://blood-donation-49.onrender.com |
+| X3 | İnternette yayına alma (Render) | [#37](https://github.com/OmerYurekli05/blood-donation-matching/issues/37) | 3 Aralık | 3 | 18 Aralık 2026'da yayına alınıyor; adres https://blood-donation-match.onrender.com |
 | R1 | README'de gereksinimlerin karşılanması, LICENSE | [#80](https://github.com/OmerYurekli05/blood-donation-matching/issues/80) | 6 Aralık | 1 | ✅ |
 | T3 | Son kontrol (issue'suz, aşağıda) | – | 6 Aralık | 3 | ✅ |
 
