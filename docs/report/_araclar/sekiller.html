@@ -341,7 +341,7 @@
       <div class="st bad" style="left: 368px; top: 270px; width: 230px">
         <b>expired</b><small>no answer while the request was open</small>
       </div>
-      <div class="lbl" style="left: 216px; top: 14px">e-mail<br />delivered</div>
+      <div class="lbl" style="left: 216px; top: 14px">e-mail<br />sent</div>
       <div class="lbl" style="left: 500px; top: 24px">accept</div>
       <div class="lbl" style="left: 498px; top: 118px">decline</div>
       <div class="lbl" style="left: 766px; top: 62px">marked by<br />requester</div>
@@ -397,7 +397,7 @@
         <div class="n">5</div>
         <div>
           <h4>Weighted score and ranking</h4>
-          <p>0.60 · distance + 0.25 · exact blood group + 0.15 · response rate</p>
+          <p>0.60 · (1 − min(d / Rmax, 1)) + 0.25 · exact blood group + 0.15 · response rate</p>
         </div>
       </div>
       <div class="harr">▼</div>

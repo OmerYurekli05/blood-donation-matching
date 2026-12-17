@@ -49,6 +49,7 @@ CSS | Cascading Style Sheets
 GPS | Global Positioning System
 HTML | HyperText Markup Language
 HTTP | Hypertext Transfer Protocol
+HTTPS | Hypertext Transfer Protocol Secure
 IP | Internet Protocol
 JSON | JavaScript Object Notation
 JWT | JSON Web Token
@@ -64,7 +65,7 @@ SMS | Short Message Service
 SMTP | Simple Mail Transfer Protocol
 UI | User Interface
 %% SYMBOLS
-d | Great-circle (Haversine) distance between two points, km
+d | Distance between two points, km (great-circle Haversine distance; in the score, the OSRM road distance where available)
 K | Target number of donors to notify (3 × units needed)
 R | Mean radius of the Earth, 6371 km
 φ | Latitude
@@ -136,7 +137,7 @@ The technology stack was chosen by the team on 17 October 2026. The criteria wer
 | UI | Tailwind CSS 4, shadcn/ui | Styling and UI components |
 | Data fetching | Axios, TanStack Query 5 | API client and request state |
 | Maps | Leaflet 1.9, react-leaflet 5, OpenStreetMap tiles | Location selection and result map (no API key needed) |
-| Road distance | OSRM table service | Road distance and driving time (map API) |
+| Road distance | OSRM table and route services | Road distance and driving time (map API); road route of accepted donors |
 | E-mail | Nodemailer 10, Ethereal | E-mail sending; Ethereal test inbox during development |
 | Testing and quality | Vitest 5, ESLint 10, Prettier 3 | Automated tests, static analysis, code formatting |
 | Deployment | Docker Compose, Render Blueprint | One-command local start; configuration for a hosted demonstration |
@@ -150,7 +151,7 @@ The system follows a four-layer architecture (Figure 3.1). Users work with a Rea
 
 !fig[Figure 3.1. System architecture.](sekiller/final/d_architecture.png)
 
-The main flow is as follows: a requester creates a request; the request service stores it and runs the matching engine; the engine selects compatible and nearby donors and writes them to the matches table in ranked order; the notification service sends the best donors an e-mail with links to accept or decline; and the frontend displays the ranked result on a map and as a list (Figure 3.2, Listing A.4). When a donor answers, the status of the match changes and the requester sees the answer on the request page; when a donor accepts, the requester is also informed by e-mail.
+The main flow is as follows: a requester submits a request; the request service loads the compatible available donors and runs the matching engine, which filters and ranks them, and obtains road distances from OSRM to re-rank the five best candidates; the request and its ranked matches are then saved together in a single database transaction; the notification service sends the best donors an e-mail with links to accept or decline; and the frontend displays the ranked result on a map and as a list (Figure 3.2, Listing A.4). When a donor answers, the status of the match changes and the requester sees the answer on the request page; when a donor accepts, the requester is also informed by e-mail.
 
 !fig[Figure 3.2. Matching pipeline.](sekiller/final/d_pipeline.png){width=12.5}
 
@@ -209,7 +210,7 @@ The candidates found within the final radius are ranked by a weighted score:
 
 !formula score = 0.60 · (1 − min(d / Rmax, 1)) + 0.25 · e + 0.15 · r
 
-where d is the donor's distance, Rmax is the final search radius, e is 1 if the donor's blood group is exactly the patient's group and 0 otherwise, and r is the donor's response rate, the share of the donor's earlier notified matches that were accepted or donated (0.5 for a donor without history). Distance has the largest weight because time matters most in an emergency. The exact-group term prefers donors of the patient's own group, so that universal donors such as group O Rh− are not used up for every request, and the response-rate term favours donors who have answered positively before. Ties are broken by distance. The ranked matches are stored in the matches table together with their score and rank (Listing A.2).
+where d is the donor's distance, Rmax is the final search radius, e is 1 if the donor's blood group is exactly the patient's group and 0 otherwise, and r is the donor's response rate, the share of the donor's earlier notified matches that were accepted or donated (0.5 for a donor without history). Distance has the largest weight because time matters most in an emergency. The exact-group term prefers donors of the patient's own group, so that universal donors such as group O Rh− are not used up for every request, and the response-rate term favours donors who have answered positively before. Ties are broken by distance. The matching engine returns the candidates with their score and rank (Listing A.2); after the OSRM step below, the request and its ranked matches are stored in the database together (Listing A.4).
 
 ### 3.4.6. Road distance with OSRM
 
@@ -221,7 +222,7 @@ Matching also runs in the other direction. When a donor registers, changes their
 
 ## 3.5. Notification Mechanism and Donor Responses
 
-Matches are created in the pending state. After the request and its matches are saved, the best K donors receive an e-mail containing the patient's blood type, the number of units, the hospital, the urgency level and their distance (Listing A.5). The e-mails are sent in parallel; when a message is delivered, the match becomes notified and the time of notification is stored, and every attempt is logged in the notifications table as sent or failed. A failure to send an e-mail never makes the request fail. The e-mail has an HTML and a plain-text version, and values entered by users are escaped before being placed in the HTML template. The sending mode is configurable: during development the Ethereal test SMTP service is used, so no real person receives e-mails; with SMTP settings the same code sends through a real server such as Gmail; and in a log mode, intended for hosting platforms whose SMTP ports are closed, e-mails are not sent but written to the server log.
+Matches are created in the pending state. After the request and its matches are saved, the best K donors receive an e-mail containing the patient's blood type, the number of units, the hospital, the urgency level and their distance (Listing A.5). The e-mails are sent in parallel; when a message is sent successfully (in log mode, when it is written to the log), the match becomes notified and the time of notification is stored, and every attempt is logged in the notifications table as sent or failed. A failure to send an e-mail never makes the request fail. The e-mail has an HTML and a plain-text version, and values entered by users are escaped before being placed in the HTML template. The sending mode is configurable: during development the Ethereal test SMTP service is used, so no real person receives e-mails; with SMTP settings the same code sends through a real server such as Gmail; and in log mode, intended for hosting platforms whose SMTP ports are closed, e-mails are not sent but written to the server log.
 
 Each e-mail contains two buttons, "Bağış yapabilirim" (I can donate) and "Bu sefer yapamam" (Not this time). Both point to the API with a signed token that identifies only this match and is valid until the request expires. The token is marked as a response token, so it cannot be used to sign in. Opening a link does not change anything: the API verifies the token and redirects the donor to a confirmation page in the web application, and the answer is recorded only when the donor confirms it with a button there. This two-step design prevents mail security scanners, which open every link in a message, from answering on the donor's behalf. A signed-in donor can give the same answer with the buttons in the donor dashboard. Only a notified match can be answered: an answer is rejected if it was already given, if the request is no longer open or if it has expired, and the status is changed with a conditional update so that two quick clicks cannot both be recorded. Figure 3.3 shows the life cycle of a match.
 
@@ -270,11 +271,11 @@ The API contract was written and frozen before implementation (19 October 2026) 
 
 The entire system starts locally with a single Docker Compose command, applying database migrations automatically. A Render Blueprint and deployment guide define the database, API and static frontend for a hosted demonstration planned before the final presentation. On the free hosting plan, e-mail falls back to log mode (Sections 3.5 and 4.7).
 
-On GitHub, each of the four team members worked on a dedicated branch, merging into the protected main branch only through reviewed pull requests, with final tasks tracked in 31 issues. A continuous-integration workflow was prepared to run the Section 3.10 checks and a frontend build on pull requests; it was kept disabled to preserve automation quota, and the checks were run locally.
+On GitHub, each of the four team members worked on a dedicated branch, merging into the protected main branch only through reviewed pull requests, with final tasks tracked in 31 issues. A continuous-integration workflow on GitHub Actions runs the Section 3.10 checks and a frontend build on every pull request and on every push to the main branch.
 
 ## 3.10. Testing and Code Quality
 
-Automated testing uses Vitest for both unit tests and HTTP integration tests against a real PostgreSQL database. External services (OSRM and SMTP) are replaced by test doubles so that the tests do not depend on the network. The tests cover, among other things, the compatibility matrix for all eight blood groups, Haversine distance, radius expansion, eligibility rules including boundary days, weighted scoring, the privacy rule, request ownership, request expiry, donor responses, matching of new or newly available donors and donation recording. TypeScript type checking, ESLint and Prettier are run before every merge, and the test results are given in Section 4.6.
+Automated testing uses Vitest for both unit tests and HTTP integration tests against a real PostgreSQL database. External services (OSRM and SMTP) are replaced by test doubles so that the tests do not depend on the network. The tests cover, among other things, the compatibility matrix for all eight blood groups, Haversine distance, radius expansion, eligibility rules including boundary days, weighted scoring, the privacy rule, request ownership, request expiry, donor responses, matching of new or newly available donors, donation recording and the e-mails to the requester. TypeScript type checking, ESLint and Prettier are run before every merge, and the test results are given in Section 4.6.
 
 # 4. THE PROJECT
 
@@ -294,7 +295,7 @@ The request detail page shows a summary of the request (Figure B.2) and a result
 
 !fig[Figure 4.3. Result map: hospital, matched donors, accepted donor with road route, and search radius.](sekiller/final/c_detail_map.png){width=13}
 
-!fig[Figure 4.4. Matched donors ranked by score, with status, OSRM road distances and the accepted donor's phone number.](sekiller/final/c_detail_list.png){width=6.0}
+!fig[Figure 4.4. Matched donors in matching rank order, with status, OSRM road distances and the accepted donor's phone number.](sekiller/final/c_detail_list.png){width=6.0}
 
 ## 4.3. Notification and the Donor's Answer
 
@@ -318,7 +319,7 @@ A requester sees all of their requests on the "My Requests" page, newest first, 
 
 ## 4.5. Admin Panel
 
-The admin panel (Figure 4.12) has three tabs. The summary tab shows the total and available donors, the open requests, the acceptance rate (the share of notified donors who accepted), the e-mail delivery rate and the average matching distance, together with distributions of donors by blood type, requests by status and matches by status. The other two tabs list users and requests page by page with filters by role and status, and a fake or abusive request can be deleted.
+The admin panel (Figure 4.12) has three tabs. The summary tab shows the total and available donors, the open requests, the acceptance rate (the share of notified donors who accepted), the e-mail success rate (sent / attempted) and the average matching distance, together with distributions of donors by blood type, requests by status and matches by status. The other two tabs list users and requests page by page with filters by role and status, and a fake or abusive request can be deleted.
 
 !fig[Figure 4.12. Summary tab of the admin panel.](sekiller/final/c_admin.png){width=10}
 
@@ -333,7 +334,7 @@ Table 4.1 summarises how each of the three mandatory requirements is met; the sa
 | --- | --- | --- |
 | Distance calculation using a map API | Haversine pre-filtering; road distance and driving time from the OSRM table service for the five best-ranked candidates, with Haversine fallback; road route of accepted donors from the OSRM route service; OpenStreetMap maps for location selection and results; distance experiment | Figures 4.3, 4.4, 4.13; Table 4.3; Listing A.3 |
 | Automatic matching by blood type compatibility matrix | Fixed red-cell compatibility matrix, availability and eligibility rules, radius expansion and weighted score run automatically when a request is created; new or newly available donors are matched to open requests | Tables 3.3, 4.2; Figure 3.2; Listings A.1, A.2 |
-| Notification mechanism | Automatic e-mail to the best K donors, pending → notified status, log of every attempt, accept / decline from a confirmed e-mail link or the dashboard, contact details released after acceptance, e-mails to the requester on acceptance, no match and fulfilment | Figures 3.3, 4.5–4.10; Listing A.5 |
+| Notification mechanism | Automatic e-mail to the best K donors, pending → notified status, log of every attempt, accept / decline from a confirmed e-mail link or the dashboard, contact details released after acceptance, e-mails to the requester on acceptance, no match and fulfilment | Figures 3.3, 4.5–4.10; Listing A.5; backend tests (Section 3.10, Table 4.4) |
 
 ### 4.6.2. Example run
 
@@ -370,7 +371,7 @@ To measure how much road distance differs from straight-line distance, a separat
 
 !fig[Figure 4.13. Road (OSRM) distance against straight-line (Haversine) distance for 160 hospital–donor pairs; the dashed line marks equal distances.](final/mesafe-deneyi-sacilim.png){width=10.5}
 
-On average the road distance was 1.57 times the straight-line distance (median 1.47) and, for one pair, almost 4.5 times. For all eight hospitals the order of the five nearest donors was different when road distance was used, and for two hospitals even the nearest donor changed. OSRM answered every request, with a mean response time of 140 ms. These results apply to the chosen hospitals, the synthetic donor locations and the public OSRM server at the time of measurement, but they show that ranking by straight-line distance alone would often contact a donor who is not the closest by road.
+On average the road distance was 1.57 times the straight-line distance (median 1.47) and, for one pair, almost 4.5 times. For all eight hospitals the order of the five nearest donors was different when road distance was used, and for two hospitals even the nearest donor changed. OSRM answered every request, with a mean response time of 140 ms. These results apply to the chosen hospitals, the synthetic donor locations and the public OSRM server at the time of measurement, but they show that ranking by straight-line distance alone changes the order of the nearest candidates and can put first a donor who is not the closest by road.
 
 ### 4.6.4. Test results
 
@@ -388,7 +389,7 @@ All 490 automated tests in 43 test files pass (Table 4.4, Figure 4.14). Type che
 
 ## 4.7. Limitations
 
-Some limitations remain in the final version. On a local installation e-mails go to a test inbox or to a real SMTP server, but the free hosting plan closes the SMTP ports, so the hosted version only writes e-mails to its log. Road distances and routes come from the public OSRM demonstration server, which is suitable for a demonstration but not for heavy use; when it does not answer, straight-line distances are used and no route is drawn. The rate limits and the route cache are kept in the memory of a single API process, so they are reset when the API restarts. On the free hosting plan the API sleeps after a period without requests, and the expiry job runs only while it is awake. Donors are notified in a single wave: if the first K donors do not answer, further donors are contacted only when a new or newly available donor is added (Section 3.4.7). Finally, the eligibility rules depend on the dates entered by donors and on the donations recorded by requesters.
+Some limitations remain in the final version. On a local installation e-mails go to a test inbox or to a real SMTP server, but the free hosting plan closes the SMTP ports, so when the system is hosted there, e-mails are only written to the log. Road distances and routes come from the public OSRM demonstration server, which is suitable for a demonstration but not for heavy use; when it does not answer, straight-line distances are used and no route is drawn. The login rate limit and the route cache are kept in the memory of a single API process, so they are reset when the API restarts. On the free hosting plan the API sleeps after a period without requests, and the expiry job runs only while it is awake. Donors are notified in a single wave of at most K e-mails per request: if the notified donors do not answer, no further donors are contacted, and a new or newly available donor is notified only while fewer than K donors of the request have been notified (Section 3.4.7). Finally, the eligibility rules depend on the dates entered by donors and on the donations recorded by requesters.
 
 # 5. CONCLUSIONS
 

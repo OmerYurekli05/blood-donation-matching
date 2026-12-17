@@ -521,6 +521,9 @@ def build(state, teslim):
         kind = b[0]
         if kind == "h":
             level, text = b[1], b[2]
+            # şablon: tablodan (kod listingi) sonra bir boş satır; başlık doğrudan tabloya yapışmasın
+            if level > 1 and main and main[-1].endswith("</w:tbl>"):
+                main.append(blank())
             if level == 1:
                 section = text
                 main.append(heading(text, page_break=not first_h1))
