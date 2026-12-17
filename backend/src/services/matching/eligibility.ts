@@ -4,7 +4,7 @@
  * Tıbbi standartlara göre bağışçının son bağış tarihi ve yaş kriterlerini denetleyen
  * veritabanından bağımsız saf (pure) fonksiyonlar.
  *
- * Kurallar (CLAUDE.md & Issue #52):
+ * Kurallar (Issue #52):
  * 1. Son bağıştan beri geçen gün:
  *    - Erkek ('male'): en az 90 gün
  *    - Kadın ('female'): en az 120 gün

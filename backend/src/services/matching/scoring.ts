@@ -4,7 +4,7 @@
  * Eşleşen bağışçıları sadece mesafeye göre değil, kan grubu tam uyumu ve geçmiş yanıt oranını
  * da hesaba katarak derecelendiren saf (pure) fonksiyonlar.
  *
- * Formül (CLAUDE.md & Issue #52):
+ * Formül (Issue #52):
  * skor = 0.60 * (1 - min(d / Rmax, 1)) + 0.25 * (exactMatch ? 1 : 0) + 0.15 * responseRate
  *
  * Gerekçeler:

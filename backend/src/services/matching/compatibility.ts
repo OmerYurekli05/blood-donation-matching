@@ -11,7 +11,7 @@
  * A_POS, A_NEG, B_POS, B_NEG, AB_POS, AB_NEG, O_POS, O_NEG biçimindedir.
  * Ekranda gösterilecek etiketler için BLOOD_TYPE_LABELS kullanılır.
  *
- * Proje dokümanlarına (CLAUDE.md ve docs/GOREV_DAGILIMI.md) tam uyumludur.
+ * Proje dokümanlarına (docs/GOREV_DAGILIMI.md) tam uyumludur.
  */
 
 import { BLOOD_TYPES, BLOOD_TYPE_LABELS, type BloodType } from "@bdm/shared";

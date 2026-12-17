@@ -3,7 +3,7 @@
  *
  * Acil kan taleplerinde bağışçı arama yarıçapını kademeli olarak genişleten saf (pure) fonksiyonlar.
  *
- * Kurallar (CLAUDE.md ve docs/GOREV_DAGILIMI.md):
+ * Kurallar (docs/GOREV_DAGILIMI.md):
  * - Başlangıç yarıçapı: 5 km
  * - Kademeler: 5 → 10 → 25 → 50 km (RADIUS_STEPS)
  * - Hedef bağışçı sayısı: K = 3 × unitsNeeded (DONOR_MULTIPLIER_K = 3)

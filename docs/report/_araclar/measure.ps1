@@ -23,6 +23,16 @@ try {
     $code = New-Object System.Collections.ArrayList
     foreach ($tb in $doc.Tables) {
         $title = $tb.Title
+        # yan yana iki şekil (figpair): hücrelerdeki şekil başlıklarının sayfası da ölçülür
+        if ($title -eq 'figpair') {
+            foreach ($p in $tb.Range.Paragraphs) {
+                $t = ($p.Range.Text -replace '\x07', '').Trim()
+                if ($t.Length -gt 0 -and $t.Length -lt 220 -and $t -match $pattern) {
+                    [void]$paras.Add(@{ t = $t; p = $p.Range.Information(1); s = $p.Range.Sections.Item(1).Index })
+                }
+            }
+            continue
+        }
         if ($title -notlike 'code:*') { continue }
         $ps = $tb.Range.Paragraphs
         $n = $ps.Count

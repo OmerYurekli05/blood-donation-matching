@@ -9,7 +9,7 @@ import { calculateTargetDonorCount } from "./matching/index.ts";
  * Acil kan talebi oluşturulduğunda en iyi K = 3 × unitsNeeded eşleşen bağışçıya
  * paralel e-posta bildirimi gönderir ve bildirim durumlarını veritabanına kaydeder (N3).
  *
- * Kurallar (docs/API.md, CLAUDE.md):
+ * Kurallar (docs/API.md):
  * - K = calculateTargetDonorCount(request.unitsNeeded)
  * - rank sırasına göre ilk K eşleşme seçilir.
  * - E-posta gönderimleri Promise.allSettled ile paralel yapılır.
