@@ -15,9 +15,9 @@ databases:
 services:
   # API (Express). Açılışta bekleyen migration'ları uygular, sonra başlar.
   - type: web
-    # Ad, adresi belirler: https://blood-donation-49-api.onrender.com. "bdm-api" başkasına ait olduğu için
-    # proje numarasıyla (49) benzersiz bir ad seçildi. Değiştirirseniz aşağıdaki /api/* yönlendirmesini de değiştirin.
-    name: blood-donation-49-api
+    # Ad, adresi belirler: https://blood-donation-match-api.onrender.com. Ad onrender.com'da benzersiz olmalı
+    # ("bdm-api" ve "blood-donation-matching" başkasına ait). Değiştirirseniz aşağıdaki /api/* yönlendirmesini de değiştirin.
+    name: blood-donation-match-api
     runtime: node
     plan: free
     branch: main
@@ -44,7 +44,7 @@ services:
       # Render'ın vekil sunucusu arkasında gerçek istemci IP'si (giriş sınırı kişi başına çalışsın)
       - key: TRUST_PROXY
         value: "true"
-      # Arayüzün adresi: https://blood-donation-49.onrender.com (CORS ve e-postadaki bağlantılar için)
+      # Arayüzün adresi: https://blood-donation-match.onrender.com (CORS ve e-postadaki bağlantılar için)
       - key: CORS_ORIGIN
         sync: false
       - key: APP_URL
@@ -52,8 +52,8 @@ services:
 
   # Arayüz (Vite derlemesi, statik site).
   - type: web
-    # Adres: https://blood-donation-49.onrender.com (sunumda ve raporda verilen adres)
-    name: blood-donation-49
+    # Adres: https://blood-donation-match.onrender.com (sunumda ve raporda verilen adres)
+    name: blood-donation-match
     runtime: static
     branch: main
     buildCommand: npm ci --include=dev && npm run build -w @bdm/frontend
@@ -66,7 +66,7 @@ services:
       # Render API'ye farklı bir adres verirse (ad doluysa sonuna ek gelir) burayı o adresle değiştirin.
       - type: rewrite
         source: /api/*
-        destination: https://blood-donation-49-api.onrender.com/api/*
+        destination: https://blood-donation-match-api.onrender.com/api/*
       # Sayfa yenilenince (örn. /requests/abc) 404 yerine uygulama açılsın.
       - type: rewrite
         source: /*
