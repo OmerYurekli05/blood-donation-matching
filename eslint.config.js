@@ -28,18 +28,6 @@ export default tseslint.config(
     languageOptions: { globals: globals.node },
   },
   {
-    // Final raporunun ekran görüntüsü ve şekil betikleri Node'da çalışır; sayfa içinde
-    // çalışan parçalar tarayıcı nesnelerini (document, window) kullanır.
-    files: ["docs/report/_araclar/**/*.mjs"],
-    languageOptions: { globals: { ...globals.node, ...globals.browser } },
-  },
-  {
-    // Final sunumunun slayt ve konuşma metni üreticileri (CommonJS, Node).
-    files: ["docs/sunum/_araclar/**/*.cjs"],
-    languageOptions: { sourceType: "commonjs", globals: globals.node },
-    rules: { "@typescript-eslint/no-require-imports": "off" },
-  },
-  {
     rules: {
       // Express hata yakalayıcısı 4 parametre ister; kullanılmayanlar _ ile başlar.
       "@typescript-eslint/no-unused-vars": [

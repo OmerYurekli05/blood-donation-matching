@@ -6,7 +6,9 @@ Ekipçe 17 Ekim 2026'da kararlaştırıldı, **19 Ekim'de vize kapsamı daraltı
 
 **Vize durumu (12 Aralık):** ✅ işaretli görevler tamamlandı, kod değişiklikleri `main`'e birleşti. Tamamlanan: B8, B2, B1, B9, B3, M6, B6, B7, T2 (Ömer) · F1, F2, F4, F6, F7, H3 (Deniz) · M1, M2, M4, H1, H2, M5 (Eda) · T1, M3, N1, N3 (Barış). 25 Ekim'de birleşenler: N3 (#28, Barış), M5 ve H2 (#29, Eda); F6 (#30, Deniz) 26 Ekim gecesi birleşti. T2 tamamlandı; vize raporu 15 Kasım'da teslim edildi.
 
-**Final (12 Aralık durumu):** Bütün final issue'ları kapandı ve değişiklikleri 6 Aralık 2026'da `main`'e birleşti. Açık issue veya PR yok. C1: CI açıldı, 12 Aralık 2026. Yalnızca X3 yayını kaldı: 18 Aralık 2026'da yayına alınıyor; adres https://blood-donation-match.onrender.com. Ayrıntı: [Final görevleri](#final-görevleri-15-kasım).
+**Sunum:** 25 Aralık 2026'da yapıldı; proje bitti.
+
+**Final (18 Aralık durumu, proje tamamlandı):** Bütün final issue'ları kapandı ve değişiklikleri 6 Aralık 2026'da `main`'e birleşti. Açık issue veya PR yok. C1: CI açıldı, 12 Aralık 2026. X3: 18 Aralık 2026'da yayına alındı; adres https://blood-donation-match.onrender.com. Final raporu ve final sunumu 18 Aralık'ta tamamlandı. Ayrıntı: [Final görevleri](#final-görevleri-15-kasım).
 
 Saatler kaba tahmindir. 19 Ekim'de iş yükü eşitlensin diye **M3 Eda'dan Barış'a geçti** (zorluk payları Deniz %35, Eda %34, Barış %31). Yüzde, görevin vize toplamı (57,5 saat, tamamlananlar dahil) içindeki payıdır. Rapor yazımı bu hesaba dahil değildir (bkz. [Rapor](#rapor)).
 
@@ -77,7 +79,7 @@ Ek olarak: eşleştirme algoritmasının **birim testleri geçiyor**.
 ## Geçiş kuralları
 
 1. **Frontend iskeleti (F1) main'e girmeden** hiçbir sayfa PR'ı açılmaz. Herkes aynı iskeletin üstüne yazar.
-2. **Eşleştirme testleri (T1) koddan önce yazılır.** Barış, `CLAUDE.md`'deki uyumluluk tablosundan ve formüllerden testleri yazar. Eda'nın uyumluluk matrisi (M1) bu testlerin 8 kan grubu kısmını geçmeden `findMatches`'e (M4) geçilmez.
+2. **Eşleştirme testleri (T1) koddan önce yazılır.** Barış, `docs/PROJE.md`'deki uyumluluk tablosundan ve formüllerden testleri yazar. Eda'nın uyumluluk matrisi (M1) bu testlerin 8 kan grubu kısmını geçmeden `findMatches`'e (M4) geçilmez.
 3. **Haversine (M2) bilinen bir mesafeyle doğrulanır.** Örnek: Adana merkez (36.9914, 35.3308) ile Mersin merkez (36.8121, 34.6415) arası kuş uçuşu ~64,5 km çıkmalı.
 4. **`findMatches` (M4) bütün testleri (T1) geçmeden** backend'e bağlanmaz (B7).
 5. **Harita bileşeni (H1) main'e girene kadar** kayıt (F4) ve talep oluştur (F6) sayfalarında konum için geçici olarak elle enlem/boylam kutusu kullanılır, sonra bileşenle değiştirilir.
@@ -201,7 +203,7 @@ flowchart LR
 
 | Kod | Görev | Ayrıntı | Puan | Önce bitmeli | Durum | Saat | Pay |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | Eşleştirme birim testleri | Vitest: 8 kan grubu, Haversine doğruluğu, yarıçap. **Koddan önce**, `CLAUDE.md`'deki tablodan yazılır. | **9** | – | ✅ | 2,5 | %4,3 |
+| T1 | Eşleştirme birim testleri | Vitest: 8 kan grubu, Haversine doğruluğu, yarıçap. **Koddan önce**, `docs/PROJE.md`'deki tablodan yazılır. | **9** | – | ✅ | 2,5 | %4,3 |
 | M3 | Yarıçap genişletme | 5 → 10 → 25 → 50 km, K = 3 × ünite. `backend/src/services/matching/radius.ts` içinde saf fonksiyon; T1'deki yarıçap testlerini geçer. Eda'nın M4'ü bunu kullanır. | 6 | M2 (ya da Haversine'in imzası) | ✅ | 2 | %3,5 |
 | N1 | E-posta servisi | Nodemailer; Ethereal deneme kutusuna örnek "acil kan talebi" e-postası (kan grubu, hastane, aciliyet); rapor için ekran görüntüsü | 7 | B1 | ✅ | 3 | %5,2 |
 | ~~F6~~ | ~~Talep oluştur sayfası~~ | 25 Ekim'de Deniz'e geçti | | | ✅ | | |
@@ -234,15 +236,15 @@ Kalın yazılanlar o gün **bitmesi** gereken görevlerdir.
 
 Vize raporu 15 Kasım'da teslim edildi. Final görevleri 15 Kasım'da dağıtıldı ve **21 Kasım'da son haline getirildi**. Bu son halde kapsam hocanın üç zorunlu gereksinimine göre daraltıldı ve iş Deniz, Eda ile Barış arasında kendi alanlarına göre eşitlendi. Ömer'in yükü bilerek az tutuldu, çünkü koordinasyon, PR incelemeleri, git düzeni ve final raporu da onda.
 
-Her görevin GitHub'da bir issue'su var; issue'larda yapılacaklar, kabul ölçütleri, bağımlılıklar, hazır yapay zekâ istemi, branch/commit/PR kuralları ve **son tarih** yazılı. Bütün issue'lar **"Final sunumu"** kilometre taşında. Saatler kaba tahmindir.
+Her görevin GitHub'da bir issue'su var; issue'larda yapılacaklar, kabul ölçütleri, bağımlılıklar, branch/commit/PR kuralları ve **son tarih** yazılı. Bütün issue'lar **"Final sunumu"** kilometre taşında. Saatler kaba tahmindir.
 
 **Planlanan son tarih: bütün final görevleri 6 Aralık 2026, 23.59'a (Türkiye saati) kadar bitmiş ve `main`'e birleşmiş olmalıydı.** İlk yapılacakların son tarihi **22 Kasım 2026, 23.59** idi. Aşağıdaki aşamalar ilk planı gösterir; güncel durum tablolarda yazılıdır. CI 12 Aralık'ta açıldı, X3 yayını 18 Aralık'ta yapılıyor.
 
 Tamamlananlar: B4 giriş/JWT ([#34](https://github.com/OmerYurekli05/blood-donation-matching/issues/34)) ve B15 eşleşme durumu ([#35](https://github.com/OmerYurekli05/blood-donation-matching/issues/35)), ikisi de Ömer.
 
-**Durum (12 Aralık):** Bütün final issue'ları kapandı ve değişiklikleri 6 Aralık 2026'da `main`'e birleşti. Açık issue veya PR yok. Son kontrolde (T3) 483 test geçti, sistem uçtan uca denendi. Son kontrolde bulunan bağışçı panelinin çeviri eksiği ([#129](https://github.com/OmerYurekli05/blood-donation-matching/issues/129)) Ömer tarafından 1 Aralık'ta kapatıldı. C1 tamamlandı: CI 12 Aralık 2026'da açıldı. Kalan tek iş X3 yayını (Ömer): 18 Aralık 2026'da yayına alınıyor; adres https://blood-donation-match.onrender.com. X3'ün kodu hazır: Render ücretsiz planında SMTP kapalı olduğu için API `EMAIL_MODE=log` ile çalışır ([docs/YAYIN.md](YAYIN.md)); ücretsiz veritabanının 30 günlük süresi sunumu kapsasın diye yayın bu tarihe bırakıldı.
+**Durum (18 Aralık):** Bütün final issue'ları kapandı ve değişiklikleri 6 Aralık 2026'da `main`'e birleşti. Açık issue veya PR yok. Son kontrolde (T3) 483 test geçti, sistem uçtan uca denendi. Son kontrolde bulunan bağışçı panelinin çeviri eksiği ([#129](https://github.com/OmerYurekli05/blood-donation-matching/issues/129)) Ömer tarafından 1 Aralık'ta kapatıldı. C1 tamamlandı: CI 12 Aralık 2026'da açıldı. X3 (Ömer) tamamlandı: 18 Aralık 2026'da yayına alındı; adres https://blood-donation-match.onrender.com. X3'ün kodu hazır: Render ücretsiz planında SMTP kapalı olduğu için API `EMAIL_MODE=log` ile çalışır ([docs/YAYIN.md](YAYIN.md)); ücretsiz veritabanının 30 günlük süresi sunumu kapsasın diye yayın bu tarihe bırakıldı.
 
-**Final raporu (29 Kasım):** taslak hazır, `docs/report/CEN317_Final_Report_49_taslak.md` kaynağından `docs/report/_araclar/build_final.py` ile üretiliyor (`.docx` ve `.pdf`). Henüz bitmemiş görevlerin yerleri sarı yer tutucuyla bırakıldı; liste taslağın sonundaki "BEKLEYENLER" bölümünde. Görevler birleştikçe doldurulur, 6 Aralık'tan sonra rapor tamamlanır.
+**Final raporu:** 18 Aralık 2026'da teslim edildi. Raporlar ve sunum bu repoda yer almaz.
 
 ### Yük özeti
 
@@ -274,7 +276,7 @@ Sıralamanın nedeni: aşama 1'deki görevler başkalarının işini açıyor. F
 | D1 | Tek komutla Docker Compose (db + api + web) | [#78](https://github.com/OmerYurekli05/blood-donation-matching/issues/78) | 26 Kasım | 1,5 | ✅ |
 | B13 | Admin backend'i, admin hesabı ve sayfalama | [#39](https://github.com/OmerYurekli05/blood-donation-matching/issues/39) | 30 Kasım | 5,5 | ✅ |
 | F11 | Admin paneli sayfaları | [#47](https://github.com/OmerYurekli05/blood-donation-matching/issues/47) | 3 Aralık | 5 | ✅ |
-| X3 | İnternette yayına alma (Render) | [#37](https://github.com/OmerYurekli05/blood-donation-matching/issues/37) | 3 Aralık | 3 | 18 Aralık 2026'da yayına alınıyor; adres https://blood-donation-match.onrender.com |
+| X3 | İnternette yayına alma (Render) | [#37](https://github.com/OmerYurekli05/blood-donation-matching/issues/37) | 3 Aralık | 3 | Tamamlandı: 18 Aralık 2026'da yayına alındı; adres https://blood-donation-match.onrender.com |
 | R1 | README'de gereksinimlerin karşılanması, LICENSE | [#80](https://github.com/OmerYurekli05/blood-donation-matching/issues/80) | 6 Aralık | 1 | ✅ |
 | T3 | Son kontrol (issue'suz, aşağıda) | – | 6 Aralık | 3 | ✅ |
 
@@ -377,7 +379,7 @@ I18N, Barış'ın F9 ve F14 görevleriyle aynı sayfalara (`DonorDashboard.tsx`,
 - Herkes kendi branch'inde (`omer`, `deniz`, `eda`, `baris`) çalışır. Başlamadan `git pull origin main`.
 - Bir issue = bir PR. PR açıklamasında `Closes #<issue>` bulunur. En az 1 ekip arkadaşı onaylamadan birleştirilmez; CI 12 Aralık 2026'dan beri aktif, otomatik kontroller de geçmelidir.
 - PR öncesi `npm run typecheck`, `npm run lint`, `npm test`, `npm run format` hatasız olmalı.
-- Veritabanı şemasını yalnızca Ömer değiştirir. Yeni paket tam sürümle eklenir ve `CLAUDE.md`'deki sürüm tablosuna yazılır.
+- Veritabanı şemasını yalnızca Ömer değiştirir. Yeni paket tam sürümle eklenir ve `docs/PROJE.md`'deki sürüm tablosuna yazılır.
 - API değişirse `docs/API.md` ve `shared/` aynı PR'da güncellenir.
 - Son tarihe yetişemeyecek kişi en az bir gün önce issue'ya yorum yazar ve Ömer'i etiketler.
 
@@ -413,7 +415,7 @@ Rapor yükü iş dağılımına sayılmaz, herkes kendi alanını yazar. Şablon
 
 ### Final raporu
 
-Şablon: `docs/report/CEN317_Final_Report_Sablon.docx`. Bölümler vizeden farklı: "4. The Project" (sistem nasıl çalışıyor, hangi sonuçlar alındı) ve "5. Conclusions" (sonuç ve gelecek planı). Final raporunu **Ömer** hazırlar ve birleştirir; herkes kendi issue'su bitince o alanın ekran görüntüsünü, kısa açıklamasını ve rapora girecek kod parçasını Ömer'e verir.
+Bölümler vizeden farklı: "4. The Project" (sistem nasıl çalışıyor, hangi sonuçlar alındı) ve "5. Conclusions" (sonuç ve gelecek planı). Final raporunu **Ömer** hazırlar ve birleştirir; herkes kendi issue'su bitince o alanın ekran görüntüsünü, kısa açıklamasını ve rapora girecek kod parçasını Ömer'e verir.
 
 - **4. The Project:** uçtan uca akışın ekran görüntüleri (T3), mesafe deneyi tablosu (M9), README'deki gereksinim tablosu (R1).
 - **5. Conclusions:** final kapsamından çıkarılan çok dalgalı bildirim ve canlı durum (Socket.IO) gelecek planı olarak anlatılır (bkz. [İleride yapılabilecekler](#ileride-yapılabilecekler-final-raporu-5-conclusions)).

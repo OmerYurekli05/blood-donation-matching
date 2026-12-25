@@ -27,9 +27,9 @@ import {
 /**
  * T1: Eşleştirme Motoru Birim Testleri
  *
- * Görev tanımı (docs/GOREV_DAGILIMI.md ve CLAUDE.md):
+ * Görev tanımı (docs/GOREV_DAGILIMI.md ve docs/PROJE.md):
  * "T1 | Eşleştirme birim testleri | Vitest: 8 kan grubu, Haversine doğruluğu, yarıçap.
- *  Koddan önce, CLAUDE.md'deki tablodan yazılır."
+ *  Koddan önce, docs/PROJE.md'deki tablodan yazılır."
  *
  * Kapsam:
  * 1. 8 kan grubu uyumluluk matrisi (M1)
@@ -39,7 +39,7 @@ import {
 
 describe("T1: Eşleştirme Birim Testleri (matching.test.ts)", () => {
   // 1. KAN GRUBU UYUMLULUK MATRİSİ (M1)
-  describe("1. Kan Grubu Uyumluluk Matrisi (CLAUDE.md Tablosu)", () => {
+  describe("1. Kan Grubu Uyumluluk Matrisi (docs/PROJE.md Tablosu)", () => {
     it("8 uluslararası kan grubunu (@bdm/shared) eksiksiz içerir", () => {
       expect(BLOOD_TYPES).toHaveLength(8);
       const expectedTypes: BloodType[] = [
@@ -64,7 +64,7 @@ describe("T1: Eşleştirme Birim Testleri (matching.test.ts)", () => {
       expect(BLOOD_TYPE_LABELS.A_POS).toBe("A Rh+");
     });
 
-    describe("CLAUDE.md Uyumluluk Tablosuna Göre 8 Alıcı Grubu", () => {
+    describe("docs/PROJE.md Uyumluluk Tablosuna Göre 8 Alıcı Grubu", () => {
       it("0- (O_NEG) alıcısı: Yalnızca 0- (O_NEG) bağışçıdan alabilir", () => {
         const donors = getCompatibleDonorTypes("O_NEG");
         expect(donors).toEqual(["O_NEG"]);

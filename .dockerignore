@@ -8,7 +8,6 @@
 backend/src/generated
 .git
 .github
-.claude
 .vscode
 docs
 *.log

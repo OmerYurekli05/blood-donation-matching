@@ -1,18 +1,14 @@
 # Kurulum Rehberi (Windows)
 
-Bu rehber projeye katılan ekip arkadaşları içindir. Adımları sırayla uygula. Docker indirmesi ve bir yeniden başlatma dahil toplamda 45–60 dakika sürer, iyi bir internet bağlantısında yapman iyi olur.
+Bu rehber projeyi Windows bilgisayarda sıfırdan çalıştırmak isteyenler içindir. Yalnızca denemek istiyorsan Docker yeterli: [README](../README.md#quick-start). Geliştirmek için adımları sırayla uygula. Docker indirmesi ve bir yeniden başlatma dahil toplamda 45–60 dakika sürer, iyi bir internet bağlantısında yapman iyi olur.
 
-Editör olarak **Antigravity IDE** kullanıyoruz. VS Code kurmana gerek yok. Git işlemlerini editörden bağımsız olsun diye terminal komutlarıyla anlatıyoruz, böylece hangi editörü kullanırsan kullan aynı şekilde çalışır.
+Editör olarak **Visual Studio Code** öneriyoruz. Git işlemleri terminal komutlarıyla anlatılır; hangi editörü kullanırsan kullan aynı şekilde çalışır.
 
 ---
 
-## 1. GitHub davetini kabul et
+## 1. Repoya eriş
 
-1. GitHub hesabınla giriş yap.
-2. E-postana gelen davetteki **View invitation** bağlantısına tıkla ya da şu adrese git: https://github.com/OmerYurekli05/blood-donation-matching/invitations
-3. **Accept invitation** butonuna bas.
-
-> Repo gizli (private). Daveti kabul etmeden repo sayfası "404" gösterir. Davet 7 gün geçerlidir, süresi dolarsa Ömer'e yaz.
+Repo herkese açıktır; indirmek ve çalıştırmak için davet ya da GitHub hesabı gerekmez. Değişiklik önermek istersen repoyu kendi hesabına kopyala (**Fork**) ve Pull Request aç: [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ---
 
@@ -53,7 +49,7 @@ Projenin backend'i ve frontend'i Node.js ile çalışır. PowerShell'de önce ku
 node -v
 ```
 
-`v24.x.x` görüyorsan 5. adıma geç. Hata verdiyse ya da sürüm 24'ten küçükse:
+`v24.11.0` veya daha yeni bir 24.x sürümü görüyorsan 5. adıma geç. Hata verdiyse ya da sürüm 24.11.0'dan küçükse:
 
 ```powershell
 winget install --id OpenJS.NodeJS.LTS -e
@@ -105,14 +101,10 @@ Herkes PostgreSQL veritabanını kendi bilgisayarında Docker ile çalıştırı
 
 ---
 
-## 6. Antigravity IDE'yi kur
+## 6. Visual Studio Code'u kur
 
-1. https://antigravity.google/download adresine git.
-2. **Antigravity IDE** bölümünden Windows **x64** sürümünü indir. Bilgisayarın ARM işlemciliyse (ör. Snapdragon) ARM64 sürümünü seç.
-3. İndirilen dosyayı çalıştır ve kurulumu tamamla.
-4. İlk açılışta Google hesabınla giriş yapman istenebilir.
-
-> Sayfada **App**, **IDE** ve **CLI** olmak üzere üç ayrı ürün var. Bize **IDE** lazım. CLI'yi kurma.
+1. https://code.visualstudio.com adresine git ve Windows sürümünü indir.
+2. İndirilen dosyayı çalıştır ve kurulumu tamamla.
 
 ---
 
@@ -131,19 +123,19 @@ Bitince repo `Belgeler\blood-donation-matching` klasöründe olur.
 
 ---
 
-## 8. Projeyi Antigravity'de aç
+## 8. Projeyi VS Code'da aç
 
-1. Antigravity IDE'yi aç.
+1. VS Code'u aç.
 2. Üst menüden **File → Open Folder** seç.
 3. `Belgeler\blood-donation-matching` klasörünü seç.
 
-Sol tarafta `README.md`, `CLAUDE.md`, `backend`, `frontend` gibi dosya ve klasörleri görüyorsan tamamdır.
+Sol tarafta `README.md`, `docs`, `backend`, `frontend` gibi dosya ve klasörleri görüyorsan tamamdır.
 
 **Terminali açmak için:** üst menüden **Terminal → New Terminal** seç ya da `` Ctrl+` `` tuşlarına bas (`` ` `` tuşu, Esc'nin altındadır). Bu terminal doğrudan proje klasöründe açılır. Bundan sonraki bütün komutları bu terminalde çalıştır.
 
 ### Önerilen eklentileri kur
 
-Repoda projenin ihtiyaç duyduğu eklentilerin listesi var (`.vscode/extensions.json`). Antigravity ve VS Code bu listeyi okur.
+Repoda projenin ihtiyaç duyduğu eklentilerin listesi var (`.vscode/extensions.json`). VS Code bu listeyi okur.
 
 1. Proje ilk açıldığında sağ altta **"Do you want to install the recommended extensions?"** diye bir bildirim çıkar. **Install** (ya da **Install All**) butonuna bas.
 2. Bildirim çıkmadıysa ya da kapattıysan: sol menüden **Extensions** ekranını aç (`Ctrl+Shift+X`), arama kutusuna `@recommended` yaz ve listedeki eklentilerin hepsini kur.
@@ -196,24 +188,15 @@ Uygulamayı başlatmak için `npm run dev`. Tarayıcıda `http://localhost:4000/
 
 ---
 
-## 9. Kendi branch'ine geç
+## 9. Yeni bir branch aç
 
-Herkesin kendi branch'i var. Kendi branch adınla:
-
-```powershell
-git fetch origin
-git checkout <branch-adın>
-```
-
-Örnek: `git checkout deniz`
-
-Hangi branch'te olduğunu görmek için:
+Değişiklik yapacaksan `main` üzerinde çalışma, yeni bir branch aç:
 
 ```powershell
-git branch
+git switch -c <branch-adın>
 ```
 
-Başında `*` olan, şu anki branch'tir. **`main` üzerinde çalışma.** Branch'in yoksa Ömer'e yaz.
+`git branch` komutunda başında `*` olan, şu anki branch'tir. Bu repoya doğrudan yazma yetkisi yalnızca repo sahibindedir; göndermek için önce repoyu GitHub'da **Fork** ile kendi hesabına kopyala ve klonlarken kendi fork'unun adresini kullan.
 
 ---
 
@@ -249,13 +232,13 @@ Commit mesajları: `feat:` yeni özellik, `fix:` hata düzeltme, `docs:` doküma
 1. https://github.com/OmerYurekli05/blood-donation-matching adresine git.
 2. Üstte çıkan sarı **Compare & pull request** butonuna bas. Çıkmadıysa **Pull requests → New pull request** seç, `base: main` ← `compare: <branch-adın>` olarak ayarla.
 3. Açıklama şablonunu doldur ve **Create pull request** bas.
-4. Bir ekip arkadaşı inceleyip onaylayınca merge edilir.
+4. İncelenip onaylanınca merge edilir.
 
 ---
 
 ## Gerçek e-posta (Gmail)
 
-Geliştirmede `backend/.env` içindeki `SMTP_USER` ve `SMTP_PASS` boş bırakıldığında e-postalar otomatik olarak **Ethereal** deneme kutusuna gider ve önizleme bağlantısı geliştirme ortamında terminale yazılır. Gerçek posta kutularına e-posta göndermek (ör. sunum demosu) veya `NODE_ENV=production` ile çalışmak için Gmail SMTP yapılandırması gerekir.
+Geliştirmede `backend/.env` içindeki `SMTP_USER` ve `SMTP_PASS` boş bırakıldığında e-postalar otomatik olarak **Ethereal** deneme kutusuna gider ve önizleme bağlantısı geliştirme ortamında terminale yazılır. Gerçek posta kutularına e-posta göndermek (ör. sunum demosu) veya `NODE_ENV=production` ve `EMAIL_MODE=send` ile çalışmak için Gmail SMTP yapılandırması gerekir; `EMAIL_MODE=log` iken SMTP bilgisi gerekmez.
 
 > **Not:** Render'ın ücretsiz planında SMTP portları (25, 465, 587) kapalıdır ([YAYIN.md](YAYIN.md)). Gerçek e-posta gönderimi yerel bilgisayardan veya SMTP'ye izin veren bir sunucudan yapılır.
 
@@ -311,24 +294,19 @@ Uygulamanın internetteki sürümü Render'dadır; `main`'e birleşen her deği�
 
 | Sorun | Çözüm |
 | --- | --- |
-| `git` komutu tanınmıyor | Git kurulduktan sonra PowerShell'i ve Antigravity'yi kapatıp yeniden aç. |
-| Repo sayfası 404 veriyor | GitHub davetini kabul etmemişsin (1. adım). |
-| `git push` izin hatası veriyor | Doğru GitHub hesabıyla giriş yaptığından ve daveti kabul ettiğinden emin ol. |
-| `git pull origin main` sonrası "CONFLICT" yazıyor | Aynı dosyanın aynı yerini iki kişi değiştirmiş. Antigravity'de çakışan dosyayı aç, hangi satırların kalacağını seç, sonra `git add .` ve `git commit` yap. Emin değilsen ekibe yaz. |
+| `git` komutu tanınmıyor | Git kurulduktan sonra PowerShell'i ve VS Code'u kapatıp yeniden aç. |
+| `git push` izin hatası veriyor | Bu repoya doğrudan yazma yetkin yok. Repoyu fork'la ve kendi kopyana gönder. |
+| `git pull origin main` sonrası "CONFLICT" yazıyor | Aynı dosyanın aynı yerini iki kişi değiştirmiş. Editörde çakışan dosyayı aç, hangi satırların kalacağını seç, sonra `git add .` ve `git commit` yap. Emin değilsen ekibe yaz. |
 | Yanlışlıkla `main` üzerinde değişiklik yaptın (henüz commit etmedin) | `git checkout <branch-adın>` ile kendi branch'ine geç, değişiklikler seninle gelir. |
 | `.env` dosyası | Asla commit edilmez. `.env.example` dosyasını kopyalayıp adını `.env` yap ve kendi değerlerini yaz. |
 | `npm` "running scripts is disabled on this system" diyor | 4. adımdaki `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` komutunu çalıştır, terminali yeniden aç. |
-| `docker` ya da `node` komutu tanınmıyor | Kurulumdan önce açılmış terminaller yeni programları görmez. Terminali (gerekirse Antigravity'yi) kapatıp yeniden aç. |
+| `docker` ya da `node` komutu tanınmıyor | Kurulumdan önce açılmış terminaller yeni programları görmez. Terminali (gerekirse VS Code'u) kapatıp yeniden aç. |
 | Docker "Virtualization not enabled" / "WSL2 is unable to start" diyor | 5. adımdaki nottaki sırayı izle: yeniden başlat → `bcdedit` → BIOS. Olmazsa Neon'a geç. |
 | `docker compose up -d db` "cannot connect to the Docker daemon" diyor | Docker Desktop açık değil. Aç ve "Engine running" yazısını bekle. |
 | `docker compose up -d db` "port 5432 is already allocated" diyor | Bilgisayarda başka bir PostgreSQL çalışıyor. Onu kapat ya da gruba yaz. |
 | `npm run dev` "port 4000 / 5173 already in use" diyor | Docker'da `api` ya da `web` açık kalmış: `docker compose stop api web`. |
 
 ---
-
-## Antigravity sorun çıkarırsa
-
-Repo editörden bağımsızdır. Antigravity'de bir sorun yaşarsan aynı klasörü VS Code (https://code.visualstudio.com) ile açabilirsin. Git komutları aynı kalır.
 
 ## Mesafe deneyi (M9)
 
@@ -340,4 +318,4 @@ npm run experiment:distance -w @bdm/backend
 
 Betik elle çalıştırılır ve veritabanı gerektirmez. Varsayılan olarak genel OSRM sunucusuna bağlanır. Başka bir OSRM sunucusu kullanmak için terminalde `OSRM_URL` ayarlanabilir. İstekler sırayla ve aralarında en az 1100 ms olacak şekilde gönderilir.
 
-Komut, [CSV ham verisini](report/final/mesafe-deneyi.csv) ve [rapor özetini](report/final/mesafe-deneyi.md) yeniden yazar. Ölçüm tarihi ve sunucu gecikmesi her çalıştırmada değişebilir.
+Komut, [CSV ham verisini](mesafe-deneyi/mesafe-deneyi.csv) ve [rapor özetini](mesafe-deneyi/mesafe-deneyi.md) yeniden yazar. Ölçüm tarihi ve sunucu gecikmesi her çalıştırmada değişebilir.

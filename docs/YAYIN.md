@@ -61,9 +61,9 @@ Kaynak: [render.com/docs/free](https://render.com/docs/free) ve [render.com/pric
 
 ## Kontrol listesi
 
-- [ ] `https://blood-donation-match-api.onrender.com/api/health` → `{"status":"ok",...}`
+- [x] `https://blood-donation-match-api.onrender.com/api/health` → `{"status":"ok",...}`
 - [ ] Arayüzde kayıt → giriş → talep oluşturma → eşleşme listesi ve harita
-- [ ] Bir talep sayfasını yenileyince (`/requests/...`) 404 yerine uygulama açılıyor
+- [x] Bir talep sayfasını yenileyince (`/requests/...`) 404 yerine uygulama açılıyor
 - [ ] Talep oluşunca API günlüğünde `[E-posta günlük modunda, gönderilmedi]` satırları görünüyor; `ayse.yilmaz@seed.test` panelinde gelen talebi kabul edebiliyor
 - [ ] `admin@seed.test` ile `/admin` paneli açılıyor
 - [ ] `main`'e birleştirme sonrası yeni sürüm kendiliğinden yayınlanıyor

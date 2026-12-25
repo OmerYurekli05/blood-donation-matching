@@ -1,15 +1,13 @@
 # Teknoloji Seçimi
 
-Ekipçe 17 Ekim 2026'da kararlaştırıldı. Etkileşimli karşılaştırma sayfası: https://claude.ai/artifact/4oS83UuXrEBbFjAX579s22
+Ekipçe 17 Ekim 2026'da kararlaştırıldı. Bu belge kararın alındığı günü anlatır; kullanılan son sürümler [PROJE.md](PROJE.md) içindedir. React Hook Form planda vardı ama kullanılmadı, formlar React ve ortak Zod şemalarıyla çalışır.
 
 ## Seçerken kullanılan ölçütler
 
 1. **Sektör standardı:** Şirketlerde en çok kullanılan, iş ilanlarında en çok aranan araçlar.
-2. **Yapay zekâ ile uyum:** Kod yapay zekâ desteğiyle yazılacağı için, yapay zekânın en çok örnek gördüğü ve en az hata yaptığı araçlar.
-3. **Hataları erken yakalama:** Yapay zekânın yanlış kodunu çalıştırmadan, yazarken yakalayan araçlar (TypeScript, Zod).
+2. **Kaynak bolluğu:** Belgesi, örneği ve topluluğu geniş araçlar.
+3. **Hataları erken yakalama:** Yanlış kodu çalıştırmadan, yazarken yakalayan araçlar (TypeScript, Zod).
 4. **Bizi üzmeyecek olan:** Kurulumu dertsiz, ücretsiz, kredi kartı istemeyen, Windows'ta sorunsuz çalışan araçlar.
-
-Ekip sıfırdan dil öğrenmeyecek, yapay zekâ ile ilerleyecek; bu yüzden öğrenme zorluğu ölçüt değildir.
 
 ## Özet
 
@@ -34,17 +32,17 @@ Ekip sıfırdan dil öğrenmeyecek, yapay zekâ ile ilerleyecek; bu yüzden öğ
 
 ## Sürüm kuralı
 
-Prisma, Tailwind, ESLint ve Zod'un son ana sürümlerinde ayar dosyaları ve kurulum değişti. Yapay zekâ eski sürüme göre kod yazabilir ve "neden çalışmıyor" diye yarım gün kaybedilir. Bu yüzden:
+Prisma, Tailwind, ESLint ve Zod'un son ana sürümlerinde ayar dosyaları ve kurulum değişti. Eski sürüme göre yazılmış bir örneği izlemek yarım gün kaybettirebilir. Bu yüzden:
 
 1. Sürümler `package.json` içinde tam sabitlenir (`npm install --save-exact`, kökte `.npmrc` ile `save-exact=true`).
-2. Kullanılan sürümler kurulumdan sonra `CLAUDE.md`'deki sürüm tablosuna yazılır.
-3. Kurulum ya da ayar hatasında yapay zekâya "bu paketin **bizim sürümümüzün** resmi dokümanına göre yaz" denir.
+2. Kullanılan sürümler kurulumdan sonra [PROJE.md](PROJE.md)'deki sürüm tablosuna yazılır.
+3. Kurulum ya da ayar hatasında paketin **bizim sürümümüzün** resmi dokümanına bakılır.
 
 ## Ortam notları
 
 - **Veritabanı:** Herkes PostgreSQL'i kendi bilgisayarında Docker ile çalıştırır. Docker Desktop (WSL2) sorun çıkarırsa o kişi kendine ücretsiz bir [Neon](https://neon.tech) veritabanı açar. **Ortak tek bir veritabanı kullanılmaz:** herkesin migration'ı birbirininkini bozar.
 - **Şifreleme:** `bcrypt` yerine `bcryptjs` kullanılır. Kod aynıdır, ama `bcrypt` native derleme ister ve Windows'ta sık kurulum hatası verir.
-- **React Router:** Kütüphane modu kullanılır, framework modu değil. Yapay zekâ ikisini karıştırabilir.
+- **React Router:** Kütüphane modu kullanılır, framework modu değil. Örnek ararken ikisi karıştırılmamalı.
 - **OSRM:** Sadece en yakın 5 aday için, 3 sn zaman aşımıyla çağrılır; cevap yoksa Haversine değeri kullanılır.
 
 ---
@@ -53,11 +51,11 @@ Prisma, Tailwind, ESLint ve Zod'un son ana sürümlerinde ayar dosyaları ve kur
 
 *Sunucu tarafı: kayıt/giriş, talepler, eşleştirmeyi çağırma, e-posta gönderme. Bu seçim aşağıdaki ORM, e-posta ve test seçeneklerini belirler.*
 
-**Karar: TypeScript + Node.js + Express.** Frontend de TypeScript olacağı için ekip tek dille çalışır, aynı tipleri (ör. kan grubu, talep) iki tarafta paylaşırız. Express en yaygın ve en sade Node çatısı; yapay zekâ onu en iyi bilen çatı. TypeScript, yapay zekânın yazdığı koddaki hataların çoğunu daha çalıştırmadan gösterir.
+**Karar: TypeScript + Node.js + Express.** Frontend de TypeScript olacağı için ekip tek dille çalışır, aynı tipleri (ör. kan grubu, talep) iki tarafta paylaşırız. Express en yaygın ve en sade Node çatısı. TypeScript, koddaki hataların çoğunu daha çalıştırmadan gösterir.
 
 **Seçilen: TypeScript · Node.js + Express** · Sektörde: Çok yaygın · Sorun riski: Düşük
 
-- **Artıları:** Frontend ile aynı dil ve ortak tipler; Yapay zekânın en iyi bildiği backend yığını; Prisma, Zod, Vitest gibi araçlar TypeScript'e göre tasarlandı
+- **Artıları:** Frontend ile aynı dil ve ortak tipler; Kaynağı ve örneği bol; Prisma, Zod, Vitest gibi araçlar TypeScript'e göre tasarlandı
 - **Eksileri:** Express klasör düzeni dayatmaz, düzeni biz kurarız (planda hazır)
 
 **Alternatifler**
@@ -65,13 +63,13 @@ Prisma, Tailwind, ESLint ve Zod'un son ana sürümlerinde ayar dosyaları ve kur
 | Seçenek | Ne zaman seçerdik | Neden seçmedik |
 | --- | --- | --- |
 | TypeScript · NestJS | Kurumsal TypeScript projelerinin standardı. Proje büyük ve uzun ömürlü olsaydı seçerdik. | Dekoratörler ve bağımlılık enjeksiyonu yüzünden kod uzar; Bu boyutta bir proje için ağır kalır |
-| JavaScript · Node.js + Express | Önceki önerimdi. Tipsiz olduğu için yapay zekâ hataları ancak çalışınca ortaya çıkar. | Yanlış alan adı, eksik parametre gibi hatalar ancak çalışırken görülür |
+| JavaScript · Node.js + Express | İlk seçenekti. Tipsiz olduğu için hatalar ancak çalışınca ortaya çıkar. | Yanlış alan adı, eksik parametre gibi hatalar ancak çalışırken görülür |
 
 ## Frontend
 
 *Kullanıcının gördüğü web arayüzü: giriş, kayıt, talep oluştur, talep detayı, bağışçı paneli.*
 
-**Karar: React + TypeScript + Vite.** React dünyada en çok kullanılan arayüz kütüphanesi ve yapay zekânın en iyi bildiği. Vite, React projelerini başlatmanın bugünkü standart yolu; çok hızlı ve sade. Backend'i zaten ayrı yazdığımız için Next.js gibi daha büyük bir çatıya gerek yok.
+**Karar: React + TypeScript + Vite.** React dünyada en çok kullanılan arayüz kütüphanesi. Vite, React projelerini başlatmanın bugünkü standart yolu; çok hızlı ve sade. Backend'i zaten ayrı yazdığımız için Next.js gibi daha büyük bir çatıya gerek yok.
 
 **Seçilen: React + TypeScript + Vite** · Sektörde: Çok yaygın · Sorun riski: Düşük
 
@@ -82,7 +80,7 @@ Prisma, Tailwind, ESLint ve Zod'un son ana sürümlerinde ayar dosyaları ve kur
 
 | Seçenek | Ne zaman seçerdik | Neden seçmedik |
 | --- | --- | --- |
-| Next.js (React + TypeScript) | React'in tam yığın çatısı. Backend'i de onun içinde yazsaydık seçerdik. | Ayrı Express backend ile birlikte gereksiz karmaşıklık; Sunucu/istemci bileşen ayrımı yapay zekâyı da sık şaşırtır |
+| Next.js (React + TypeScript) | React'in tam yığın çatısı. Backend'i de onun içinde yazsaydık seçerdik. | Ayrı Express backend ile birlikte gereksiz karmaşıklık; Sunucu/istemci bileşen ayrımı öğrenmeyi zorlaştırır |
 | Vue 3 + TypeScript + Vite | React'e güçlü bir alternatif, özellikle Asya ve Avrupa'da yaygın. | React'e göre daha az kaynak ve kütüphane; Planlar React'e göre yazıldı |
 | Angular | Kurumsal projelerde yaygın. Büyük ve uzun ömürlü bir kurumsal uygulama olsaydı seçerdik. | En ağır ve en çok kod isteyen seçenek |
 
@@ -90,12 +88,12 @@ Prisma, Tailwind, ESLint ve Zod'un son ana sürümlerinde ayar dosyaları ve kur
 
 *Giriş, kayıt, talep detayı gibi sayfalar arasında geçiş ve giriş yapmamış kullanıcıyı engelleme.*
 
-**Karar: React Router (kütüphane modu).** React'te sayfa yönlendirmenin standardı. Son sürümünde iki kullanım biçimi var: tam çatı (framework) modu ve klasik kütüphane modu. Vite + ayrı backend yapımız için **kütüphane modu** doğru olan. Yapay zekâ ikisini karıştırabildiği için bu, CLAUDE.md'ye açıkça yazılır.
+**Karar: React Router (kütüphane modu).** React'te sayfa yönlendirmenin standardı. Son sürümünde iki kullanım biçimi var: tam çatı (framework) modu ve klasik kütüphane modu. Vite + ayrı backend yapımız için **kütüphane modu** doğru olan. İkisi kolay karıştığı için bu, [PROJE.md](PROJE.md)'de açıkça yazar.
 
 **Seçilen: React Router (kütüphane modu)** · Sektörde: Çok yaygın · Sorun riski: Düşük
 
 - **Artıları:** Korumalı sayfa (giriş yapmadan açılmaz) kurmak kolay; En çok örnek
-- **Eksileri:** Framework moduyla karıştırılmamalı (CLAUDE.md'de not olacak)
+- **Eksileri:** Framework moduyla karıştırılmamalı (PROJE.md'de yazıyor)
 
 **Alternatifler**
 
@@ -125,7 +123,7 @@ Prisma, Tailwind, ESLint ve Zod'un son ana sürümlerinde ayar dosyaları ve kur
 
 *Sayfaların nasıl görüneceği ve buton, form, tablo, açılır menü gibi parçalar.*
 
-**Karar: Tailwind CSS + shadcn/ui.** Tailwind bugün en popüler CSS yaklaşımı. shadcn/ui, Tailwind ile yazılmış hazır bileşenleri (buton, form, tablo, diyalog) projeye kopyalar; şık ve tutarlı görünür, istediğimiz gibi değiştirebiliriz. Yapay zekâ ikisini de çok iyi biliyor.
+**Karar: Tailwind CSS + shadcn/ui.** Tailwind bugün en popüler CSS yaklaşımı. shadcn/ui, Tailwind ile yazılmış hazır bileşenleri (buton, form, tablo, diyalog) projeye kopyalar; şık ve tutarlı görünür, istediğimiz gibi değiştirebiliriz.
 
 **Seçilen: Tailwind CSS + shadcn/ui** · Sektörde: Çok yaygın · Sorun riski: Düşük
 
@@ -209,7 +207,7 @@ Prisma, Tailwind, ESLint ve Zod'un son ana sürümlerinde ayar dosyaları ve kur
 
 | Seçenek | Ne zaman seçerdik | Neden seçmedik |
 | --- | --- | --- |
-| Vizede sadece Haversine, OSRM finalde | Vize çok sıkışırsa. Önceki önerimdi. | Hoca vizede gereksinimi karşılanmamış sayabilir |
+| Vizede sadece Haversine, OSRM finalde | Vize çok sıkışırsa. İlk plandı. | Hoca vizede gereksinimi karşılanmamış sayabilir |
 | Vizeden itibaren OSRM | Hocanın gereksinim cümlesine en birebir uyan çözüm. | Yedeksiz: demo günü sunucu çökerse akış durur; Bütün adaylar için çağırmak sunucuyu zorlar, önce Haversine ile süzmek yine gerekir |
 | PostGIS (veritabanında mesafe) | Konum sorgularını veritabanının kendisine yaptırmak. Binlerce bağışçı olsaydı seçerdik. | Eda'nın algoritmayı kendi yazması ve test etmesi azalır, rapordaki algoritma bölümü zayıflar; Prisma ile kullanımı ham SQL gerektirir |
 
@@ -304,7 +302,7 @@ Prisma, Tailwind, ESLint ve Zod'un son ana sürümlerinde ayar dosyaları ve kur
 
 ## Kod düzeni
 
-*Dört kişinin (ve yapay zekânın) yazdığı kodun aynı biçimde görünmesi.*
+*Dört kişinin yazdığı kodun aynı biçimde görünmesi.*
 
 **Karar: ESLint + Prettier.** Prettier kodu kaydederken otomatik biçimlendirir; ESLint şüpheli kodu (kullanılmayan değişken, unutulmuş await) işaretler. Herkesin kodu aynı görünür, PR incelemesinde biçim tartışması olmaz. Vite ve şablonlar ikisini de hazır getirir.
 
@@ -324,11 +322,11 @@ Prisma, Tailwind, ESLint ve Zod'un son ana sürümlerinde ayar dosyaları ve kur
 
 *Commit mesajları ve yorumlar Türkçe olabilir, buradaki soru kodun kendisi.*
 
-**Karar: İngilizce adlar.** Sektörde standart. Rapor İngilizce olduğu için ekteki kod parçalarıyla uyumlu durur. Kütüphaneler İngilizce olduğu için kod karışık dilde görünmez. Yapay zekâ da İngilizce adlarla daha tutarlı kod üretir.
+**Karar: İngilizce adlar.** Sektörde standart. Rapor İngilizce olduğu için ekteki kod parçalarıyla uyumlu durur. Kütüphaneler İngilizce olduğu için kod karışık dilde görünmez.
 
 **Seçilen: İngilizce adlar** · Sektörde: Standart · Sorun riski: Düşük
 
-- **Artıları:** Rapor ve kod ekleri tutarlı; Yapay zekâ ile daha tutarlı sonuç
+- **Artıları:** Rapor ve kod ekleri tutarlı
 - **Eksileri:** Yok denecek kadar az
 
 **Alternatifler**

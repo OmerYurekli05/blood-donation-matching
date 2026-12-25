@@ -1,4 +1,4 @@
-// Veritabanı şeması (B2). Alanlar docs/API.md ve CLAUDE.md "Veritabanı şeması" ile uyumludur.
+// Veritabanı şeması (B2). Alanlar docs/API.md ve docs/PROJE.md "Veritabanı şeması" ile uyumludur.
 // Koddaki adlar camelCase, veritabanındaki tablo ve sütun adları snake_case (@map / @@map).
 // Enum değerleri shared/src/enums.ts ile birebir aynıdır (backend/tests/schema.test.ts kontrol eder).
 

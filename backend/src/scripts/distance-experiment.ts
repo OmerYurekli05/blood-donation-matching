@@ -53,7 +53,7 @@ const HOSPITALS: { name: string; latitude: number; longitude: number; osm: strin
 const REQUEST_INTERVAL_MS = 1_100;
 const TOP_COUNT = 5;
 const baseUrl = process.env.OSRM_URL ?? "https://router.project-osrm.org";
-const outputDir = new URL("../../../docs/report/final/", import.meta.url);
+const outputDir = new URL("../../../docs/mesafe-deneyi/", import.meta.url);
 const csv = [
   "hospital,osm_object,donor_id,haversine_km,road_km,road_to_haversine,osrm_elapsed_ms,osrm_status",
 ];

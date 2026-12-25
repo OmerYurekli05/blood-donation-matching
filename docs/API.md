@@ -872,7 +872,7 @@ Bu belgedeki gövdeler `shared/src/` içinde şu adlarla tanımlanır; frontend 
 
 ## Veritabanına yansıyan eklemeler
 
-Sözleşme, `CLAUDE.md`'deki şemaya şu alanları ekler (B2'de Prisma şemasına yazılır):
+Sözleşme, `docs/PROJE.md`'deki şemaya şu alanları ekler (B2'de Prisma şemasına yazılır):
 
 | Tablo | Yeni alan | Neden |
 | --- | --- | --- |

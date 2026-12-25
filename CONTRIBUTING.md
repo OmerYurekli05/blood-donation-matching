@@ -1,9 +1,13 @@
 # Katkı kuralları
 
+Proje dersi için tamamlandı (Aralık 2026). Repo herkese açıktır: okuyabilir, çalıştırabilir ve [MIT lisansıyla](LICENSE) kullanabilirsin. `main` dalına yalnızca repo sahibi yazar; değişiklik önermek için repoyu fork'la ve Pull Request aç.
+
+Aşağıdaki kurallar proje boyunca ekipte kullanıldı, yeni PR'lar için de geçerlidir.
+
 ## Branch düzeni
 
 - `main` her zaman çalışan branch'tir. **Doğrudan push yok**, yalnızca Pull Request ile birleştirme.
-- Herkes kendi branch'inde çalışır.
+- Ekipte herkes kendi branch'inde çalıştı; dışarıdan katkı için kendi fork'unda bir branch aç.
 
 ## Günlük akış
 
@@ -16,7 +20,7 @@ git commit -m "feat: haversine mesafe fonksiyonu"
 git push origin <branch>
 ```
 
-Sonra GitHub'da `<branch> → main` Pull Request aç. En az 1 ekip arkadaşı inceledikten sonra merge edilir.
+Sonra GitHub'da `<branch> → main` Pull Request aç. En az 1 kişi inceledikten sonra merge edilir.
 
 ## CI
 

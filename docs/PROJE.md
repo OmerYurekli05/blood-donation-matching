@@ -1,8 +1,13 @@
-# Blood Donation Matching System — Proje Bağlamı
+# Proje Rehberi
 
-Çukurova Üniversitesi, Bilgisayar Mühendisliği, **CEN317 Engineering Design** dersi projesi (proje no. 49). 4 kişilik ekip.
+Projenin teknik özeti: kapsam, teknoloji sürümleri, kod düzeni, mimari, veritabanı ve algoritmalar.
+Çukurova Üniversitesi, Bilgisayar Mühendisliği, **CEN317 Engineering Design** dersi, proje no. 49.
 
-## Proje tanımı (hocanın verdiği)
+> **Durum:** Proje tamamlandı. Vize raporu 15 Kasım, final raporu 18 Aralık 2026'da teslim edildi; final sunumu 25 Aralık 2026'da yapıldı.
+
+Metindeki `B4`, `F6`, `M5` gibi kodlar [görev dağılımındaki](GOREV_DAGILIMI.md) görevlerdir. `P0` / `P1` / `P2` geliştirme sırasındaki öncelikleri gösterir (P0: vize, P1: vize hedefi, P2: final); hepsinin son durumu görev dağılımında yazar.
+
+## Proje tanımı
 
 Acil kan ihtiyacı olan hastalar ile uygun kan grubuna ve konuma sahip gönüllü bağışçıları eşleştiren platform.
 
@@ -11,30 +16,11 @@ Acil kan ihtiyacı olan hastalar ile uygun kan grubuna ve konuma sahip gönüll�
 2. Kan grubu uyumluluk matrisine göre otomatik eşleştirme yapılması
 3. Bildirim mekanizması kurulması
 
-## Teslim tarihleri
-
-- **Vize (interim) raporu: 15 Kasım 2026'da teslim edildi.**
-- **Kod 25 Ekim akşamı dondurulur** (25 Ekim kararı; önceden 1 Kasım). 26 Ekim'den itibaren yalnızca rapor; kodda sadece rapor için zorunlu hata düzeltmesi.
-- 2–7 Kasım vize haftası, projeye dokunulmayacak.
-- 8 Kasım: yalnızca rapor son kontrolü (format, içindekiler, kaynakça, PDF).
-- **Final görevleri:** ilk yapılacaklar **22 Kasım 2026, 23.59**; bütün final issue'ları **6 Aralık 2026, 23.59**'a kadar bitmiş ve `main`'e birleşmiş.
-- Final sunumu: vizeden sonra (tarih henüz belli değil).
-
-## Öncelik seviyeleri
-
-| Öncelik | Anlamı |
-| --- | --- |
-| **P0** | Vizeye kadar (kod dondurma: 25 Ekim) mutlaka çalışmalı |
-| **P1** | Vize hedefi; yetişmezse raporda "gelecek plan" bölümüne yazılır |
-| **P2** | Final sunumuna kadar |
-
-**Vize için başarı ölçütü:** Bağışçı kaydolur → talep oluşturulur → sistem uyumlu bağışçıları mesafeye göre sıralı listeler ve haritada gösterir.
-
 ## Teknoloji yığını
 
-Ekipçe 17 Ekim 2026'da kararlaştırıldı. Gerekçeler ve alternatifler: [docs/TEKNOLOJI.md](docs/TEKNOLOJI.md)
+Ekipçe 17 Ekim 2026'da kararlaştırıldı. Gerekçeler ve alternatifler: [TEKNOLOJI.md](TEKNOLOJI.md)
 
-Ölçütler: sektör standardı, yapay zekâ ile uyum, hataların erken yakalanması, Windows'ta sorunsuz kurulum. Kod yapay zekâ desteğiyle yazılır.
+Ölçütler: sektör standardı, kaynak ve örnek bolluğu, hataların erken yakalanması, Windows'ta sorunsuz kurulum.
 
 | Katman | Seçim |
 | --- | --- |
@@ -44,7 +30,7 @@ Ekipçe 17 Ekim 2026'da kararlaştırıldı. Gerekçeler ve alternatifler: [docs
 | Backend | Express, REST API, JSON |
 | Frontend | React + Vite, React Router (**kütüphane modu**, framework modu değil) |
 | Görünüm | Tailwind CSS + shadcn/ui |
-| Form ve doğrulama | Zod (frontend ve backend ortak) + React Hook Form |
+| Form ve doğrulama | Zod (frontend ve backend ortak); formlar React durumuyla (React Hook Form planlandı, kullanılmadı) |
 | API istekleri | Axios + TanStack Query |
 | Harita | Leaflet + OpenStreetMap (react-leaflet), API anahtarı gerekmez |
 | Mesafe | Haversine süzgeci [P0]; en yakın 5 aday için OSRM yol mesafesi, Haversine yedekli [P0, 25 Ekim'de vizeye alındı]; kabul eden bağışçı için OSRM yol rotası (H5) [P2] |
@@ -61,7 +47,7 @@ Ekipçe 17 Ekim 2026'da kararlaştırıldı. Gerekçeler ve alternatifler: [docs
 
 ### Sürüm kuralı
 
-Prisma, Tailwind, ESLint ve Zod'un son ana sürümlerinde ayar dosyaları ve kurulum değişti. Yapay zekâ eski sürüme göre kod yazabilir.
+Prisma, Tailwind, ESLint ve Zod'un son ana sürümlerinde ayar dosyaları ve kurulum değişti. İnternetteki örneklerin çoğu eski sürümlere göredir.
 - Sürümler `package.json` içinde tam sabitlenir; kökte `.npmrc` ile `save-exact=true`.
 - Kurulumdan sonra kullanılan ana sürümler aşağıdaki tabloya yazılır.
 - Kurulum ya da ayar hatasında, ilgili paketin **bu sürümünün** resmi dokümanına bakılır.
@@ -90,7 +76,6 @@ Aşağıdaki sürümler 18 Ekim 2026'da ana bilgisayarda (Windows 11, Node 24.20
 | | react-router | 8.4.0 |
 | | @tanstack/react-query | 5.104.4 |
 | | axios | 1.20.0 |
-| | react-hook-form / @hookform/resolvers | 7.90.0 / 5.9.2 |
 | | leaflet / react-leaflet / @types/leaflet | 1.9.4 / 5.0.0 / 1.9.22 |
 | | tailwindcss / @tailwindcss/vite | 4.3.3 |
 | | shadcn (CLI) | 4.22.0 |
@@ -109,59 +94,29 @@ Aşağıdaki sürümler 18 Ekim 2026'da ana bilgisayarda (Windows 11, Node 24.20
 - **Prisma 7 kurulumu eskisinden farklı:** bağlantı adresi `schema.prisma` içinde değil `backend/prisma.config.ts` içinde (`defineConfig`, `env("DATABASE_URL")`); generator `provider = "prisma-client"` ve bir `output` klasörü ister; istemci `@prisma/adapter-pg` ile oluşturulur: `new PrismaClient({ adapter: new PrismaPg({ connectionString }) })`. `prisma db push` ve `prisma generate` ayrı çalıştırılır.
 - **tsconfig'de `baseUrl` kullanılmaz** (TypeScript 6'da kaldırıldı, hata verir). `@/*` takma adı için sadece `"paths": { "@/*": ["./src/*"] }` yazılır.
 - **shadcn/ui** varsayılan "base-nova" stilini kurar: bileşenler Radix yerine **Base UI** (`@base-ui/react`) kullanır ve `cn` yardımcı fonksiyonu shadcn'in kendi `cn` paketinden gelir. İkisi de beklenen durum.
-- `npm ls` çıktısında `ajv` için "invalid" uyarısı görünür: @hookform/resolvers'ın **isteğe bağlı** bir eşleşmesi, kullanmıyoruz, zararsız.
 
-## Klasör yapısı (hedef)
+## Klasör yapısı
 
 ```
 blood-donation-matching/
-├── CLAUDE.md
-├── README.md
-├── CONTRIBUTING.md            # branch / PR kuralları
-├── .gitignore
-├── docker-compose.yml         # PostgreSQL (+ ileride backend/frontend)
-├── .vscode/
-│   └── extensions.json        # önerilen eklentiler (VS Code ve Antigravity)
-├── .github/
-│   └── pull_request_template.md
-├── docs/
-│   ├── mimari_diyagrami.webp
-│   └── report/                # vize raporu taslakları, ekran görüntüleri
-├── package.json               # npm workspaces kökü
-├── .npmrc                     # save-exact=true
-├── shared/                    # ortak Zod şemaları, kan grubu sabiti, tipler
-│   └── src/
+├── README.md, CONTRIBUTING.md, LICENSE
+├── docker-compose.yml         # bütün sistem: db + api + web
+├── render.yaml                # yayın (Render)
+├── .github/workflows/         # CI
+├── shared/                    # ortak Zod şemaları, sabitler, yanıt tipleri
 ├── backend/
-│   ├── package.json
-│   ├── .env.example
-│   ├── prisma/
-│   │   ├── schema.prisma
-│   │   └── seed.ts            # Adana çevresinde 20 sahte bağışçı
-│   ├── src/
-│   │   ├── app.ts / server.ts
-│   │   ├── config/
-│   │   ├── middleware/        # auth (JWT), rol kontrolü, hata yakalama
-│   │   ├── routes/            # auth, donors, requests, matches, admin
-│   │   ├── controllers/
-│   │   ├── services/
-│   │   │   ├── matching/      # compatibility.ts, haversine.ts, osrm.ts, matcher.ts, scoring.ts
-│   │   │   └── notification/  # email.ts
-│   │   └── utils/
-│   └── tests/                 # matching.test.ts vb.
-└── frontend/
-    ├── package.json
-    ├── .env.example
-    └── src/
-        ├── pages/             # Login, Register, DonorDashboard, CreateRequest, RequestDetail, Home, Admin
-        ├── components/        # MapView, RequestForm, DonorList, AvailabilityToggle, ProtectedRoute
-        ├── api/               # axios istemcisi, TanStack Query hook'ları
-        └── context/           # AuthContext
+│   ├── prisma/                # schema.prisma, migration'lar, seed
+│   ├── src/                   # config, middleware, routes, services, utils, scripts
+│   └── tests/
+├── frontend/
+│   └── src/                   # pages, components, api, context, i18n
+└── docs/                      # belgeler (docs/README.md)
 ```
 
 ### Kod düzeni kuralları (B1 iskeleti)
 
-- **Paketler:** kök `package.json` npm workspaces; paket adları `@bdm/shared`, `@bdm/backend` (frontend gelince `@bdm/frontend`). Bağımlılık eklerken `npm i -w @bdm/backend <paket>@<sürüm>`; kök `.npmrc` sürümü tam sabitler.
-- **Frontend'i bağlamak (F1, Deniz):** kök `package.json` içinde `workspaces` listesine `"frontend"` ve `scripts` içine `"dev:web": "npm run dev -w @bdm/frontend"` eklenir. `npm run dev`, `dev:` ile başlayan bütün betikleri birlikte başlatır.
+- **Paketler:** kök `package.json` npm workspaces; paket adları `@bdm/shared`, `@bdm/backend`, `@bdm/frontend`. Bağımlılık eklerken `npm i -w @bdm/backend <paket>@<sürüm>`; kök `.npmrc` sürümü tam sabitler.
+- **Geliştirme:** `npm run dev`, `dev:` ile başlayan bütün betikleri birlikte başlatır.
 - **`shared/` derlenmez:** TypeScript kaynağı doğrudan kullanılır (`exports: ./src/index.ts`). İçe aktarma: `import { createRequestSchema, type MatchDto } from "@bdm/shared"`. Paket içindeki göreli importlar `.ts` uzantılıdır (`./enums.ts`).
 - **Backend `tsx` ile çalışır**, derleme adımı yok. Giriş noktası `backend/src/server.ts`, uygulama `backend/src/app.ts` (`createApp`, testler de bunu kullanır). Ortam değişkenleri `backend/src/config/env.ts` içinde Zod ile doğrulanır.
 - **Yeni uç nokta eklemek:** `backend/src/routes/` altında bir `Router` yaz, `routes/index.ts` içinde `apiRouter.use(...)` ile bağla. Gövdeyi `validateBody(şema)` ile doğrula (hatalıysa otomatik 400). Beklenen hatalar için `throw new HttpError(404, "NOT_FOUND", "Türkçe mesaj")`; ortak hata biçimine `middleware/error-handler.ts` çevirir. Express 5, async handler'lardaki hataları kendisi yakalar.
@@ -244,7 +199,7 @@ Bağışçının telefonu ve tam konumu, talebi kabul edene kadar talep edene g�
 
 ## API uç noktaları
 
-**Sözleşme: [docs/API.md](docs/API.md)** (istek/yanıt örnekleri, hata biçimi, kurallar). 19 Ekim 2026'da donduruldu; kod bu belgeye uyar.
+**Sözleşme: [docs/API.md](API.md)** (istek/yanıt örnekleri, hata biçimi, kurallar). 19 Ekim 2026'da donduruldu; kod bu belgeye uyar.
 
 Temel kararlar: JSON alanları **camelCase**; kan grubu `A_POS … O_NEG` (ekranda "0 Rh−" gibi Türkçe etiket); id'ler **cuid**; kayıt tek uçtan, rol seçimli (`role: "donor"` ise `donor` nesnesi zorunlu) ve kayıt sonrası token döner; JWT 7 gün, `Authorization: Bearer`; hata gövdesi `{ error: { code, message, details? } }`, mesajlar Türkçe; başkasının talebi `404` döner.
 
@@ -274,81 +229,3 @@ Temel kararlar: JSON alanları **camelCase**; kan grubu `A_POS … O_NEG` (ekran
 | Admin paneli | Kullanıcı/talep tabloları, istatistik grafikleri | P2 |
 
 Mobil uyum (Tailwind kırılma noktaları) finalde tamamlandı (F8).
-
-## Ekip ve görev dağılımı
-
-Ayrıntılı görev listesi, saatler, bağımlılıklar ve finale kalanlar: **[docs/GOREV_DAGILIMI.md](docs/GOREV_DAGILIMI.md)**. Görev kodları (B1, F4, M3…) o dosyadakilerdir.
-
-| Kişi | GitHub | Branch | Alan |
-| --- | --- | --- | --- |
-| Ömer | OmerYurekli05 | `omer` | Koordinasyon, PR incelemeleri, git düzeni ve final raporu; vizede backend ve veritabanı, finalde CI, Docker, yayına alma ve admin paneli |
-| Deniz | denizsevdi | `deniz` | Frontend (vizede iskelet, kayıt, talep oluştur, talep detayı; finalde giriş, bağışçı paneli, taleplerim, mobil uyum, harita cilası) |
-| Eda | edabassbayan | `eda` | Eşleştirme motoru ve harita (matris, Haversine, OSRM); finalde uygunluk ve puanlama, yol rotası, mesafe deneyi ve talep servisi (sahiplik, durum, gizlilik, süre dolumu) |
-| Barış | barisay0 | `baris` | Bildirim (vizede testler, yarıçap genişletme, e-posta servisi; finalde kabul/ret, talep edene bildirim, bağış yapıldı, bağışçı paneli) |
-
-**Final görevleri (12 Aralık durumu):** "Final sunumu" kilometre taşındaki 31 issue tamamlandı ve değişiklikleri 6 Aralık 2026'da `main`'e birleşti. Açık issue veya PR yok. C1: CI 12 Aralık 2026'da açıldı; her PR'da ve `main`'e her push'ta çalışır. Yalnızca X3 yayını kaldı: 18 Aralık 2026'da yayına alınıyor; adres https://blood-donation-match.onrender.com. Ömer (20,5 sa): koordinasyon, PR incelemeleri, git, final raporu; kodda C1, D1, X3, admin (B13 + F11), R1 ve son kontrol T3. Deniz (18,2 sa): frontend sayfaları ve harita cilası. Eda (17,5 sa): eşleştirme (X2, M7), yol rotası (H5), mesafe deneyi (M9) ve talep servisi (B10, B11, B12, B17). Barış (19,4 sa): kabul/ret (N4+N5), talep edene bildirim (N8), bağış yapıldı (M8), bağışçı paneli (B5, F9), F14, N2, B18, B16. Çok dalgalı bildirim ve Socket.IO final raporunda "5. Conclusions" bölümünde gelecek planı olarak anlatılır. Ayrıntı, aşamalar ve son tarihler: [docs/GOREV_DAGILIMI.md](docs/GOREV_DAGILIMI.md#final-görevleri-15-kasım).
-
-Vize kapsamı kararları (19 Ekim; 25 Ekim'de güncellendi): vizede projenin tamamı yerine somut ve çalışan bir parça gösterilecek.
-- **25 Ekim akşamı kod dondurulur** (önceden 1 Kasım). Vize yalnızca rapor; 26 Ekim – 8 Kasım rapora ayrıldı.
-- Vizede: bağışçı kaydı (haritadan konum), talep oluşturma formu, uyumluluk matrisi + Haversine + yarıçap genişletme ile eşleştirme, en yakın 5 aday için OSRM yol mesafesi (M5), eşleşenlere otomatik e-posta (N3, Ethereal), talep sayfasında sonuç haritası (H2) ve mesafeye göre sıralı liste, eşleştirme testleri.
-- 25 Ekim kararı: hocanın üç zorunlu gereksinimini raporda tam göstermek için M5 (Eda) ve N3 (Barış) finalden vizeye alındı; F6 Barış'tan Deniz'e, uçtan uca demo ve ekran görüntüleri (T2) Ömer'e geçti.
-- **Vizede yok, finale kaldı:** giriş/JWT/rol kontrolü (talep uçları vizede girişsiz, talepler "demo talep eden" hesabına yazılır), e-postadan kabul/ret, gerçek SMTP, bağışçı paneli, taleplerim, mobil uyum.
-- Seed verisi 20 bağışçı + 1 demo talep eden hesabı.
-- Rapor yazımı iş yükü hesabına dahil değil; herkes kendi alanını yazar.
-
-## Git çalışma düzeni
-
-- `main` her zaman çalışan, korunan branch. **Doğrudan push yok**, yalnızca Pull Request ile birleştirme.
-- Herkes kendi branch'inde çalışır (her kişiye bir uzun ömürlü branch).
-- Çalışmaya başlamadan önce: `git checkout <branch> && git pull origin main` (main'deki güncellemeleri kendi branch'ine al).
-- İş bitince: push → GitHub'da `<branch> → main` PR aç → en az 1 ekip arkadaşı inceler → merge.
-- Commit mesajları kısa ve açıklayıcı: `feat: haversine mesafe fonksiyonu`, `fix: kayıt formu doğrulama`, `docs: rapor bölüm 3`.
-- `.env` dosyaları asla commit edilmez; `.env.example` güncel tutulur.
-- GitHub ayarları (repo sahibi yapar): Settings → Collaborators ile 3 kişiyi ekle; Settings → Branches → `main` için "Require a pull request before merging" (+ isteğe bağlı 1 onay).
-
-## Takvim
-
-| Tarih | Aşama | İçerik |
-| --- | --- | --- |
-| 16–19 Ekim | Kurulum | Teknoloji kararı, repo + branch'ler, DB şeması, literatür kaynakları (5–8) |
-| 20–25 Ekim | Vize işleri | Bütün vize görevleri; **25 Ekim akşamı herkesin işi PR'da ve kod dondurulur** |
-| 26 Ekim – 1 Kasım | Rapor | Ekran görüntüleri, rapor bölümleri; rapor %95 |
-| 2–7 Kasım | Vize haftası | Dokunulmaz |
-| 8 Kasım | Son kontrol | Format, içindekiler, kaynakça, PDF; gerekiyorsa 5–6 slayt |
-| 15 Kasım | Teslim | Vize raporu teslim edildi |
-| 15 Kasım | Final planı | Final görevleri issue olarak dağıtıldı (21 Kasım'da son hali) |
-| 22 Kasım 23.59 | Aşama 1 | İlk yapılacaklar: C1, F3, B10, B17, B5 |
-| 26 Kasım 23.59 | Aşama 2 | N4+N5, D1, F12, F13, F15, H4, B11, B12, B18, B16 |
-| 30 Kasım 23.59 | Aşama 3 | B13, F5, F10, X2, M7, N8, M8, F14 |
-| 3 Aralık 23.59 | Aşama 4 | F11, X3, F8, H5, M9, F9, N2 |
-| 6 Aralık 23.59 | Final kodu | R1, T3; bütün final issue'ları bitmiş ve birleşmiş, kod dondurulur |
-| 12 Aralık | CI | C1: CI açıldı |
-| 18 Aralık | Yayın | X3: Render'da yayına alındı (https://blood-donation-match.onrender.com) |
-
-**25 Ekim (kod dondurma) kontrol listesi:**
-- [x] Bağışçı kaydı ve konum seçimi çalışıyor
-- [x] Talep oluşunca uyumlu bağışçılar mesafeye göre listeleniyor
-- [x] Talep oluşturma formu çalışıyor (F6)
-- [x] En yakın 5 aday için OSRM yol mesafesi geliyor (M5)
-- [x] Eşleşen bağışçılara otomatik e-posta gidiyor (N3)
-- [x] Eşleştirme birim testleri geçiyor
-
-**Rapor kontrol listesi (8 Kasım):**
-- [x] Ekran görüntüleri alındı, şekil olarak numaralandı
-- [x] Rapor bölümleri 1–5 yazıldı, kaynakça APA 7
-- [x] Kod GitHub'da, eklere konacak kod parçaları seçildi
-
-## Vize raporu şablonu (CEN317 Interim Report, İngilizce)
-
-Bölümler: Kapak (proje adı, 4 öğrencinin numara ve adı; şablonda 3 satır var, 1 ekle; tarih "MARCH 2026" yazıyor, güncelle) · Abstract (≤500 kelime, ≤5 anahtar kelime) · Contents · Abbreviations · List of Tables / Figures · 1. Project Introduction · 2. Relevant Studies and Literature Review · 3. Project Materials · 4. Current State of the Project · 5. Future Improvements · Acknowledgements · References (APA 7, alfabetik, asılı girinti 1,25 cm) · About the Authors and Author Contributions (kişi başına ayrı paragraf) · Appendices (A: kaynak kod, B: ek şekiller, C: klasör yapısı).
-
-Biçim kuralları:
-- Şekil ve tabloların önünde ve arkasında birer boş satır.
-- Ekran görüntüleri "Figure" olarak eklenir.
-- Kod rapora düz yapıştırılmaz: renklendirilmiş halde, kenarlıksız tek hücreli tabloya konur, dosya adı üstüne yazılır; sığmazsa birden çok tablo.
-
-## İlgili kaynaklar
-
-- Planlama dokümanı (Claude Docs): https://claude.ai/code/artifact/5efa3cd4-3d7c-42ba-9a54-cca9bb0de964
-- Mimari diyagramı: `docs/mimari_diyagrami.webp`
-- Final raporu: kaynak `docs/report/CEN317_Final_Report_49_taslak.md`, üretim `python docs/report/_araclar/build_final.py` (`.docx` + `.pdf`). Düzeltmeler yalnızca `.md`'de yapılır; bekleyen yerler taslağın sonundaki "BEKLEYENLER" listesinde.
